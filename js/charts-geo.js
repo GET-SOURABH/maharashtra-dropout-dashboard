@@ -137,7 +137,10 @@
       return 'var(--tier-low)';
     }
 
-    function applyZoomScaleStyles(k) {
+    let lastStyledK = -1;
+    function applyZoomScaleStyles(k, force) {
+      if (!force && lastStyledK > 0 && Math.abs(k - lastStyledK) / lastStyledK < 0.15) return;
+      lastStyledK = k;
       const dotScale = activeDistrict === 'ALL' ? (activeMode === 'top' ? 0.85 : 0.55) : 1.15;
       const rFactor = dotScale / Math.pow(k, 0.55);
       dotsGroup.selectAll('circle')
@@ -156,7 +159,10 @@
       .on('zoom', function (event) {
         currentTransform = event.transform;
         zoomLayer.attr('transform', currentTransform);
-        applyZoomScaleStyles(currentTransform.k);
+        applyZoomScaleStyles(currentTransform.k, false);
+      })
+      .on('end', function () {
+        applyZoomScaleStyles(currentTransform.k, true);
       });
 
     svg.call(zoom);
@@ -191,7 +197,7 @@
         return isSel ? 'var(--ink)' : 'var(--muted)';
       });
 
-      applyZoomScaleStyles(currentTransform.k);
+      applyZoomScaleStyles(currentTransform.k, true);
 
       const scopeTitle = activeDistrict === 'ALL' ? 'Maharashtra' : U.toTitleCase(activeDistrict);
       const filterDesc = activeMode === 'top' ? ' (Top priority only)' : '';

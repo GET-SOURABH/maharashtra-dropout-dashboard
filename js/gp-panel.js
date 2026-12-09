@@ -47,6 +47,9 @@
       panel.classList.remove('is-open');
       panel.setAttribute('aria-hidden', 'true');
       backdrop.hidden = true;
+      setTimeout(function () {
+        if (!panel.classList.contains('is-open')) panel.hidden = true;
+      }, 220);
     }
 
     closeBtn.addEventListener('click', close);
@@ -199,9 +202,16 @@
     body.innerHTML = headerHtml + socialHtml + hardshipHtml + prioHtml;
 
     backdrop.hidden = false;
-    panel.classList.add('is-open');
+    panel.hidden = false;
     panel.setAttribute('aria-hidden', 'false');
     panel.scrollTop = 0;
+    if (typeof global.requestAnimationFrame === 'function') {
+      global.requestAnimationFrame(function () {
+        panel.classList.add('is-open');
+      });
+    } else {
+      panel.classList.add('is-open');
+    }
     const h2 = body.querySelector('h2');
     if (h2 && typeof h2.focus === 'function') {
       h2.focus({ preventScroll: true });

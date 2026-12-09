@@ -165,6 +165,9 @@
       gpPanel.classList.remove('is-open');
       gpPanel.setAttribute('aria-hidden', 'true');
       gpBackdrop.hidden = true;
+      setTimeout(function () {
+        if (!gpPanel.classList.contains('is-open')) gpPanel.hidden = true;
+      }, 220);
     }
     gpClose.addEventListener('click', closePanel);
     gpBackdrop.addEventListener('click', closePanel);
@@ -217,8 +220,15 @@
         signsHtml;
 
       gpBackdrop.hidden = false;
-      gpPanel.classList.add('is-open');
+      gpPanel.hidden = false;
       gpPanel.setAttribute('aria-hidden', 'false');
+      if (typeof global.requestAnimationFrame === 'function') {
+        global.requestAnimationFrame(function () {
+          gpPanel.classList.add('is-open');
+        });
+      } else {
+        gpPanel.classList.add('is-open');
+      }
     }
 
     // Controls

@@ -39,10 +39,17 @@
     });
 
     function openDrawer() {
-      drawer.classList.add('is-open');
+      drawer.hidden = false;
+      backdrop.hidden = false;
       drawer.setAttribute('aria-hidden', 'false');
       openBtn.setAttribute('aria-expanded', 'true');
-      backdrop.hidden = false;
+      if (typeof global.requestAnimationFrame === 'function') {
+        global.requestAnimationFrame(function () {
+          drawer.classList.add('is-open');
+        });
+      } else {
+        drawer.classList.add('is-open');
+      }
     }
 
     function closeDrawer() {
@@ -50,6 +57,9 @@
       drawer.setAttribute('aria-hidden', 'true');
       openBtn.setAttribute('aria-expanded', 'false');
       backdrop.hidden = true;
+      setTimeout(function () {
+        if (!drawer.classList.contains('is-open')) drawer.hidden = true;
+      }, 220);
     }
 
     openBtn.addEventListener('click', openDrawer);

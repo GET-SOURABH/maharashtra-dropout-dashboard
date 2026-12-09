@@ -262,6 +262,11 @@ code {
   z-index: 100;
 }
 
+.drawer[hidden],
+.gp-drawer[hidden] {
+  display: none !important;
+}
+
 .drawer {
   position: fixed;
   top: 0;
