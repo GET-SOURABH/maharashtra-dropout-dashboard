@@ -310,7 +310,7 @@
       const H = 460;
       const projection = d3.geoMercator().fitExtent([[14, 14], [W - 14, H - 14]], { type: 'FeatureCollection', features: distFeats });
       const path = d3.geoPath(projection);
-      const svg = d3.select(el).append('svg').attr('viewBox', '0 0 ' + W + ' ' + H);
+      const svg = d3.select(el).append('svg').attr('viewBox', '0 0 ' + W + ' ' + H).attr('preserveAspectRatio', 'xMidYMid meet');
       const layer = svg.append('g');
 
       layer.append('g').selectAll('path').data(blockFeats).join('path')
@@ -341,10 +341,16 @@
       if (pts.length) {
         const delaunay = d3.Delaunay.from(xy);
         let t = d3.zoomIdentity;
-        svg.call(d3.zoom().scaleExtent([1, 16]).on('zoom', function (ev) {
-          t = ev.transform;
-          layer.attr('transform', t);
-        }));
+        svg.call(
+          d3.zoom()
+            .scaleExtent([1, 16])
+            .extent([[0, 0], [W, H]])
+            .translateExtent([[0, 0], [W, H]])
+            .on('zoom', function (ev) {
+              t = ev.transform;
+              layer.attr('transform', t);
+            })
+        );
         const nearest = function (ev) {
           const inv = t.invert(d3.pointer(ev, svg.node()));
           const i = delaunay.find(inv[0], inv[1]);

@@ -70,6 +70,7 @@
     const svg = d3.select(stage)
       .append('svg')
       .attr('viewBox', '0 0 ' + W + ' ' + H)
+      .attr('preserveAspectRatio', 'xMidYMid meet')
       .attr('role', 'img')
       .attr('aria-label', 'Interactive D3 priority map of Maharashtra Gram Panchayats');
 
@@ -156,6 +157,14 @@
 
     const zoom = d3.zoom()
       .scaleExtent([1, 18])
+      .extent([[0, 0], [W, H]])
+      .translateExtent([[0, 0], [W, H]])
+      .filter(function (event) {
+        if (event.type === 'wheel' && currentTransform.k <= 1 && event.deltaY > 0) {
+          return false;
+        }
+        return !event.ctrlKey || event.type === 'wheel';
+      })
       .on('zoom', function (event) {
         currentTransform = event.transform;
         zoomLayer.attr('transform', currentTransform);
