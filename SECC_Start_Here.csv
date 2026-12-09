@@ -1,0 +1,14 @@
+SECC GP Dropout Priority – Maharashtra
+"What this does: ranks every Gram Panchayat (GP) by how likely its children are to drop out before Class 10, so we know where to focus."
+"Data: SECC 2011 (GP and village level), Census 2011, state dropout rates 2010-11."
+How a GP is scored:
+1. Social score – likely dropout % based on who lives there (SC/ST mix) and how far adults studied.
+"2. Hardship score – 7 signs of family poverty (no literate adult, landless, low income, kucha house, poorest, female-headed, rainfed land)."
+3. Priority = average of the two ranks (0–100). Top 20% in each district = Top priority.
+Where to look:
+"• GP_Ranking – every GP, highest priority first (start here)"
+• District_Summary – totals per district
+"• Method – what every column means, with a worked example"
+• Weights – all fixed numbers and weights (yellow cells can be changed)
+• Calc_GP / Calc_Village – the working (no need to edit)
+• Raw / Input tabs – original SECC data

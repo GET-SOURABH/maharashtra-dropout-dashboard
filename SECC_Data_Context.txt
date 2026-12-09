@@ -1,0 +1,43 @@
+SECC MAHARASHTRA DATA CONTEXT AND INTEGRATION GUIDE
+Source: Copy of SECC_My_Workbook.xlsx, all 11 worksheets.
+Purpose: Historical area-level socioeconomic vulnerability assessment for school dropout before Class 10 (SECC and Census 2011; state dropout rates 2010–11). These are modelled estimates, not observed current dropout counts or student-level predictions.
+
+This archive preserves saved worksheet values, including the cached results of formulas. It is not a formula-executing workbook. Empty cells remain empty; no imputation or new ranking was performed.
+
+FILES AND ROLE
+SECC_Start_Here.csv: 14 CSV rows including any header or documentation rows, 1 columns. Original workbook introduction and interpretation.
+SECC_GP_Ranking.csv: 27666 CSV rows including any header or documentation rows, 14 columns. Primary scored GP results; ranking, estimated dropout, priority level and school-age child counts.
+SECC_District_Summary.csv: 35 CSV rows including any header or documentation rows, 7 columns. Original district-level aggregate totals for validation.
+SECC_Method.csv: 47 CSV rows including any header or documentation rows, 6 columns. Original field definitions, formulas, examples, score methodology and priority rules.
+SECC_Weights.csv: 25 CSV rows including any header or documentation rows, 4 columns. Original dropout benchmark rates, hardship indicator weights and standardisation statistics.
+SECC_Calc_GP.csv: 27722 CSV rows including any header or documentation rows, 30 columns. Full GP social vulnerability and hardship calculation results, including ranked eligibility.
+SECC_Calc_Village.csv: 41526 CSV rows including any header or documentation rows, 20 columns. Seven hardship shares, z-scores, village score and weighted score.
+SECC_Input_GP.csv: 27721 CSV rows including any header or documentation rows, 12 columns. GP-level population, demographic and educational attainment inputs.
+SECC_Input_Village.csv: 41521 CSV rows including any header or documentation rows, 15 columns. Village identification, population, deprivation, income and land inputs.
+SECC_Raw_GP.csv: 27721 CSV rows including any header or documentation rows, 85 columns. Original GP-level SECC household, population, education, livelihood, housing and disability data.
+SECC_Raw_Village.csv: 41521 CSV rows including any header or documentation rows, 85 columns. Original village-level SECC data and village names; includes GP identity.
+
+DATA RELATIONSHIPS AND VALIDATION
+- Use GP_Ranking for all ranked GP KPIs and preserve the original ranks.
+- Join GP_Ranking to Input_GP / Raw_GP / Calc_GP using the normalized composite key: GP code + district + block + GP name. Normalize capitalization, surrounding whitespace and the integer-form GP code (e.g. 167559.0 -> 167559). Use site_district and site_block on Input_GP and Raw_GP. All 27,665 ranking rows match exactly one Input_GP record using this key.
+- GP code alone is NOT unique. Code 245265 occurs for AMBIVALI in VIKRAMGAD and WADA (PALGHAR); 245252 occurs for MAN in PALGHAR and VIKRAMGAD blocks. Keep all four rows.
+- Input_GP and Raw_GP have 27,720 records, matched by source row order and normalized GP code. Calc_GP has these same 27,720 rows in source order plus one blank-ID formula row with ranked=FALSE. Exclude that extra row from record counts.
+- Input_Village and Raw_Village have 41,520 records, matched by source row order and normalized GP code. Calc_Village has those rows in the same order plus five blank-ID formula rows with valid=FALSE. Exclude those extra rows from record counts. Join Calc_Village to Input_Village/Raw_Village using the preserved original row order, not GP code alone (multiple villages per GP). Validate order when importing, before sorting.
+- All 41,520 Raw_Village records match a GP in Input_GP by normalized GP code + site_district + site_block + GP name. Aggregate village data to GP using this composite key, never by GP code alone.
+- GP and village tables describe overlapping populations. Never add their totals together. District_Summary is already aggregated; use only as a validation reference, not as additional GP records.
+- Raw files provide counts. Use population, household or agricultural area denominators as appropriate. Do not convert missing values to zero.
+- The workbook itself may have used GP-code-only lookups during calculation. Preserve the original saved estimates; any revised scoring would require a separate methodology audit.
+
+SCORING OVERVIEW
+Read SECC_Method.csv and SECC_Weights.csv for exact workbook methods. Social vulnerability combines state dropout rates by SC/ST/other composition (Estimate A) with the education attainment benchmark (Estimate B). Likely dropout percentage is the workbook's combined estimate.
+Estimated children at risk = likely dropout percentage / 100 x children aged 6–15, with workbook rounding preserved.
+Family hardship: weighted standardized village indicators (no literate adult, landless manual labour, low income, kucha room, poorest households, female-headed households, rainfed land). Weights: 3,3,3,2,2,1,1. Village scores aggregate to GP using child-population weighting. Priority score averages the original social rank and hardship rank. The top/bottom 20% within districts determine the respective priority groups, subject to the original eligibility rule and ranking conventions.
+
+CONTROL TOTALS (ranked GP dataset)
+27,665 ranked rows; 27,663 distinct GP codes; 34 districts; 351 district/block pairs.
+11,602,940 children aged 6–15; 4,952,477 estimated children at risk.
+Top priority: 5,517; Middle: 16,631; Low priority: 5,517.
+These control totals describe the historical saved data, not a current population estimate.
+
+DASHBOARD IMPLEMENTATION
+Keep the existing dashboard design, layout, navigation and interaction patterns unchanged. Adapt its data, labels, charts and KPIs to the actual data. Prefer the original calculated values over recalculating formulas. Do not synthesize data. Load CSVs at application runtime through a multi-file importer; avoid dumping tens of megabytes of records into the AI prompt or source code. Identify each sheet by filename. Parse the documentation sheets as context rather than forcing them into a single analytical table. Validate all filters and control totals after loading. Use historical data labels and distinguish association from causation. If the user provides only some files, show available metrics and clearly mark the unavailable ones.

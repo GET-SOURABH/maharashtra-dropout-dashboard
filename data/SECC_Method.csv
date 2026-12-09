@@ -1,0 +1,47 @@
+Part 1: Social vulnerability (likely dropout %),,,,,
+Tab,Column,Name,What it means,How it is calculated,Example (Ambad GP)
+Calc_GP,A–D,"gp_code, district, block, gp",Identity of the GP,Copied from Input_GP,"167559, Ahmednagar, Akole, Ambad"
+Calc_GP,E,pop,Total people in the GP,Input_GP pop_total,"2,766 people"
+Calc_GP,F,st_share,Share of people who are ST,pop_st ÷ pop,"447 ST ÷ 2,766 = 0.16 (16% of the GP is ST)"
+Calc_GP,G,sc_share,Share of people who are SC,pop_sc ÷ pop,"109 SC ÷ 2,766 = 0.04 (4% is SC)"
+Calc_GP,H,estimate A,Expected dropout % based on who lives in the GP,ST share × ST dropout (Weights B4) + SC share × SC dropout (B3) + rest × Others dropout (B5),"16% × 69.85 + 4% × 38.31 + 80% × 34.41 = 40.29%. If children here dropped out like their social group does statewide, about 40% would leave. More ST families = higher Guess A."
+Calc_GP,I,went_to_school,People who ever went to school,pop − edu_illiterate,"2,766 − 801 who never went to school = 1,965"
+Calc_GP,J,stopped_before_10,People whose education stopped before Class 10,edu_below_primary + edu_primary + edu_middle,"317 + 293 + 563 = 1,173 left school before Class 10"
+Calc_GP,K,stopped_pct,% of school-goers who stopped before Class 10,100 × J ÷ I,"1,173 ÷ 1,965 = 59.69% (about 6 in 10 school-goers left before Class 10)"
+Calc_GP,L,estimate B,Expected dropout % based on how far adults studied,State dropout (Weights B2) × stopped_pct ÷ state benchmark (B6),"State average is 53.76%; Ambad is worse at 59.69%. So 38.18 × (59.69 ÷ 53.76) = 42.40%. If adults left school early, children likely will too."
+Calc_GP,M,likely_dropout_pct,Final likely dropout % (social group score),Average of estimate A and estimate B,(40.29 + 42.40) ÷ 2 = 41.35%. Two views combined into one score.
+Calc_GP,N,children_6_15,Children of school age,Input_GP age_6_15,493 children aged 6–15
+Calc_GP,O,children_at_risk,Estimated children likely to drop out,likely_dropout_pct ÷ 100 × children_6_15,41.35% × 493 = about 204 children likely to drop out before Class 10
+,,,,,
+Part 2: Family hardship score,,,,,
+Tab,Column,Name,What it means,How it is calculated,Example (Ambad village)
+Calc_Village,A–B,"gp_code, children_6_15","Which GP the village belongs to, and its school-age children",Copied from Input_Village,"167559, 493 children"
+Calc_Village,C,valid,Can this village be scored?,TRUE if households > 0 and people > 0,TRUE
+Calc_Village,D,s_no_literate,Share of households with no literate adult aged 25+,depr_d6 ÷ total_hh,145 ÷ 686 = 0.21
+Calc_Village,E,s_landless,Share of households that are landless and do manual casual labour,depr_d7 ÷ total_hh,207 ÷ 686 = 0.30
+Calc_Village,F,s_income_below_5000,"Share of households where the top earner makes under Rs 5,000/month",income_below_5000 ÷ total_hh,449 ÷ 686 = 0.65
+Calc_Village,G,s_kucha_room,Share of households in one kucha room,depr_d1 ÷ total_hh,106 ÷ 686 = 0.15
+Calc_Village,H,s_poorest,Share of households SECC auto-included as poorest,included_hh ÷ total_hh,0 ÷ 686 = 0
+Calc_Village,I,s_female_headed,Share of households headed by a woman with no adult man,depr_d3 ÷ total_hh,60 ÷ 686 = 0.09
+Calc_Village,J,s_rainfed,Share of farm land that is rainfed (not irrigated),unirrigated ÷ (unirrigated + irrigated); 0 if no land,"847 ÷ 1,162 = 0.73"
+Weights,B19:C25,"Mean, Std dev","State's typical village and how spread out villages are, for each sign",Mean = AVERAGE of the sign across all villages; Std dev = STDEV across all villages,"No literate adult: mean 20.6%, std dev 17.3%. A village at 37.9% has z = (37.9 − 20.6) ÷ 17.3 = +1, noticeably worse than average"
+Calc_Village,K–Q,z_ scores,"How far each sign is above (+) or below (−) the state average, on one common scale",(village share − state mean) ÷ state std dev,"Female-headed: (0.087 − 0.052) ÷ 0.043 = +0.83, worse than average"
+Calc_Village,R,village_score,Overall family hardship of the village,"(3×no literate + 3×landless + 3×income + 2×kucha + 2×poorest + 1×female + 1×rainfed) ÷ 15, all as z-scores","−0.016, almost exactly state average"
+Calc_Village,S,children_x_score,"Village score weighted by its children, for averaging up to the GP",children_6_15 × village_score,493 × −0.016 = −7.80
+Calc_Village,T,valid_count,"1 if village was scored, used to count villages per GP","1 if valid, else blank",1.0
+,,,,,
+Part 3: Ranking and priority,,,,,
+Tab,Column,Name,What it means,How it is calculated,Example
+Calc_GP,P,village_children,Children in the GP's scored villages,Sum of children_6_15 of its villages,493
+Calc_GP,Q,n_villages_scored,How many villages were scored,Count of valid villages,1
+Calc_GP,R,hardship_raw,GP's family hardship (before ranking),Child-weighted average of its village scores,-0.016
+Calc_GP,S,ranked,Can this GP be ranked?,TRUE if at least 100 people went to school and it has a hardship score,TRUE
+Calc_GP,V,hardship_score_0_100,Hardship as 0–100,% of GPs with hardship at or below this one,55
+Calc_GP,W,hardship_rank,Hardship rank among all GPs,Percentile rank of V (100 = worst),55.0
+Calc_GP,X,social_rank,Social rank among all GPs,Percentile rank of likely dropout % (100 = worst),47.7
+Calc_GP,Y,priority_score,Final priority,(hardship_rank + social_rank) ÷ 2,51.4
+Calc_GP,AA,state_rank,Position in Maharashtra,1 = highest priority,"12,938"
+Calc_GP,AC,rank_in_district,Position in its district,1 = highest priority in district,"345 of 1,309"
+Calc_GP,AD,priority_level,Priority group,"Top 20% in district = Top priority, bottom 20% = Low, rest = Middle",Middle
+GP_Ranking,all,–,"Every ranked GP, highest priority first","Pulled from Calc_GP, sorted by state rank",–
+District_Summary,all,–,Totals per district,Counts and sums of ranked GPs per district,"Ahmednagar: 1,309 GPs, 2,69,323 children at risk"

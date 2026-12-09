@@ -1,0 +1,25 @@
+Item,Value,Explanation,Calculation
+Dropout all,38.18454987,% of all children in Maharashtra who dropped out between Class 1 and 10 (2010-11). Source: Class-wise Drop out rates 2010-11 file. Used in Guess B.,
+Dropout SC,38.31059385,"% of SC children who dropped out, Class 1-10 (2010-11). Same source. Used in Guess A.",
+Dropout ST,69.84619018,"% of ST children who dropped out, Class 1-10 (2010-11). Same source. Used in Guess A.",
+Dropout Others,34.40928581,% of all other (non-SC/ST) children who dropped out. Worked out from the overall rate and Census 2011 SC/ST shares. Used in Guess A.,"population 11,23,74,333; SC 1,32,75,898 (11.81%); ST 1,05,10,213 (9.35%); Others 78.83%. State rate 38.18 = 9.35% × 69.85 + 11.81% × 38.31 + 78.83% × Others. So Others = (38.18 − 9.35% × 69.85 − 11.81% × 38.31) ÷ 78.83% = 34.41"
+State % of literate people below Class 10,53.75578167,"Of people in Maharashtra who went to school, % who stopped before Class 10 (Census 2011). A GP above this is worse than the state average. Used in Guess B.","stopped before Class 10 = below primary 1,02,11,270 + primary 1,82,42,722 + middle 1,58,61,646 = 4,43,15,638. All literate = 8,24,38,831. Benchmark = 4,43,15,638 ÷ 8,24,38,831 × 100 = 53.76%"
+% of GPs marked Top priority,0.2,top 20% of GPs are marked Top priority and the bottom 20% Low priority,
+Min people who went to school,100.0,"Rule: a GP needs at least 100 people who went to school to be ranked. Smaller GPs are too small to give a reliable %, so they are left out.",
+W No literate adult,3.0,Weight for: % of households with no literate adult aged 25+. Higher weight = counts more in the family hardship score.,
+W Landless,3.0,Weight for: % of households that are landless and depend on manual casual labour.,
+W Income below 5000,3.0,"Weight for: % of households where the highest earner makes less than Rs 5,000 a month.",
+W Kucha room,2.0,Weight for: % of households living in only one room with kucha walls and roof.,
+W Poorest auto-included,2.0,"Weight for: % of households SECC automatically marked as poorest (destitute, no shelter, bonded labour, etc.).",
+W Female-headed,1.0,Weight for: % of households headed by a woman with no adult man aged 16-59.,
+W Rainfed,1.0,Weight for: % of the GP's farm land that is rainfed (not irrigated).,
+Total weight,15,Sum of the 7 weights (should be 15). The hardship score is divided by this so it stays on the same scale.,
+,,,
+Village variables stats,Mean,Std dev,How it is calculated
+No literate,0.206480963,0.1726004002,"Why: the 7 signs are on different scales (e.g. income <5000 avg 77%, poorest avg 3%). Mean and std dev put them on one scale so they can be added fairly. Mean = Σ village shares ÷ number of villages. Std dev = how spread out villages are around the mean. Used for z-score = (village share − mean) ÷ std dev."
+Landless,0.2987350424,0.2108424936,
+Income below 5000,0.7655068713,0.2254374512,
+Kucha room,0.09088102232,0.1498396802,
+Poorest,0.02735592149,0.09965754788,
+Female-headed,0.0515313738,0.04345404789,
+Rainfed,0.7334728516,0.2634557767,

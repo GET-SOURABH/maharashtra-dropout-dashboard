@@ -1,0 +1,714 @@
+(function (global) {
+  'use strict';
+
+  const U = global.FolioUtils;
+
+  const DATA_FILES = [
+    { key: 'ranking', file: 'data/SECC_GP_Ranking.csv', required: true },
+    { key: 'districtSummary', file: 'data/SECC_District_Summary.csv', required: true },
+    { key: 'calcGp', file: 'data/SECC_Calc_GP.csv', required: false },
+    { key: 'mgnrega', file: 'data/MGNREGA_by_GP_Maharashtra.csv', required: false },
+    { key: 'crops', file: 'data/Crops_by_District_Maharashtra.csv', required: false },
+    { key: 'method', file: 'data/SECC_Method.csv', required: false },
+    { key: 'weights', file: 'data/SECC_Weights.csv', required: false }
+  ];
+
+  async function fetchWithProgress(spec, onBytes) {
+    const resp = await fetch(spec.file, { cache: 'no-cache' });
+    if (!resp.ok) {
+      throw new Error('HTTP ' + resp.status + ' while fetching ' + spec.file);
+    }
+    const contentLength = Number(resp.headers.get('Content-Length')) || 0;
+    if (!resp.body || !resp.body.getReader) {
+      const txt = await resp.text();
+      onBytes(spec.key, txt.length, txt.length || contentLength);
+      return txt;
+    }
+
+    const reader = resp.body.getReader();
+    const decoder = new TextDecoder('utf-8');
+    let chunks = [];
+    let received = 0;
+    while (true) {
+      const result = await reader.read();
+      if (result.done) break;
+      received += result.value.byteLength;
+      chunks.push(decoder.decode(result.value, { stream: true }));
+      onBytes(spec.key, received, Math.max(contentLength, received));
+    }
+    chunks.push(decoder.decode());
+    onBytes(spec.key, received, Math.max(contentLength, received));
+    return chunks.join('');
+  }
+
+  async function loadAllData(onProgress) {
+    const progressState = {};
+    let filesCompleted = 0;
+    DATA_FILES.forEach(function (f) {
+      progressState[f.key] = { received: 0, total: 100000 };
+    });
+
+    function reportProgress(currentLabel) {
+      let recSum = 0;
+      let totSum = 0;
+      Object.keys(progressState).forEach(function (k) {
+        recSum += progressState[k].received;
+        totSum += progressState[k].total;
+      });
+      const pct = totSum > 0 ? Math.min(99, Math.round((recSum / totSum) * 100)) : 0;
+      if (onProgress) {
+        onProgress({
+          completed: filesCompleted,
+          totalFiles: DATA_FILES.length,
+          pct: filesCompleted === DATA_FILES.length ? 100 : pct,
+          label: currentLabel
+        });
+      }
+    }
+
+    const rawTexts = {};
+    const errors = {};
+
+    await Promise.all(
+      DATA_FILES.map(async function (spec) {
+        try {
+          const text = await fetchWithProgress(spec, function (k, rec, tot) {
+            progressState[k].received = rec;
+            progressState[k].total = tot;
+            reportProgress('Loading ' + spec.file + '…');
+          });
+          rawTexts[spec.key] = text;
+        } catch (err) {
+          errors[spec.key] = err && err.message ? err.message : String(err);
+        } finally {
+          filesCompleted += 1;
+          reportProgress('Loaded ' + filesCompleted + ' / ' + DATA_FILES.length + ' files…');
+        }
+      })
+    );
+
+    const parsed = {};
+    Object.keys(rawTexts).forEach(function (k) {
+      parsed[k] = U.parseCSV(rawTexts[k]);
+    });
+
+    const store = buildStore(parsed, errors);
+    store.audit = runControlAudit(store);
+    return store;
+  }
+
+  function buildStore(parsed, errors) {
+    const store = {
+      errors: errors,
+      fileProtocolError:
+        window.location.protocol === 'file:' && Object.keys(errors).length === DATA_FILES.length,
+      rankedGPs: null,
+      headlineKPIs: null,
+      regionAggs: null,
+      stateTierMedians: null,
+      riskBandsAll: null,
+      deciles: null,
+      distributions: null,
+      districtAggs: null,
+      districtRegression: null,
+      calcAvailable: false,
+      mgnrega: null,
+      crops: null,
+      methodRows: parsed.method ? parsed.method.rows : null,
+      weightRows: parsed.weights ? parsed.weights.rows : null
+    };
+
+    // 1. Parse SECC_GP_Ranking.csv (Primary source of truth for all headline numbers)
+    if (parsed.ranking && parsed.ranking.rows && parsed.ranking.rows.length > 0) {
+      const gps = parsed.ranking.rows.map(function (r) {
+        const district = r['District'].trim().toUpperCase();
+        const block = r['Block'].trim().toUpperCase();
+        const gp = r['GP'].trim().toUpperCase();
+        const gpCode = U.normCode(r['GP code']);
+        return {
+          stateRank: Number(r['State rank']),
+          district: district,
+          districtTitle: U.toTitleCase(district),
+          region: U.getRegion(district),
+          block: block,
+          blockTitle: U.toTitleCase(block),
+          gp: gp,
+          gpTitle: U.toTitleCase(gp),
+          gpCode: gpCode,
+          key: U.compositeKey(gpCode, district, block, gp),
+          likelyDropout: Number(r['Likely dropout %']),
+          socialRank: Number(r['Social rank']),
+          hardshipScore: Number(r['Hardship score']),
+          hardshipRank: Number(r['Hardship rank']),
+          priorityScore: Number(r['Priority score']),
+          priorityLevel: r['Priority level'].trim(),
+          rankInDistrict: Number(r['Rank in district']),
+          children6_15: Number(r['Children 6-15']),
+          childrenAtRisk: Number(r['Children at risk'])
+        };
+      });
+      store.rankedGPs = gps;
+
+      // Headline KPIs strictly from SECC_GP_Ranking.csv
+      const distSet = new Set();
+      const blockSet = new Set();
+      let childrenTotal = 0;
+      let childrenAtRisk = 0;
+      let topGPs = 0;
+      let midGPs = 0;
+      let lowGPs = 0;
+      let topRiskChildren = 0;
+
+      const byRegion = {};
+      U.REGION_ORDER.forEach(function (reg) {
+        byRegion[reg] = {
+          region: reg,
+          gps: 0,
+          top: 0,
+          mid: 0,
+          low: 0,
+          children6_15: 0,
+          childrenAtRisk: 0,
+          topRiskChildren: 0,
+          otherRiskChildren: 0,
+          bands: { low: 0, moderate: 0, high: 0 },
+          tierArrays: {
+            'Top priority': { social: [], hardship: [], dropout: [] },
+            'Middle': { social: [], hardship: [], dropout: [] },
+            'Low priority': { social: [], hardship: [], dropout: [] }
+          }
+        };
+      });
+
+      const stateTierArrays = {
+        'Top priority': { social: [], hardship: [], dropout: [] },
+        'Middle': { social: [], hardship: [], dropout: [] },
+        'Low priority': { social: [], hardship: [], dropout: [] }
+      };
+
+      const riskBandsAll = { low: 0, moderate: 0, high: 0, total: gps.length };
+      const byDistrictGP = {};
+      const chSorted = [];
+      const dropVals = [];
+      const hardVals = [];
+      const prioVals = [];
+
+      gps.forEach(function (g) {
+        distSet.add(g.district);
+        blockSet.add(g.district + '|' + g.block);
+        childrenTotal += g.children6_15;
+        childrenAtRisk += g.childrenAtRisk;
+        chSorted.push(g.children6_15);
+        dropVals.push(g.likelyDropout);
+        hardVals.push(g.hardshipScore);
+        prioVals.push(g.priorityScore);
+
+        if (g.priorityLevel === 'Top priority') {
+          topGPs++;
+          topRiskChildren += g.childrenAtRisk;
+        } else if (g.priorityLevel === 'Middle') {
+          midGPs++;
+        } else if (g.priorityLevel === 'Low priority') {
+          lowGPs++;
+        }
+
+        if (g.likelyDropout < 35) riskBandsAll.low++;
+        else if (g.likelyDropout <= 50) riskBandsAll.moderate++;
+        else riskBandsAll.high++;
+
+        const regObj = byRegion[g.region];
+        if (regObj) {
+          regObj.gps++;
+          if (g.priorityLevel === 'Top priority') {
+            regObj.top++;
+            regObj.topRiskChildren += g.childrenAtRisk;
+          } else {
+            if (g.priorityLevel === 'Middle') regObj.mid++;
+            else regObj.low++;
+            regObj.otherRiskChildren += g.childrenAtRisk;
+          }
+          regObj.children6_15 += g.children6_15;
+          regObj.childrenAtRisk += g.childrenAtRisk;
+          if (g.likelyDropout < 35) regObj.bands.low++;
+          else if (g.likelyDropout <= 50) regObj.bands.moderate++;
+          else regObj.bands.high++;
+
+          if (regObj.tierArrays[g.priorityLevel]) {
+            regObj.tierArrays[g.priorityLevel].social.push(g.socialRank);
+            regObj.tierArrays[g.priorityLevel].hardship.push(g.hardshipRank);
+            regObj.tierArrays[g.priorityLevel].dropout.push(g.likelyDropout);
+          }
+        }
+
+        if (stateTierArrays[g.priorityLevel]) {
+          stateTierArrays[g.priorityLevel].social.push(g.socialRank);
+          stateTierArrays[g.priorityLevel].hardship.push(g.hardshipRank);
+          stateTierArrays[g.priorityLevel].dropout.push(g.likelyDropout);
+        }
+
+        if (!byDistrictGP[g.district]) {
+          byDistrictGP[g.district] = {
+            district: g.district,
+            districtTitle: g.districtTitle,
+            region: g.region,
+            gps: 0,
+            top: 0,
+            mid: 0,
+            low: 0,
+            children6_15: 0,
+            childrenAtRisk: 0,
+            topRiskChildren: 0,
+            sumDropout: 0,
+            sumHardship: 0,
+            sumSocialRank: 0,
+            sumPop: 0,
+            sumStPop: 0
+          };
+        }
+        const dObj = byDistrictGP[g.district];
+        dObj.gps++;
+        if (g.priorityLevel === 'Top priority') {
+          dObj.top++;
+          dObj.topRiskChildren += g.childrenAtRisk;
+        } else if (g.priorityLevel === 'Middle') {
+          dObj.mid++;
+        } else {
+          dObj.low++;
+        }
+        dObj.children6_15 += g.children6_15;
+        dObj.childrenAtRisk += g.childrenAtRisk;
+        dObj.sumDropout += g.likelyDropout;
+        dObj.sumHardship += g.hardshipScore;
+        dObj.sumSocialRank += g.socialRank;
+      });
+
+      // Child scale quartile thresholds
+      chSorted.sort(function (a, b) { return a - b; });
+      const q1Val = chSorted[Math.floor(chSorted.length * 0.25)];
+      const q2Val = chSorted[Math.floor(chSorted.length * 0.50)];
+      const q3Val = chSorted[Math.floor(chSorted.length * 0.75)];
+      const scaleBins = [
+        { label: 'Small (<' + q1Val + ' children)', shortLabel: 'Small <' + q1Val, count: 0, color: '#B9A8F0' },
+        { label: 'Medium-low (' + q1Val + '–' + (q2Val - 1) + ')', shortLabel: 'Med-low ' + q1Val + '–' + (q2Val - 1), count: 0, color: '#8E7CEB' },
+        { label: 'Medium-high (' + q2Val + '–' + (q3Val - 1) + ')', shortLabel: 'Med-high ' + q2Val + '–' + (q3Val - 1), count: 0, color: '#6A57E8' },
+        { label: 'Large (≥' + q3Val + ' children)', shortLabel: 'Large ≥' + q3Val, count: 0, color: '#E5553A' }
+      ];
+      chSorted.forEach(function (c) {
+        if (c < q1Val) scaleBins[0].count++;
+        else if (c < q2Val) scaleBins[1].count++;
+        else if (c < q3Val) scaleBins[2].count++;
+        else scaleBins[3].count++;
+      });
+
+      store.headlineKPIs = {
+        gpCount: gps.length,
+        districtCount: distSet.size,
+        blockCount: blockSet.size,
+        childrenTotal: childrenTotal,
+        childrenAtRisk: childrenAtRisk,
+        riskRate: (childrenAtRisk / childrenTotal) * 100,
+        topGPs: topGPs,
+        midGPs: midGPs,
+        lowGPs: lowGPs,
+        topRiskChildren: topRiskChildren,
+        otherRiskChildren: childrenAtRisk - topRiskChildren,
+        scaleBins: scaleBins
+      };
+
+      store.regionAggs = U.REGION_ORDER.map(function (reg) {
+        const o = byRegion[reg];
+        o.pctTop = (o.top / o.gps) * 100;
+        o.pctMid = (o.mid / o.gps) * 100;
+        o.pctLow = (o.low / o.gps) * 100;
+        o.riskRate = (o.childrenAtRisk / o.children6_15) * 100;
+        o.shareOfStateRisk = (o.childrenAtRisk / childrenAtRisk) * 100;
+        o.shareTopRiskOfState = (o.topRiskChildren / childrenAtRisk) * 100;
+        o.shareOtherRiskOfState = (o.otherRiskChildren / childrenAtRisk) * 100;
+        o.medians = {};
+        U.TIER_ORDER.forEach(function (t) {
+          o.medians[t] = {
+            social: U.median(o.tierArrays[t].social),
+            hardship: U.median(o.tierArrays[t].hardship),
+            dropout: U.median(o.tierArrays[t].dropout)
+          };
+        });
+        delete o.tierArrays;
+        return o;
+      });
+
+      store.stateTierMedians = {};
+      U.TIER_ORDER.forEach(function (t) {
+        store.stateTierMedians[t] = {
+          social: U.median(stateTierArrays[t].social),
+          hardship: U.median(stateTierArrays[t].hardship),
+          dropout: U.median(stateTierArrays[t].dropout)
+        };
+      });
+
+      store.riskBandsAll = riskBandsAll;
+
+      // 2. Deciles by Priority score (ascending = D1 lowest -> D10 highest priority)
+      const sortedForDeciles = gps.slice().sort(function (a, b) {
+        if (a.priorityScore !== b.priorityScore) return a.priorityScore - b.priorityScore;
+        return b.stateRank - a.stateRank;
+      });
+      const nGps = sortedForDeciles.length;
+      const deciles = [];
+      for (let d = 0; d < 10; d++) {
+        const i0 = Math.floor((d * nGps) / 10);
+        const i1 = Math.floor(((d + 1) * nGps) / 10);
+        const slice = sortedForDeciles.slice(i0, i1);
+        let sumDrop = 0, sumPrio = 0, sumHard = 0, sumRiskCh = 0;
+        for (let k = 0; k < slice.length; k++) {
+          sumDrop += slice[k].likelyDropout;
+          sumPrio += slice[k].priorityScore;
+          sumHard += slice[k].hardshipScore;
+          sumRiskCh += slice[k].childrenAtRisk;
+        }
+        deciles.push({
+          decile: d + 1,
+          label: 'D' + (d + 1),
+          count: slice.length,
+          minPrio: slice[0].priorityScore,
+          maxPrio: slice[slice.length - 1].priorityScore,
+          avgPrio: sumPrio / slice.length,
+          avgHardship: sumHard / slice.length,
+          avgDropout: sumDrop / slice.length,
+          childrenAtRisk: sumRiskCh
+        });
+      }
+      store.deciles = deciles;
+
+      // 3. Distributions (min, Q1, median, Q3, max)
+      const distStats = function (label, arr, unit) {
+        const s = arr.slice().sort(function (a, b) { return a - b; });
+        return {
+          label: label,
+          unit: unit,
+          min: s[0],
+          q1: U.quantileSorted(s, 0.25),
+          median: U.quantileSorted(s, 0.5),
+          q3: U.quantileSorted(s, 0.75),
+          max: s[s.length - 1]
+        };
+      };
+      store.distributions = [
+        distStats('Likely dropout %', dropVals, '%'),
+        distStats('Hardship score', hardVals, 'pts'),
+        distStats('Priority score', prioVals, 'pts')
+      ];
+
+      // 4. Join SECC_Calc_GP.csv for ST share & extra columns (exclude unranked rows!)
+      if (parsed.calcGp && parsed.calcGp.rows) {
+        const calcMap = new Map();
+        parsed.calcGp.rows.forEach(function (r) {
+          if (String(r['ranked'] || '').trim().toUpperCase() !== 'TRUE') return;
+          const k = U.compositeKey(r['gp_code'], r['district'], r['block'], r['gp']);
+          calcMap.set(k, {
+            pop: Number(r['pop']),
+            stShare: Number(r['st_share']),
+            scShare: Number(r['sc_share']),
+            guessA: Number(r['guess_A']),
+            guessB: Number(r['guess_B'])
+          });
+        });
+
+        gps.forEach(function (g) {
+          const c = calcMap.get(g.key);
+          if (c && byDistrictGP[g.district]) {
+            byDistrictGP[g.district].sumPop += c.pop;
+            byDistrictGP[g.district].sumStPop += c.pop * c.stShare;
+            g.stShare = c.stShare;
+            g.scShare = c.scShare;
+            g.guessA = c.guessA;
+            g.guessB = c.guessB;
+          }
+        });
+        store.calcAvailable = calcMap.size > 0;
+      }
+
+      // 5. Merge SECC_District_Summary.csv validation reference
+      let distSummaryMismatches = 0;
+      const distSummaryMap = new Map();
+      if (parsed.districtSummary && parsed.districtSummary.rows) {
+        parsed.districtSummary.rows.forEach(function (r) {
+          const d = r['District'].trim().toUpperCase();
+          distSummaryMap.set(d, {
+            gps: Number(r['GPs ranked']),
+            children6_15: Number(r['Children 6-15']),
+            childrenAtRisk: Number(r['Children at risk']),
+            avgDropout: Number(r['Avg likely dropout %']),
+            topGPs: Number(r['Top priority GPs']),
+            topRiskChildren: Number(r['Children at risk in Top priority GPs'])
+          });
+        });
+      }
+
+      const districtAggs = Object.keys(byDistrictGP).sort().map(function (d) {
+        const o = byDistrictGP[d];
+        const ref = distSummaryMap.get(d);
+        if (ref) {
+          if (
+            ref.gps !== o.gps ||
+            ref.children6_15 !== o.children6_15 ||
+            ref.childrenAtRisk !== o.childrenAtRisk ||
+            ref.topGPs !== o.top ||
+            ref.topRiskChildren !== o.topRiskChildren
+          ) {
+            distSummaryMismatches++;
+          }
+        }
+        return {
+          district: d,
+          districtTitle: o.districtTitle,
+          region: o.region,
+          gps: o.gps,
+          top: o.top,
+          mid: o.mid,
+          low: o.low,
+          pctTop: (o.top / o.gps) * 100,
+          pctMid: (o.mid / o.gps) * 100,
+          pctLow: (o.low / o.gps) * 100,
+          children6_15: o.children6_15,
+          childrenAtRisk: o.childrenAtRisk,
+          topRiskChildren: o.topRiskChildren,
+          riskRate: (o.childrenAtRisk / o.children6_15) * 100,
+          avgDropout: ref ? ref.avgDropout : o.sumDropout / o.gps,
+          avgHardship: o.sumHardship / o.gps,
+          avgSocialRank: o.sumSocialRank / o.gps,
+          stSharePct: o.sumPop > 0 ? (o.sumStPop / o.sumPop) * 100 : null
+        };
+      });
+
+      store.districtAggs = districtAggs;
+      store.distSummaryMismatches = distSummaryMismatches;
+
+      // District regression (x = avgHardship, y = riskRate)
+      const regX = districtAggs.map(function (d) { return d.avgHardship; });
+      const regY = districtAggs.map(function (d) { return d.riskRate; });
+      store.districtRegression = U.linearRegression(regX, regY);
+    }
+
+    // 6. Parse MGNREGA_by_GP_Maharashtra.csv
+    if (parsed.mgnrega && parsed.mgnrega.rows && parsed.mgnrega.rows.length > 0) {
+      const mRows = [];
+      const matchedRows = [];
+      const byTier = {
+        'Top priority': { pctWork: [], pdHh: [], hh100: [], count: 0 },
+        'Middle': { pctWork: [], pdHh: [], hh100: [], count: 0 },
+        'Low priority': { pctWork: [], pdHh: [], hh100: [], count: 0 }
+      };
+      const byDist = {};
+      const allPct = [];
+      const allPd = [];
+
+      parsed.mgnrega.rows.forEach(function (r) {
+        const match = (r['match'] || '').trim();
+        const isMatched = match !== '';
+        const district = r['District'].trim().toUpperCase();
+        const tier = r['Priority level'].trim();
+        const row = {
+          district: district,
+          districtTitle: U.toTitleCase(district),
+          region: U.getRegion(district),
+          blockTitle: U.toTitleCase(r['Block']),
+          gpTitle: U.toTitleCase(r['GP']),
+          gpCode: U.normCode(r['GP code']),
+          priorityLevel: tier,
+          hardshipScore: Number(r['Hardship score']),
+          likelyDropout: Number(r['Likely dropout %']),
+          matched: isMatched,
+          matchType: match,
+          totalHh: r['total_hh'] !== '' ? Number(r['total_hh']) : null,
+          workHh: r['work_hh'] !== '' ? Number(r['work_hh']) : null,
+          hh100days: r['hh_100days'] !== '' ? Number(r['hh_100days']) : null,
+          pctWork: r['pct_hh_got_work'] !== '' ? Number(r['pct_hh_got_work']) : null,
+          persondaysPerHh: r['persondays_per_hh'] !== '' ? Number(r['persondays_per_hh']) : null
+        };
+        mRows.push(row);
+
+        if (isMatched && row.pctWork !== null) {
+          matchedRows.push(row);
+          allPct.push(row.pctWork);
+          allPd.push(row.persondaysPerHh);
+          if (byTier[tier]) {
+            byTier[tier].count++;
+            byTier[tier].pctWork.push(row.pctWork);
+            byTier[tier].pdHh.push(row.persondaysPerHh);
+            byTier[tier].hh100.push(row.hh100days);
+          }
+          if (!byDist[district]) {
+            byDist[district] = {
+              district: district,
+              districtTitle: row.districtTitle,
+              region: row.region,
+              matchedGPs: 0,
+              topGPs: 0,
+              pctWork: [],
+              hh100: [],
+              pdHh: []
+            };
+          }
+          byDist[district].matchedGPs++;
+          if (tier === 'Top priority') byDist[district].topGPs++;
+          byDist[district].pctWork.push(row.pctWork);
+          byDist[district].hh100.push(row.hh100days);
+          byDist[district].pdHh.push(row.persondaysPerHh);
+        }
+      });
+
+      const tierMedians = U.TIER_ORDER.map(function (t) {
+        return {
+          tier: t,
+          count: byTier[t].count,
+          medPctWork: U.median(byTier[t].pctWork),
+          medPersondays: U.median(byTier[t].pdHh),
+          medHh100: U.median(byTier[t].hh100)
+        };
+      });
+
+      const districtTable = Object.keys(byDist).sort().map(function (d) {
+        const o = byDist[d];
+        return {
+          district: d,
+          districtTitle: o.districtTitle,
+          region: o.region,
+          matchedGPs: o.matchedGPs,
+          topGPs: o.topGPs,
+          medWorkPct: U.median(o.pctWork),
+          med100Days: U.median(o.hh100),
+          medPersondays: U.median(o.pdHh)
+        };
+      });
+
+      store.mgnrega = {
+        totalRows: mRows.length,
+        matchedCount: matchedRows.length,
+        medianPctWork: U.median(allPct),
+        medianPersondays: U.median(allPd),
+        over100Count: matchedRows.filter(function (r) { return r.pctWork > 100; }).length,
+        matchedRows: matchedRows,
+        tierMedians: tierMedians,
+        districtTable: districtTable
+      };
+    }
+
+    // 7. Parse Crops_by_District_Maharashtra.csv
+    if (parsed.crops && parsed.crops.rows && parsed.crops.rows.length > 0) {
+      store.crops = parsed.crops.rows.map(function (r) {
+        const d = r['District'].trim().toUpperCase();
+        return {
+          district: d,
+          districtTitle: U.toTitleCase(d),
+          region: U.getRegion(d),
+          gps: Number(r['GPs ranked']),
+          children6_15: Number(r['Children 6-15']),
+          childrenAtRisk: Number(r['Children at risk']),
+          riskRate: Number(r['Risk rate %']),
+          totalCropAreaHa: Number(r['Total crop area (ha, avg 2020-23)']),
+          cash: Number(r['% area Cash (cotton/sugarcane)']),
+          cereals: Number(r['% area Cereals']),
+          pulses: Number(r['% area Pulses']),
+          oilseeds: Number(r['% area Oilseeds']),
+          fiber: Number(r['% area Fiber Crops']),
+          drugs: Number(r['% area Drugs And Narcotics'])
+        };
+      });
+    }
+
+    return store;
+  }
+
+  function runControlAudit(store) {
+    const kpi = store.headlineKPIs;
+    const checks = [];
+
+    if (kpi) {
+      checks.push({
+        label: 'GPs ranked (SECC_GP_Ranking.csv)',
+        expected: '27,665',
+        actual: U.formatIndianNumber(kpi.gpCount),
+        pass: kpi.gpCount === 27665
+      });
+      checks.push({
+        label: 'Districts',
+        expected: '34',
+        actual: String(kpi.districtCount),
+        pass: kpi.districtCount === 34
+      });
+      checks.push({
+        label: 'Blocks (district-block pairs)',
+        expected: '351',
+        actual: String(kpi.blockCount),
+        pass: kpi.blockCount === 351
+      });
+      checks.push({
+        label: 'Children 6–15',
+        expected: '1,16,02,940',
+        actual: U.formatIndianNumber(kpi.childrenTotal),
+        pass: kpi.childrenTotal === 11602940
+      });
+      checks.push({
+        label: 'Children at risk',
+        expected: '49,52,477 (42.7%)',
+        actual: U.formatIndianNumber(kpi.childrenAtRisk) + ' (' + kpi.riskRate.toFixed(1) + '%)',
+        pass: kpi.childrenAtRisk === 4952477
+      });
+      checks.push({
+        label: 'Priority tiers (Top / Middle / Low)',
+        expected: '5,517 / 16,631 / 5,517',
+        actual:
+          U.formatIndianNumber(kpi.topGPs) + ' / ' +
+          U.formatIndianNumber(kpi.midGPs) + ' / ' +
+          U.formatIndianNumber(kpi.lowGPs),
+        pass: kpi.topGPs === 5517 && kpi.midGPs === 16631 && kpi.lowGPs === 5517
+      });
+      checks.push({
+        label: 'District Summary validation mismatches',
+        expected: '0',
+        actual: String(store.distSummaryMismatches),
+        pass: store.distSummaryMismatches === 0
+      });
+    } else {
+      checks.push({
+        label: 'SECC_GP_Ranking.csv loaded',
+        expected: '27,665 rows',
+        actual: store.errors.ranking || 'Failed',
+        pass: false
+      });
+    }
+
+    if (store.mgnrega) {
+      checks.push({
+        label: 'MGNREGA matched GPs',
+        expected: '27,466 of 27,665',
+        actual:
+          U.formatIndianNumber(store.mgnrega.matchedCount) + ' of ' +
+          U.formatIndianNumber(store.mgnrega.totalRows),
+        pass: store.mgnrega.matchedCount === 27466 && store.mgnrega.totalRows === 27665
+      });
+    } else {
+      checks.push({
+        label: 'MGNREGA matched GPs',
+        expected: '27,466 of 27,665',
+        actual: store.errors.mgnrega || 'Not loaded',
+        pass: false
+      });
+    }
+
+    // Console Verification Output
+    console.group('Maharashtra Dropout Dashboard — Control Totals Verification');
+    checks.forEach(function (c) {
+      const status = c.pass ? 'PASS' : 'FAIL';
+      const fn = c.pass ? console.log : console.error;
+      fn('[' + status + '] ' + c.label + ': actual=' + c.actual + ' | expected=' + c.expected);
+    });
+    console.groupEnd();
+
+    return checks;
+  }
+
+  global.FolioData = {
+    loadAllData: loadAllData
+  };
+})(window);
