@@ -20,19 +20,21 @@
         <span class="topbar-nav-label">Section</span>
         <div class="pill-strip" id="nav-pills">
           <a href="#sec-01" class="nav-pill is-active" data-sec="01" title="01 · Overview">01</a>
-          <a href="#sec-02" class="nav-pill" data-sec="02" title="02 · Key numbers">02</a>
-          <a href="#sec-03" class="nav-pill" data-sec="03" title="03 · Geographic distribution">03</a>
-          <a href="#sec-04" class="nav-pill" data-sec="04" title="04 · Drivers of priority">04</a>
-          <a href="#sec-05" class="nav-pill" data-sec="05" title="05 · Risk profiling">05</a>
-          <a href="#sec-06" class="nav-pill" data-sec="06" title="06 · Decile trend">06</a>
-          <a href="#sec-07" class="nav-pill" data-sec="07" title="07 · Children at risk">07</a>
-          <a href="#sec-08" class="nav-pill" data-sec="08" title="08 · District heatmap">08</a>
-          <a href="#sec-09" class="nav-pill" data-sec="09" title="09 · Distribution check">09</a>
-          <a href="#sec-10" class="nav-pill" data-sec="10" title="10 · Hardship vs dropout">10</a>
-          <a href="#sec-11" class="nav-pill" data-sec="11" title="11 · District index">11</a>
-          <a href="#sec-12" class="nav-pill" data-sec="12" title="12 · MGNREGA work demand">12</a>
-          <a href="#sec-13" class="nav-pill" data-sec="13" title="13 · Cropping pattern">13</a>
-          <a href="#sec-14" class="nav-pill" data-sec="14" title="14 · Method and sources">14</a>
+          <a href="#sec-02" class="nav-pill" data-sec="02" title="02 · Priority map">02</a>
+          <a href="#sec-03" class="nav-pill" data-sec="03" title="03 · First 10 GPs">03</a>
+          <a href="#sec-04" class="nav-pill" data-sec="04" title="04 · Key numbers">04</a>
+          <a href="#sec-05" class="nav-pill" data-sec="05" title="05 · Geographic distribution">05</a>
+          <a href="#sec-06" class="nav-pill" data-sec="06" title="06 · What a Top-priority GP looks like">06</a>
+          <a href="#sec-07" class="nav-pill" data-sec="07" title="07 · Risk profiling">07</a>
+          <a href="#sec-08" class="nav-pill" data-sec="08" title="08 · Decile trend">08</a>
+          <a href="#sec-09" class="nav-pill" data-sec="09" title="09 · Children at risk">09</a>
+          <a href="#sec-10" class="nav-pill" data-sec="10" title="10 · District heatmap">10</a>
+          <a href="#sec-11" class="nav-pill" data-sec="11" title="11 · Distribution check">11</a>
+          <a href="#sec-12" class="nav-pill" data-sec="12" title="12 · Hardship vs dropout">12</a>
+          <a href="#sec-13" class="nav-pill" data-sec="13" title="13 · District index">13</a>
+          <a href="#sec-14" class="nav-pill" data-sec="14" title="14 · MGNREGA work demand">14</a>
+          <a href="#sec-15" class="nav-pill" data-sec="15" title="15 · Cropping pattern">15</a>
+          <a href="#sec-16" class="nav-pill" data-sec="16" title="16 · Method and sources">16</a>
         </div>
       </nav>
 
@@ -110,22 +112,34 @@
         <h3 class="drawer-heading">Jump to section</h3>
         <ol class="drawer-toc" id="drawer-toc">
           <li><a href="#sec-01">01 · Overview</a></li>
-          <li><a href="#sec-02">02 · Key numbers</a></li>
-          <li><a href="#sec-03">03 · Geographic distribution of tiers</a></li>
-          <li><a href="#sec-04">04 · Drivers of priority</a></li>
-          <li><a href="#sec-05">05 · Risk profiling across regions</a></li>
-          <li><a href="#sec-06">06 · Decile trend</a></li>
-          <li><a href="#sec-07">07 · Children at risk by region</a></li>
-          <li><a href="#sec-08">08 · District × driver heatmap</a></li>
-          <li><a href="#sec-09">09 · Distribution check</a></li>
-          <li><a href="#sec-10">10 · Correlating vulnerability with dropout</a></li>
-          <li><a href="#sec-11">11 · District index table</a></li>
-          <li><a href="#sec-12">12 · MGNREGA work demand</a></li>
-          <li><a href="#sec-13">13 · Cropping pattern vs dropout risk</a></li>
-          <li><a href="#sec-14">14 · Method and sources</a></li>
+          <li><a href="#sec-02">02 · Where are the priority GPs?</a></li>
+          <li><a href="#sec-03">03 · Start here: the 10 GPs to visit first</a></li>
+          <li><a href="#sec-04">04 · Key numbers</a></li>
+          <li><a href="#sec-05">05 · Geographic distribution of tiers</a></li>
+          <li><a href="#sec-06">06 · What a Top-priority GP looks like</a></li>
+          <li><a href="#sec-07">07 · Risk profiling across regions</a></li>
+          <li><a href="#sec-08">08 · Decile trend</a></li>
+          <li><a href="#sec-09">09 · Children at risk by region</a></li>
+          <li><a href="#sec-10">10 · District × driver heatmap &amp; top blocks</a></li>
+          <li><a href="#sec-11">11 · Distribution check</a></li>
+          <li><a href="#sec-12">12 · Correlating vulnerability with dropout</a></li>
+          <li><a href="#sec-13">13 · District index &amp; Find a GP</a></li>
+          <li><a href="#sec-14">14 · MGNREGA work demand</a></li>
+          <li><a href="#sec-15">15 · Cropping pattern vs dropout risk</a></li>
+          <li><a href="#sec-16">16 · Method and sources</a></li>
         </ol>
       </div>
     </div>
+  </aside>
+
+  <!-- GP Detail Slide-Over Side Panel (used everywhere) -->
+  <div class="gp-backdrop" id="gp-detail-backdrop" hidden></div>
+  <aside class="gp-drawer" id="gp-detail" aria-label="Gram Panchayat detail panel" aria-hidden="true">
+    <div class="gp-drawer-top">
+      <span class="eyebrow" id="gp-drawer-kicker">GRAM PANCHAYAT WORKING</span>
+      <button type="button" class="square-btn" id="gp-detail-close" aria-label="Close GP detail panel">Close ×</button>
+    </div>
+    <div class="gp-drawer-body" id="gp-detail-body"></div>
   </aside>
 
   <main class="folio-container" id="top">
@@ -136,6 +150,7 @@
       <div class="sec-grid">
         <div class="sec-text">
           <h1 class="sec-title">Maharashtra — School Dropout Vulnerability Assessment</h1>
+          <p class="sec-callout-line" id="sec01-top-callout">Focusing on 5,517 Top GPs (20%) reaches 21.3% of at-risk children.</p>
           <p class="sec-lead">
             An area-level socioeconomic priority index across 27,665 Gram Panchayats, 351 blocks, and 34 districts,
             combining Census 2011 educational attainment, SC/ST composition, and seven SECC 2011 household hardship signs.
@@ -146,8 +161,8 @@
               records with 2010–11 state Class 1–10 dropout rates to pinpoint where structural risk is concentrated.
             </p>
             <p>
-              <strong>400-unit matrix.</strong> Each square on the right represents roughly 69 ranked Gram Panchayats
-              (27,665 ÷ 400). Switch views to split Maharashtra by region, priority tier, or school-age child scale.
+              <strong>400-unit matrix.</strong> Each square on the right represents roughly 29,000 children aged 6–15
+              (1.16 crore ÷ 400). Switch views to inspect dropout risk, Top-GP reach, regions, and top 5 districts.
             </p>
           </div>
         </div>
@@ -155,12 +170,13 @@
         <div class="sec-visual">
           <div class="chart-controls">
             <div class="toggle-group" id="sec01-toggle" role="group" aria-label="Unit matrix grouping">
-              <button type="button" class="toggle-btn is-active" data-mode="all">All GPs</button>
-              <button type="button" class="toggle-btn" data-mode="region">Region</button>
-              <button type="button" class="toggle-btn" data-mode="priority">Priority</button>
-              <button type="button" class="toggle-btn" data-mode="scale">Child scale</button>
+              <button type="button" class="toggle-btn is-active" data-mode="all">All children</button>
+              <button type="button" class="toggle-btn" data-mode="at-risk">At risk</button>
+              <button type="button" class="toggle-btn" data-mode="top-gps">In Top GPs</button>
+              <button type="button" class="toggle-btn" data-mode="region">By region</button>
+              <button type="button" class="toggle-btn" data-mode="top-districts">Top 5 districts</button>
             </div>
-            <span class="mono control-hint">1 square ≈ 69 GPs</span>
+            <span class="mono control-hint" id="sec01-unit-label">1 square ≈ 29,000 children</span>
           </div>
 
           <div class="chart-stage" id="sec01-stage"></div>
@@ -177,9 +193,110 @@
       </div>
     </section>
 
-    <!-- 02 KEY NUMBERS -->
-    <section class="folio-section" id="sec-02" data-sec="02" data-sec-name="Key numbers">
-      <div class="sec-eyebrow">02 — KEY NUMBERS</div>
+    <!-- 02 WHERE ARE THE PRIORITY GPS? (NEW D3 MAP) -->
+    <section class="folio-section" id="sec-02" data-sec="02" data-sec-name="Priority map">
+      <div class="sec-eyebrow">02 — PRIORITY MAP</div>
+      <div class="sec-grid">
+        <div class="sec-text">
+          <h2 class="sec-title">Where are the priority GPs?</h2>
+          <p class="sec-lead">
+            Every mapped Gram Panchayat plotted inside Maharashtra's 34 districts and Census 2011 block boundaries,
+            coloured by within-district priority tier.
+          </p>
+          <div class="note-cols">
+            <p>
+              <strong>Zoom, pan &amp; inspect.</strong> Scroll or use the zoom buttons to explore block clusters. Point
+              at any dot to read its dropout estimate, or click any GP to open its full calculation panel.
+            </p>
+            <p>
+              <strong>Geographic framing.</strong> Top-priority coral GPs cluster strongly in Nandurbar, Palghar,
+              Nashik's northern blocks, Melghat (Amravati), and eastern Gadchiroli, alongside pockets in every district.
+            </p>
+          </div>
+        </div>
+
+        <div class="sec-visual">
+          <div class="chart-controls">
+            <div class="toggle-group" id="sec02-mode-toggle" role="group" aria-label="Map filter mode">
+              <button type="button" class="toggle-btn is-active" data-mode="all">All</button>
+              <button type="button" class="toggle-btn" data-mode="top">Top priority only</button>
+              <button type="button" class="toggle-btn" data-mode="district">By district</button>
+            </div>
+            <div class="panel-controls">
+              <select id="sec02-district-select" aria-label="Zoom map to district"></select>
+              <div class="toggle-group" aria-label="Map zoom controls">
+                <button type="button" class="toggle-btn" id="sec02-zoom-in" title="Zoom in">+</button>
+                <button type="button" class="toggle-btn" id="sec02-zoom-out" title="Zoom out">−</button>
+                <button type="button" class="toggle-btn" id="sec02-zoom-reset" title="Reset zoom">Reset</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="legend-inline">
+            <span><i class="swatch dot" style="background: var(--tier-top)"></i> Top priority</span>
+            <span><i class="swatch dot" style="background: var(--tier-mid)"></i> Middle</span>
+            <span><i class="swatch dot" style="background: var(--tier-low)"></i> Low priority</span>
+            <span class="mono muted-note" id="sec02-map-status">Click any dot for full score working</span>
+          </div>
+
+          <div class="chart-stage map-stage" id="sec02-stage"></div>
+
+          <div class="fig-footer">
+            <div class="fig-meta">
+              <span class="fig-caption" id="sec02-caption">FIG. 02 — Spatial distribution of ranked Gram Panchayats across Maharashtra</span>
+              <span class="fig-source mono" id="sec02-source">Source: data/geo.js + data/data.js · 27,132 mapped GPs (DataMeet Census 2011 outlines)</span>
+            </div>
+            <button type="button" class="table-toggle-btn" data-target="sec02-table-wrap">Show data table ↓</button>
+          </div>
+          <div class="data-table-wrap" id="sec02-table-wrap" hidden></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 03 START HERE: THE 10 GPS TO VISIT FIRST (NEW) -->
+    <section class="folio-section" id="sec-03" data-sec="03" data-sec-name="First 10 GPs">
+      <div class="sec-eyebrow">03 — FIRST 10 GPS</div>
+      <div class="sec-grid">
+        <div class="sec-text">
+          <h2 class="sec-title">Start here: the 10 GPs to visit first</h2>
+          <div class="note-cols">
+            <p>
+              <strong>Highest combined vulnerability.</strong> Ordered by Priority score (state rank 1 onward, or top 10
+              within the chosen district). Click any row to inspect the full Social and Hardship calculation.
+            </p>
+            <p>
+              <strong>Extreme overlap.</strong> The top 10 statewide GPs sit across Nandurbar, Palghar, Jalgaon, and
+              Buldhana, each pairing &gt;67% modelled dropout risk with a 100/100 Hardship score.
+            </p>
+          </div>
+        </div>
+
+        <div class="sec-visual">
+          <div class="chart-controls">
+            <label class="select-wrap">
+              <span class="mono">District scope:</span>
+              <select id="sec03-district-select" aria-label="Filter top 10 GPs by district"></select>
+            </label>
+            <span class="mono control-hint">Click any row to open GP side panel</span>
+          </div>
+
+          <div class="table-scroll" id="sec03-stage"></div>
+
+          <div class="fig-footer">
+            <div class="fig-meta">
+              <span class="fig-caption" id="sec03-caption">FIG. 03 — Top 10 highest-priority Gram Panchayats statewide</span>
+              <span class="fig-source mono">Source: SECC_GP_Ranking.csv · n = 27,665 ranked GPs</span>
+            </div>
+            <button type="button" class="table-toggle-btn" data-target="sec03-table-wrap">Show data table ↓</button>
+          </div>
+          <div class="data-table-wrap" id="sec03-table-wrap" hidden></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 04 KEY NUMBERS (was 02) -->
+    <section class="folio-section" id="sec-04" data-sec="04" data-sec-name="Key numbers">
+      <div class="sec-eyebrow">04 — KEY NUMBERS</div>
       <div class="sec-header-wide">
         <h2 class="sec-title">Scale of school-age vulnerability statewide</h2>
         <div class="note-cols">
@@ -194,21 +311,21 @@
         </div>
       </div>
 
-      <div class="kpi-row" id="sec02-kpis"></div>
+      <div class="kpi-row" id="sec04-kpis"></div>
 
       <div class="fig-footer">
         <div class="fig-meta">
-          <span class="fig-caption">FIG. 02 — Headline control totals for Maharashtra's ranked Gram Panchayats</span>
+          <span class="fig-caption">FIG. 04 — Headline control totals for Maharashtra's ranked Gram Panchayats</span>
           <span class="fig-source mono">Source: SECC_GP_Ranking.csv · n = 27,665 GPs across 34 districts &amp; 351 blocks</span>
         </div>
-        <button type="button" class="table-toggle-btn" data-target="sec02-table-wrap">Show data table ↓</button>
+        <button type="button" class="table-toggle-btn" data-target="sec04-table-wrap">Show data table ↓</button>
       </div>
-      <div class="data-table-wrap" id="sec02-table-wrap" hidden></div>
+      <div class="data-table-wrap" id="sec04-table-wrap" hidden></div>
     </section>
 
-    <!-- 03 GEOGRAPHIC DISTRIBUTION OF TIERS -->
-    <section class="folio-section" id="sec-03" data-sec="03" data-sec-name="Geographic distribution">
-      <div class="sec-eyebrow">03 — GEOGRAPHIC DISTRIBUTION OF TIERS</div>
+    <!-- 05 GEOGRAPHIC DISTRIBUTION OF TIERS (was 03) -->
+    <section class="folio-section" id="sec-05" data-sec="05" data-sec-name="Geographic distribution">
+      <div class="sec-eyebrow">05 — GEOGRAPHIC DISTRIBUTION OF TIERS</div>
       <div class="sec-grid">
         <div class="sec-text">
           <h2 class="sec-title">Every region receives a uniform 20% Top-priority quota</h2>
@@ -231,81 +348,79 @@
             <span><i class="swatch" style="background: var(--tier-low)"></i> Low priority</span>
           </div>
 
-          <div class="chart-stage" id="sec03-stage"></div>
+          <div class="chart-stage" id="sec05-stage"></div>
 
           <div class="subtable-block">
             <div class="subtable-label mono">Regional summary (click headers to sort)</div>
-            <div class="table-scroll" id="sec03-sortable-table"></div>
+            <div class="table-scroll" id="sec05-sortable-table"></div>
           </div>
 
           <div class="fig-footer">
             <div class="fig-meta">
-              <span class="fig-caption">FIG. 03 — 100% stacked priority-tier share and regional child exposure</span>
+              <span class="fig-caption">FIG. 05 — 100% stacked priority-tier share and regional child exposure</span>
               <span class="fig-source mono">Source: SECC_GP_Ranking.csv · n = 27,665 GPs (5 regions)</span>
             </div>
-            <button type="button" class="table-toggle-btn" data-target="sec03-table-wrap">Show data table ↓</button>
+            <button type="button" class="table-toggle-btn" data-target="sec05-table-wrap">Show data table ↓</button>
           </div>
-          <div class="data-table-wrap" id="sec03-table-wrap" hidden></div>
+          <div class="data-table-wrap" id="sec05-table-wrap" hidden></div>
         </div>
       </div>
     </section>
 
-    <!-- 04 DRIVERS OF PRIORITY -->
-    <section class="folio-section" id="sec-04" data-sec="04" data-sec-name="Drivers of priority">
-      <div class="sec-eyebrow">04 — DRIVERS OF PRIORITY</div>
+    <!-- 06 WHAT A TOP-PRIORITY GP LOOKS LIKE -->
+    <section class="folio-section" id="sec-06" data-sec="06" data-sec-name="What a Top-priority GP looks like">
+      <div class="sec-eyebrow">06 — WHAT A TOP-PRIORITY GP LOOKS LIKE</div>
       <div class="sec-grid">
         <div class="sec-text">
-          <h2 class="sec-title">Both social rank and family hardship separate priority tiers</h2>
+          <h2 class="sec-title" id="sec06-headline">In Top GPs, 91.5% of top earners make under ₹5,000/month, vs 59.3% in Low GPs.</h2>
           <div class="note-cols">
             <p>
-              <strong>Composite priority formula.</strong> Each GP's Priority score equals the average of its Social
-              rank and Hardship rank: <code>(Social rank + Hardship rank) ÷ 2</code>.
+              <strong>How priority is set:</strong> each GP gets a social rank and a hardship rank. Priority is their
+              average. The top 20% in each district = Top priority.
             </p>
             <p>
-              <strong>Wide median separation.</strong> Statewide, Top-priority GPs sit at median Social rank 82.2 and
-              Hardship rank 82.0, versus 16.5 and 19.0 for Low-priority GPs — a +65 point gap.
+              <strong>How to read this:</strong> these are typical (median) values for each group, so you can see what
+              "high risk" means on the ground.
             </p>
           </div>
         </div>
 
         <div class="sec-visual">
           <div class="chart-controls">
-            <div class="toggle-group" id="sec04-sort-toggle" role="group" aria-label="Sort drivers dot plot">
-              <button type="button" class="toggle-btn is-active" data-sort="top">By Top priority GPs</button>
-              <button type="button" class="toggle-btn" data-sort="change">By change</button>
-              <button type="button" class="toggle-btn" data-sort="low">By Low priority</button>
+            <div class="toggle-group" id="sec06-region-toggle" role="group" aria-label="Filter medians by region">
+              <button type="button" class="toggle-btn is-active" data-region="All">All</button>
+              <button type="button" class="toggle-btn" data-region="Vidarbha">Vidarbha</button>
+              <button type="button" class="toggle-btn" data-region="Marathwada">Marathwada</button>
+              <button type="button" class="toggle-btn" data-region="Western Maharashtra">Western</button>
+              <button type="button" class="toggle-btn" data-region="North Maharashtra">North</button>
+              <button type="button" class="toggle-btn" data-region="Konkan">Konkan</button>
             </div>
-            <div class="toggle-group" id="sec04-metric-toggle" role="group" aria-label="Regional breakdown metric">
-              <button type="button" class="toggle-btn is-active" data-metric="all">Statewide drivers</button>
-              <button type="button" class="toggle-btn" data-metric="social">Social rank by region</button>
-              <button type="button" class="toggle-btn" data-metric="hardship">Hardship rank by region</button>
-              <button type="button" class="toggle-btn" data-metric="dropout">Dropout % by region</button>
-            </div>
+            <button type="button" class="square-btn" id="sec06-show-middle" aria-pressed="false">Show Middle</button>
           </div>
 
-          <div class="legend-inline">
-            <span><i class="swatch dot" style="background: var(--tier-low)"></i> Low priority</span>
-            <span><i class="swatch dot" style="background: var(--tier-mid)"></i> Middle</span>
-            <span><i class="swatch dot" style="background: var(--tier-top)"></i> Top priority</span>
+          <div class="legend-inline" id="sec06-legend">
+            <span><i class="swatch" style="background: var(--tier-top)"></i> Top priority</span>
+            <span id="sec06-mid-legend" hidden><i class="swatch" style="background: var(--tier-mid)"></i> Middle</span>
+            <span><i class="swatch" style="background: var(--tier-low)"></i> Low priority</span>
           </div>
 
-          <div class="chart-stage" id="sec04-stage"></div>
+          <div class="chart-stage" id="sec06-stage"></div>
 
           <div class="fig-footer">
             <div class="fig-meta">
-              <span class="fig-caption">FIG. 04 — Tier medians for Social rank, Hardship rank, and Likely dropout %</span>
-              <span class="fig-source mono">Source: SECC_GP_Ranking.csv · n = 27,665 (medians across tiers)</span>
+              <span class="fig-caption">FIG. 06 — Median value of each indicator, Top vs Low priority GPs</span>
+              <span class="fig-source mono" id="sec06-source">Source: factors.js, SECC_Calc_GP.csv, SECC_GP_Ranking.csv · n = 27,665</span>
             </div>
-            <button type="button" class="table-toggle-btn" data-target="sec04-table-wrap">Show data table ↓</button>
+            <button type="button" class="table-toggle-btn" data-target="sec06-table-wrap">Show data table ↓</button>
           </div>
-          <div class="data-table-wrap" id="sec04-table-wrap" hidden></div>
+          <div class="data-table-wrap" id="sec06-table-wrap" hidden></div>
         </div>
       </div>
     </section>
 
-    <!-- 05 RISK PROFILING ACROSS REGIONS -->
-    <section class="folio-section" id="sec-05" data-sec="05" data-sec-name="Risk profiling">
-      <div class="sec-eyebrow">05 — RISK PROFILING ACROSS REGIONS</div>
+    <!-- 07 RISK PROFILING ACROSS REGIONS (was 05) -->
+    <section class="folio-section" id="sec-07" data-sec="07" data-sec-name="Risk profiling">
+      <div class="sec-eyebrow">07 — RISK PROFILING ACROSS REGIONS</div>
       <div class="sec-grid">
         <div class="sec-text">
           <h2 class="sec-title">North Maharashtra carries over twice the high-risk share</h2>
@@ -323,7 +438,7 @@
 
         <div class="sec-visual">
           <div class="chart-controls">
-            <div class="toggle-group" id="sec05-region-toggle" role="group" aria-label="Filter risk bands by region">
+            <div class="toggle-group" id="sec07-region-toggle" role="group" aria-label="Filter risk bands by region">
               <button type="button" class="toggle-btn is-active" data-region="All">All</button>
               <button type="button" class="toggle-btn" data-region="Vidarbha">Vidarbha</button>
               <button type="button" class="toggle-btn" data-region="Marathwada">Marathwada</button>
@@ -333,23 +448,23 @@
             </div>
           </div>
 
-          <div class="chart-stage" id="sec05-stage"></div>
+          <div class="chart-stage" id="sec07-stage"></div>
 
           <div class="fig-footer">
             <div class="fig-meta">
-              <span class="fig-caption">FIG. 05 — Share of GPs in Low (&lt;35%), Moderate (35–50%), and High (&gt;50%) dropout bands</span>
-              <span class="fig-source mono" id="sec05-source">Source: SECC_GP_Ranking.csv · n = 27,665</span>
+              <span class="fig-caption">FIG. 07 — Share of GPs in Low (&lt;35%), Moderate (35–50%), and High (&gt;50%) dropout bands</span>
+              <span class="fig-source mono" id="sec07-source">Source: SECC_GP_Ranking.csv · n = 27,665</span>
             </div>
-            <button type="button" class="table-toggle-btn" data-target="sec05-table-wrap">Show data table ↓</button>
+            <button type="button" class="table-toggle-btn" data-target="sec07-table-wrap">Show data table ↓</button>
           </div>
-          <div class="data-table-wrap" id="sec05-table-wrap" hidden></div>
+          <div class="data-table-wrap" id="sec07-table-wrap" hidden></div>
         </div>
       </div>
     </section>
 
-    <!-- 06 DECILE TREND -->
-    <section class="folio-section" id="sec-06" data-sec="06" data-sec-name="Decile trend">
-      <div class="sec-eyebrow">06 — DECILE TREND</div>
+    <!-- 08 DECILE TREND (was 06) -->
+    <section class="folio-section" id="sec-08" data-sec="08" data-sec-name="Decile trend">
+      <div class="sec-eyebrow">08 — DECILE TREND</div>
       <div class="sec-grid">
         <div class="sec-text">
           <h2 class="sec-title">Vulnerability accelerates sharply in the top decile</h2>
@@ -358,7 +473,7 @@
               <strong>Steady middle progression.</strong> Across deciles 2 through 8 (ranked by Priority score), average
               Likely dropout % rises gradually by roughly 1.1 to 1.6 percentage points per decile.
             </p>
-            <p id="sec06-callout">
+            <p id="sec08-callout">
               <strong>The D9 → D10 jump.</strong> Moving from decile 9 to decile 10 triggers the steepest climb in the
               entire distribution, reflecting overlapping ST population shares and acute village deprivation.
             </p>
@@ -366,23 +481,23 @@
         </div>
 
         <div class="sec-visual">
-          <div class="chart-stage" id="sec06-stage"></div>
+          <div class="chart-stage" id="sec08-stage"></div>
 
           <div class="fig-footer">
             <div class="fig-meta">
-              <span class="fig-caption">FIG. 06 — Mean Likely dropout % across 10 Priority-score deciles</span>
+              <span class="fig-caption">FIG. 08 — Mean Likely dropout % across 10 Priority-score deciles</span>
               <span class="fig-source mono">Source: SECC_GP_Ranking.csv · n = 27,665 GPs (≈2,767 GPs per decile)</span>
             </div>
-            <button type="button" class="table-toggle-btn" data-target="sec06-table-wrap">Show data table ↓</button>
+            <button type="button" class="table-toggle-btn" data-target="sec08-table-wrap">Show data table ↓</button>
           </div>
-          <div class="data-table-wrap" id="sec06-table-wrap" hidden></div>
+          <div class="data-table-wrap" id="sec08-table-wrap" hidden></div>
         </div>
       </div>
     </section>
 
-    <!-- 07 CHILDREN AT RISK BY REGION -->
-    <section class="folio-section" id="sec-07" data-sec="07" data-sec-name="Children at risk">
-      <div class="sec-eyebrow">07 — CHILDREN AT RISK BY REGION</div>
+    <!-- 09 CHILDREN AT RISK BY REGION (was 07) -->
+    <section class="folio-section" id="sec-09" data-sec="09" data-sec-name="Children at risk">
+      <div class="sec-eyebrow">09 — CHILDREN AT RISK BY REGION</div>
       <div class="sec-grid">
         <div class="sec-text">
           <h2 class="sec-title">Three regions hold nearly three-quarters of at-risk children</h2>
@@ -400,7 +515,7 @@
 
         <div class="sec-visual">
           <div class="chart-controls">
-            <div class="toggle-group" id="sec07-toggle" role="group" aria-label="Children at risk metric">
+            <div class="toggle-group" id="sec09-toggle" role="group" aria-label="Children at risk metric">
               <button type="button" class="toggle-btn is-active" data-mode="absolute">Absolute</button>
               <button type="button" class="toggle-btn" data-mode="share">Share of total</button>
             </div>
@@ -410,23 +525,23 @@
             </div>
           </div>
 
-          <div class="chart-stage" id="sec07-stage"></div>
+          <div class="chart-stage" id="sec09-stage"></div>
 
           <div class="fig-footer">
             <div class="fig-meta">
-              <span class="fig-caption">FIG. 07 — Estimated children at risk (6–15 yrs) by region and priority tier</span>
+              <span class="fig-caption">FIG. 09 — Estimated children at risk (6–15 yrs) by region and priority tier</span>
               <span class="fig-source mono">Source: SECC_GP_Ranking.csv · n = 49,52,477 children at risk</span>
             </div>
-            <button type="button" class="table-toggle-btn" data-target="sec07-table-wrap">Show data table ↓</button>
+            <button type="button" class="table-toggle-btn" data-target="sec09-table-wrap">Show data table ↓</button>
           </div>
-          <div class="data-table-wrap" id="sec07-table-wrap" hidden></div>
+          <div class="data-table-wrap" id="sec09-table-wrap" hidden></div>
         </div>
       </div>
     </section>
 
-    <!-- 08 DISTRICT x DRIVER HEATMAP -->
-    <section class="folio-section" id="sec-08" data-sec="08" data-sec-name="District heatmap">
-      <div class="sec-eyebrow">08 — DISTRICT × DRIVER HEATMAP</div>
+    <!-- 10 DISTRICT x DRIVER HEATMAP + TOP BLOCKS (was 08) -->
+    <section class="folio-section" id="sec-10" data-sec="10" data-sec-name="District heatmap">
+      <div class="sec-eyebrow">10 — DISTRICT × DRIVER HEATMAP</div>
       <div class="sec-header-wide">
         <h2 class="sec-title">Vulnerability drivers across all 34 districts</h2>
         <div class="note-cols">
@@ -442,7 +557,7 @@
       </div>
 
       <div class="chart-controls">
-        <div class="toggle-group" id="sec08-region-toggle" role="group" aria-label="Filter heatmap by region">
+        <div class="toggle-group" id="sec10-region-toggle" role="group" aria-label="Filter heatmap by region">
           <button type="button" class="toggle-btn is-active" data-region="All">All (34)</button>
           <button type="button" class="toggle-btn" data-region="Konkan">Konkan</button>
           <button type="button" class="toggle-btn" data-region="North Maharashtra">North</button>
@@ -453,21 +568,61 @@
         <span class="mono control-hint">Click any column header to sort</span>
       </div>
 
-      <div class="table-scroll" id="sec08-stage"></div>
+      <div class="table-scroll" id="sec10-stage"></div>
 
       <div class="fig-footer">
         <div class="fig-meta">
-          <span class="fig-caption">FIG. 08 — District mean driver scores, Top-priority GP share, and population-weighted ST share</span>
+          <span class="fig-caption">FIG. 10A — District mean driver scores, Top-priority GP share, and population-weighted ST share</span>
           <span class="fig-source mono">Source: SECC_GP_Ranking.csv + SECC_Calc_GP.csv · n = 34 districts (27,665 GPs)</span>
         </div>
-        <button type="button" class="table-toggle-btn" data-target="sec08-table-wrap">Show data table ↓</button>
+        <button type="button" class="table-toggle-btn" data-target="sec10-table-wrap">Show data table ↓</button>
       </div>
-      <div class="data-table-wrap" id="sec08-table-wrap" hidden></div>
+      <div class="data-table-wrap" id="sec10-table-wrap" hidden></div>
+
+      <!-- Sub-section: Blocks with the most Top-priority GPs -->
+      <div class="subpanel-ruled">
+        <div class="sec-grid">
+          <div class="sec-text">
+            <h3 class="subsec-title">Blocks with the most Top-priority GPs</h3>
+            <div class="note-cols">
+              <p>
+                <strong>Block concentration.</strong> Ranks Maharashtra's 351 blocks (or blocks inside a chosen district)
+                by the absolute count of Top-priority Gram Panchayats.
+              </p>
+              <p>
+                <strong>Large vs tribal blocks.</strong> Akole (102 Top GPs), Patan (100), and Jath (82) lead statewide,
+                while tribal blocks like Chikhaldara (52 of 54 GPs) show near-total concentration.
+              </p>
+            </div>
+          </div>
+
+          <div class="sec-visual">
+            <div class="chart-controls">
+              <label class="select-wrap">
+                <span class="mono">Filter district:</span>
+                <select id="sec10-blocks-district" aria-label="Filter top blocks by district"></select>
+              </label>
+              <span class="mono control-hint">Top 15 blocks · hover bars for children at risk</span>
+            </div>
+
+            <div class="chart-stage" id="sec10-blocks-stage"></div>
+
+            <div class="fig-footer">
+              <div class="fig-meta">
+                <span class="fig-caption" id="sec10b-caption">FIG. 10B — Top 15 blocks by count of Top-priority GPs</span>
+                <span class="fig-source mono" id="sec10b-source">Source: SECC_GP_Ranking.csv · n = 351 blocks</span>
+              </div>
+              <button type="button" class="table-toggle-btn" data-target="sec10b-table-wrap">Show data table ↓</button>
+            </div>
+            <div class="data-table-wrap" id="sec10b-table-wrap" hidden></div>
+          </div>
+        </div>
+      </div>
     </section>
 
-    <!-- 09 DISTRIBUTION CHECK -->
-    <section class="folio-section" id="sec-09" data-sec="09" data-sec-name="Distribution check">
-      <div class="sec-eyebrow">09 — DISTRIBUTION CHECK</div>
+    <!-- 11 DISTRIBUTION CHECK (was 09) -->
+    <section class="folio-section" id="sec-11" data-sec="11" data-sec-name="Distribution check">
+      <div class="sec-eyebrow">11 — DISTRIBUTION CHECK</div>
       <div class="sec-grid">
         <div class="sec-text">
           <h2 class="sec-title">Inspecting tier quotas and score spreads</h2>
@@ -487,27 +642,27 @@
           <div class="chart-controls">
             <label class="select-wrap">
               <span class="mono">Waffle scope:</span>
-              <select id="sec09-district-select" aria-label="Select district for waffle check"></select>
+              <select id="sec11-district-select" aria-label="Select district for waffle check"></select>
             </label>
           </div>
 
-          <div class="sec09-split" id="sec09-stage"></div>
+          <div class="sec11-split" id="sec11-stage"></div>
 
           <div class="fig-footer">
             <div class="fig-meta">
-              <span class="fig-caption">FIG. 09 — 100-cell tier waffle and quartile spread of GP scoring metrics</span>
+              <span class="fig-caption">FIG. 11 — 100-cell tier waffle and quartile spread of GP scoring metrics</span>
               <span class="fig-source mono">Source: SECC_GP_Ranking.csv · n = 27,665 ranked GPs</span>
             </div>
-            <button type="button" class="table-toggle-btn" data-target="sec09-table-wrap">Show data table ↓</button>
+            <button type="button" class="table-toggle-btn" data-target="sec11-table-wrap">Show data table ↓</button>
           </div>
-          <div class="data-table-wrap" id="sec09-table-wrap" hidden></div>
+          <div class="data-table-wrap" id="sec11-table-wrap" hidden></div>
         </div>
       </div>
     </section>
 
-    <!-- 10 CORRELATING VULNERABILITY WITH DROPOUT -->
-    <section class="folio-section" id="sec-10" data-sec="10" data-sec-name="Hardship vs dropout">
-      <div class="sec-eyebrow">10 — CORRELATING VULNERABILITY WITH DROPOUT</div>
+    <!-- 12 CORRELATING VULNERABILITY WITH DROPOUT (was 10) -->
+    <section class="folio-section" id="sec-12" data-sec="12" data-sec-name="Hardship vs dropout">
+      <div class="sec-eyebrow">12 — CORRELATING VULNERABILITY WITH DROPOUT</div>
       <div class="sec-grid">
         <div class="sec-text">
           <h2 class="sec-title">District hardship tracks closely with child dropout risk</h2>
@@ -521,11 +676,11 @@
               due to large tribal shares, while Gadchiroli combines extreme hardship (74.8) with 48.6% risk.
             </p>
           </div>
-          <div class="stat-cards-pair" id="sec10-stats"></div>
+          <div class="stat-cards-pair" id="sec12-stats"></div>
         </div>
 
         <div class="sec-visual">
-          <div class="legend-inline" id="sec10-legend">
+          <div class="legend-inline" id="sec12-legend">
             <span><i class="swatch dot" style="background: var(--reg-konkan)"></i> Konkan</span>
             <span><i class="swatch dot" style="background: var(--reg-north)"></i> North</span>
             <span><i class="swatch dot" style="background: var(--reg-western)"></i> Western</span>
@@ -534,29 +689,29 @@
             <span class="mono muted-note">· Dot area ∝ children 6–15</span>
           </div>
 
-          <div class="chart-stage" id="sec10-stage"></div>
+          <div class="chart-stage" id="sec12-stage"></div>
 
           <div class="fig-footer">
             <div class="fig-meta">
-              <span class="fig-caption">FIG. 10 — District mean Hardship score vs Risk rate % with OLS trend line</span>
+              <span class="fig-caption">FIG. 12 — District mean Hardship score vs Risk rate % with OLS trend line</span>
               <span class="fig-source mono">Source: SECC_District_Summary.csv + SECC_GP_Ranking.csv · n = 34 districts</span>
             </div>
-            <button type="button" class="table-toggle-btn" data-target="sec10-table-wrap">Show data table ↓</button>
+            <button type="button" class="table-toggle-btn" data-target="sec12-table-wrap">Show data table ↓</button>
           </div>
-          <div class="data-table-wrap" id="sec10-table-wrap" hidden></div>
+          <div class="data-table-wrap" id="sec12-table-wrap" hidden></div>
         </div>
       </div>
     </section>
 
-    <!-- 11 DISTRICT INDEX TABLE -->
-    <section class="folio-section" id="sec-11" data-sec="11" data-sec-name="District index">
-      <div class="sec-eyebrow">11 — DISTRICT INDEX TABLE</div>
+    <!-- 13 DISTRICT INDEX TABLE + FIND A GP (was 11) -->
+    <section class="folio-section" id="sec-13" data-sec="13" data-sec-name="District index">
+      <div class="sec-eyebrow">13 — DISTRICT INDEX TABLE</div>
       <div class="sec-header-wide">
-        <h2 class="sec-title">Complete district reference index</h2>
+        <h2 class="sec-title">Complete district reference &amp; GP lookup</h2>
         <div class="note-cols">
           <p>
-            <strong>Search, filter, and export.</strong> Inspect exact GP counts, school-age populations, risk rates,
-            and Top-priority exposure across all 34 districts in Maharashtra.
+            <strong>Search, filter, and inspect.</strong> Click any district row below to open its #1 priority GP in the
+            side panel, or use the GP lookup underneath to search all 27,665 Gram Panchayats directly.
           </p>
           <p>
             <strong>Indian numbering &amp; validation.</strong> Totals match <code>SECC_District_Summary.csv</code>
@@ -567,8 +722,8 @@
 
       <div class="table-toolbar">
         <div class="toolbar-left">
-          <input type="search" id="sec11-search" class="text-input" placeholder="Search district…" aria-label="Search districts">
-          <div class="toggle-group" id="sec11-region-toggle" role="group" aria-label="Filter district index by region">
+          <input type="search" id="sec13-search" class="text-input" placeholder="Search district…" aria-label="Search districts">
+          <div class="toggle-group" id="sec13-region-toggle" role="group" aria-label="Filter district index by region">
             <button type="button" class="toggle-btn is-active" data-region="All">All</button>
             <button type="button" class="toggle-btn" data-region="Konkan">Konkan</button>
             <button type="button" class="toggle-btn" data-region="North Maharashtra">North</button>
@@ -577,24 +732,59 @@
             <button type="button" class="toggle-btn" data-region="Vidarbha">Vidarbha</button>
           </div>
         </div>
-        <button type="button" class="square-btn" id="sec11-download-csv">Download CSV ↓</button>
+        <button type="button" class="square-btn" id="sec13-download-csv">Download CSV ↓</button>
       </div>
 
-      <div class="table-scroll" id="sec11-stage"></div>
+      <div class="table-scroll" id="sec13-stage"></div>
 
       <div class="fig-footer">
         <div class="fig-meta">
-          <span class="fig-caption">FIG. 11 — Interactive 34-district summary index with inline Risk rate bars</span>
+          <span class="fig-caption">FIG. 13A — Interactive 34-district summary index (click any row to inspect its lead GP)</span>
           <span class="fig-source mono">Source: SECC_District_Summary.csv + SECC_GP_Ranking.csv · n = 34 districts</span>
         </div>
-        <button type="button" class="table-toggle-btn" data-target="sec11-table-wrap">Show regional totals ↓</button>
+        <button type="button" class="table-toggle-btn" data-target="sec13-table-wrap">Show regional totals ↓</button>
       </div>
-      <div class="data-table-wrap" id="sec11-table-wrap" hidden></div>
+      <div class="data-table-wrap" id="sec13-table-wrap" hidden></div>
+
+      <!-- Find a GP Search -->
+      <div class="subpanel-ruled" id="find-gp-panel">
+        <div class="panel-header">
+          <div>
+            <h3 class="subsec-title" style="margin-bottom: 4px;">Find a GP</h3>
+            <p class="muted-note" style="margin: 0;">Search by GP, block, or district across all 27,665 ranked Gram Panchayats. Click any row to open the side panel.</p>
+          </div>
+          <span class="mono control-hint" id="sec13-gp-count"></span>
+        </div>
+
+        <div class="table-toolbar">
+          <div class="toolbar-left">
+            <input type="search" id="sec13-gp-search" class="text-input" placeholder="e.g. Ambad, Ohawa, Akole…" aria-label="Find a GP by name, block, or district">
+            <select id="sec13-gp-district" aria-label="Filter GP lookup by district"></select>
+            <div class="toggle-group" id="sec13-gp-tier-toggle" role="group" aria-label="Filter GP lookup by priority">
+              <button type="button" class="toggle-btn is-active" data-level="All">All</button>
+              <button type="button" class="toggle-btn" data-level="Top priority">Top</button>
+              <button type="button" class="toggle-btn" data-level="Middle">Middle</button>
+              <button type="button" class="toggle-btn" data-level="Low priority">Low</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="table-scroll gp-search-scroll" id="sec13-gp-results"></div>
+
+        <div class="fig-footer">
+          <div class="fig-meta">
+            <span class="fig-caption">FIG. 13B — Full statewide GP lookup ordered by State rank</span>
+            <span class="fig-source mono">Source: SECC_GP_Ranking.csv · n = 27,665 GPs</span>
+          </div>
+          <button type="button" class="table-toggle-btn" data-target="sec13b-table-wrap">Show data table ↓</button>
+        </div>
+        <div class="data-table-wrap" id="sec13b-table-wrap" hidden></div>
+      </div>
     </section>
 
-    <!-- 12 MGNREGA WORK DEMAND -->
-    <section class="folio-section" id="sec-12" data-sec="12" data-sec-name="MGNREGA work demand">
-      <div class="sec-eyebrow">12 — MGNREGA WORK DEMAND</div>
+    <!-- 14 MGNREGA WORK DEMAND (was 12) -->
+    <section class="folio-section" id="sec-14" data-sec="14" data-sec-name="MGNREGA work demand">
+      <div class="sec-eyebrow">14 — MGNREGA WORK DEMAND</div>
       <div class="sec-header-wide">
         <h2 class="sec-title">Higher-priority GPs draw substantially more MGNREGA work</h2>
         <div class="note-cols">
@@ -609,30 +799,30 @@
         </div>
       </div>
 
-      <div class="kpi-row kpi-row-3" id="sec12-kpis"></div>
+      <div class="kpi-row kpi-row-3" id="sec14-kpis"></div>
 
-      <div class="sec12-charts-grid">
-        <div class="sec12-panel">
+      <div class="sec14-charts-grid">
+        <div class="sec14-panel">
           <div class="panel-header">
             <h3 class="panel-title">Median MGNREGA metrics by priority tier</h3>
           </div>
-          <div class="chart-stage" id="sec12-bars-stage"></div>
+          <div class="chart-stage" id="sec14-bars-stage"></div>
           <div class="fig-footer">
             <div class="fig-meta">
-              <span class="fig-caption">FIG. 12A — Tier medians for % households given work, persondays/HH, and 100-day HHs</span>
+              <span class="fig-caption">FIG. 14A — Tier medians for % households given work, persondays/HH, and 100-day HHs</span>
               <span class="fig-source mono">Source: MGNREGA_by_GP_Maharashtra.csv · n = 27,466 matched GPs</span>
             </div>
-            <button type="button" class="table-toggle-btn" data-target="sec12a-table-wrap">Show data table ↓</button>
+            <button type="button" class="table-toggle-btn" data-target="sec14a-table-wrap">Show data table ↓</button>
           </div>
-          <div class="data-table-wrap" id="sec12a-table-wrap" hidden></div>
+          <div class="data-table-wrap" id="sec14a-table-wrap" hidden></div>
         </div>
 
-        <div class="sec12-panel">
+        <div class="sec14-panel">
           <div class="panel-header">
             <h3 class="panel-title">27,466 GPs: Hardship score vs % HH given work</h3>
             <div class="panel-controls">
-              <select id="sec12-district-select" aria-label="Filter GP scatter by district"></select>
-              <div class="toggle-group" id="sec12-yscale-toggle" role="group" aria-label="MGNREGA Y-axis range">
+              <select id="sec14-district-select" aria-label="Filter GP scatter by district"></select>
+              <div class="toggle-group" id="sec14-yscale-toggle" role="group" aria-label="MGNREGA Y-axis range">
                 <button type="button" class="toggle-btn is-active" data-clip="100">0–100%</button>
                 <button type="button" class="toggle-btn" data-clip="all">Full range</button>
               </div>
@@ -643,17 +833,17 @@
             <span><i class="swatch dot" style="background: var(--tier-mid)"></i> Middle</span>
             <span><i class="swatch dot" style="background: var(--tier-low)"></i> Low priority</span>
           </div>
-          <div class="chart-stage canvas-stage" id="sec12-scatter-stage">
-            <canvas id="sec12-canvas"></canvas>
+          <div class="chart-stage canvas-stage" id="sec14-scatter-stage">
+            <canvas id="sec14-canvas"></canvas>
           </div>
           <div class="fig-footer">
             <div class="fig-meta">
-              <span class="fig-caption" id="sec12b-caption">FIG. 12B — GP-level Hardship score vs MGNREGA % households given work</span>
-              <span class="fig-source mono" id="sec12b-source">Source: MGNREGA_by_GP_Maharashtra.csv · n = 27,466 GPs (hover points to inspect)</span>
+              <span class="fig-caption" id="sec14b-caption">FIG. 14B — GP-level Hardship score vs MGNREGA % households given work</span>
+              <span class="fig-source mono" id="sec14b-source">Source: MGNREGA_by_GP_Maharashtra.csv · n = 27,466 GPs (hover points to inspect)</span>
             </div>
-            <button type="button" class="table-toggle-btn" data-target="sec12b-table-wrap">Show data table ↓</button>
+            <button type="button" class="table-toggle-btn" data-target="sec14b-table-wrap">Show data table ↓</button>
           </div>
-          <div class="data-table-wrap" id="sec12b-table-wrap" hidden></div>
+          <div class="data-table-wrap" id="sec14b-table-wrap" hidden></div>
         </div>
       </div>
 
@@ -661,17 +851,17 @@
         <div class="table-toolbar">
           <div class="toolbar-left">
             <h3 class="panel-title" style="margin:0;">District MGNREGA summary</h3>
-            <input type="search" id="sec12-search" class="text-input" placeholder="Search district…" aria-label="Search MGNREGA district table">
+            <input type="search" id="sec14-search" class="text-input" placeholder="Search district…" aria-label="Search MGNREGA district table">
           </div>
-          <button type="button" class="square-btn" id="sec12-download-csv">Download CSV ↓</button>
+          <button type="button" class="square-btn" id="sec14-download-csv">Download CSV ↓</button>
         </div>
-        <div class="table-scroll" id="sec12-table-stage"></div>
+        <div class="table-scroll" id="sec14-table-stage"></div>
       </div>
     </section>
 
-    <!-- 13 CROPPING PATTERN VS DROPOUT RISK -->
-    <section class="folio-section" id="sec-13" data-sec="13" data-sec-name="Cropping pattern">
-      <div class="sec-eyebrow">13 — CROPPING PATTERN VS DROPOUT RISK</div>
+    <!-- 15 CROPPING PATTERN VS DROPOUT RISK (was 13) -->
+    <section class="folio-section" id="sec-15" data-sec="15" data-sec-name="Cropping pattern">
+      <div class="sec-eyebrow">15 — CROPPING PATTERN VS DROPOUT RISK</div>
       <div class="sec-header-wide">
         <h2 class="sec-title">Cash-crop belts align with lower dropout risk rates</h2>
         <div class="note-cols">
@@ -686,11 +876,11 @@
         </div>
       </div>
 
-      <div class="sec13-grid">
-        <div class="sec13-panel">
+      <div class="sec15-grid">
+        <div class="sec15-panel">
           <div class="panel-header">
             <h3 class="panel-title">Crop share vs Risk rate %</h3>
-            <select id="sec13-crop-select" aria-label="Select crop share metric">
+            <select id="sec15-crop-select" aria-label="Select crop share metric">
               <option value="cash" selected>% area Cash (cotton/sugarcane)</option>
               <option value="cereals">% area Cereals</option>
               <option value="pulses">% area Pulses</option>
@@ -699,43 +889,48 @@
               <option value="drugs">% area Drugs And Narcotics</option>
             </select>
           </div>
-          <div class="chart-stage" id="sec13-scatter-stage"></div>
+          <div class="chart-stage" id="sec15-scatter-stage"></div>
           <div class="fig-footer">
             <div class="fig-meta">
-              <span class="fig-caption" id="sec13a-caption">FIG. 13A — District crop share vs Risk rate % with OLS trend &amp; Spearman ρ</span>
+              <span class="fig-caption" id="sec15a-caption">FIG. 15A — District crop share vs Risk rate % with OLS trend &amp; Spearman ρ</span>
               <span class="fig-source mono">Source: Crops_by_District_Maharashtra.csv · n = 34 districts (avg 2020–23)</span>
             </div>
-            <button type="button" class="table-toggle-btn" data-target="sec13a-table-wrap">Show data table ↓</button>
+            <button type="button" class="table-toggle-btn" data-target="sec15a-table-wrap">Show data table ↓</button>
           </div>
-          <div class="data-table-wrap" id="sec13a-table-wrap" hidden></div>
+          <div class="data-table-wrap" id="sec15a-table-wrap" hidden></div>
         </div>
 
-        <div class="sec13-panel">
+        <div class="sec15-panel">
           <div class="panel-header">
             <h3 class="panel-title">Crop-area mix sorted by Risk rate %</h3>
           </div>
-          <div class="legend-inline" id="sec13-mix-legend"></div>
-          <div class="chart-stage" id="sec13-bars-stage"></div>
+          <div class="legend-inline" id="sec15-mix-legend"></div>
+          <div class="chart-stage" id="sec15-bars-stage"></div>
           <div class="fig-footer">
             <div class="fig-meta">
-              <span class="fig-caption">FIG. 13B — District crop-area composition ordered from highest to lowest Risk rate %</span>
+              <span class="fig-caption">FIG. 15B — District crop-area composition ordered from highest to lowest Risk rate %</span>
               <span class="fig-source mono">Source: Crops_by_District_Maharashtra.csv · n = 34 districts</span>
             </div>
-            <button type="button" class="table-toggle-btn" data-target="sec13b-table-wrap">Show data table ↓</button>
+            <button type="button" class="table-toggle-btn" data-target="sec15b-table-wrap">Show data table ↓</button>
           </div>
-          <div class="data-table-wrap" id="sec13b-table-wrap" hidden></div>
+          <div class="data-table-wrap" id="sec15b-table-wrap" hidden></div>
         </div>
       </div>
     </section>
 
-    <!-- 14 METHOD AND SOURCES -->
-    <section class="folio-section" id="sec-14" data-sec="14" data-sec-name="Method and sources">
-      <div class="sec-eyebrow">14 — METHOD AND SOURCES</div>
-      <div class="sec-header-wide">
-        <h2 class="sec-title">How the vulnerability index is constructed</h2>
+    <!-- 16 METHOD AND SOURCES (was 14) -->
+    <section class="folio-section" id="sec-16" data-sec="16" data-sec-name="Method and sources">
+      <div class="sec-eyebrow">16 — METHOD AND SOURCES</div>
+      <div class="sec-header-wide method-header-flex">
+        <div>
+          <h2 class="sec-title">How the vulnerability index is constructed</h2>
+        </div>
+        <div>
+          <a href="data/weights.html" target="_blank" rel="noopener" class="square-btn weights-cta-btn" id="open-weights-btn">Try different weights →</a>
+        </div>
       </div>
 
-      <div class="method-cols" id="sec14-columns">
+      <div class="method-cols" id="sec16-columns">
         <article class="method-card">
           <div class="method-num mono">01 / SOCIAL SCORE</div>
           <h3>Likely dropout %</h3>
@@ -761,7 +956,7 @@
             Seven SECC 2011 village shares are standardized into z-scores across 41,520 valid villages using statewide
             means and standard deviations, then combined with total weight <code>15</code>:
           </p>
-          <ul class="method-list" id="sec14-weights-list">
+          <ul class="method-list" id="sec16-weights-list">
             <li>No literate adult 25+ (w=3) · Landless manual labour (w=3) · Income &lt; ₹5,000 (w=3)</li>
             <li>One kucha room (w=2) · Auto-included poorest (w=2)</li>
             <li>Female-headed HH (w=1) · Rainfed farm land (w=1)</li>
@@ -794,12 +989,12 @@
 
       <div class="fig-footer" style="margin-top: 28px;">
         <div class="fig-meta">
-          <span class="fig-caption">FIG. 14 — Workbook parameters, dropout benchmarks, and village z-score weights</span>
+          <span class="fig-caption">FIG. 16 — Workbook parameters, dropout benchmarks, and village z-score weights</span>
           <span class="fig-source mono">Source: SECC_Method.csv + SECC_Weights.csv</span>
         </div>
-        <button type="button" class="table-toggle-btn" data-target="sec14-table-wrap">Show data table ↓</button>
+        <button type="button" class="table-toggle-btn" data-target="sec16-table-wrap">Show data table ↓</button>
       </div>
-      <div class="data-table-wrap" id="sec14-table-wrap" hidden></div>
+      <div class="data-table-wrap" id="sec16-table-wrap" hidden></div>
     </section>
 
     <footer class="folio-footer">
@@ -813,11 +1008,16 @@
   <!-- Global Tooltip -->
   <div id="tooltip" class="tooltip" role="tooltip" hidden></div>
 
+  <script defer src="data/d3.v7.min.js"></script>
+  <script defer src="data/geo.js"></script>
+  <script defer src="data/data.js"></script>
+  <script defer src="data/factors.js"></script>
   <script defer src="js/utils.js"></script>
   <script defer src="js/data.js"></script>
+  <script defer src="js/gp-panel.js"></script>
+  <script defer src="js/charts-geo.js"></script>
   <script defer src="js/charts-overview.js"></script>
   <script defer src="js/charts-deep.js"></script>
   <script defer src="js/app.js"></script>
 </body>
 </html>
-

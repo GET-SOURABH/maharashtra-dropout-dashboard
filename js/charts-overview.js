@@ -5,7 +5,7 @@
 
   function renderOverviewSections(store) {
     if (!store.rankedGPs || !store.headlineKPIs) {
-      ['sec01-stage', 'sec02-kpis', 'sec03-stage', 'sec04-stage', 'sec05-stage', 'sec06-stage', 'sec07-stage'].forEach(
+      ['sec01-stage', 'sec04-kpis', 'sec05-stage', 'sec06-stage', 'sec07-stage', 'sec08-stage', 'sec09-stage'].forEach(
         function (id) {
           U.renderSectionError(id, 'Primary dataset failed to load', store.errors.ranking || 'SECC_GP_Ranking.csv unavailable.');
         }
@@ -14,28 +14,46 @@
     }
 
     renderSection01(store);
-    renderSection02(store);
-    renderSection03(store);
     renderSection04(store);
     renderSection05(store);
     renderSection06(store);
     renderSection07(store);
+    renderSection08(store);
+    renderSection09(store);
   }
 
   /* ========================================================================
-     SECTION 01 — 400-Square Animated Unit Matrix
+     SECTION 01 — 400-Square Animated Unit Matrix (1 square ≈ 29,000 children)
      ======================================================================== */
   function renderSection01(store) {
     const stage = document.getElementById('sec01-stage');
     const tableWrap = document.getElementById('sec01-table-wrap');
+    const topCallout = document.getElementById('sec01-top-callout');
+    const unitLabel = document.getElementById('sec01-unit-label');
     const kpi = store.headlineKPIs;
     const regions = store.regionAggs;
-    let currentMode = 'all';
+    const districts = store.districtAggs;
+
+    const totalChildren = kpi.childrenTotal;
+    const totalAtRisk = kpi.childrenAtRisk;
+    const likelyStay = totalChildren - totalAtRisk;
+    const topGpRisk = kpi.topRiskChildren;
+    const otherGpRisk = kpi.otherRiskChildren;
+    const topOfRiskPct = (topGpRisk / totalAtRisk) * 100;
+
+    if (unitLabel) {
+      unitLabel.textContent = '1 square ≈ 29,000 children';
+    }
+    if (topCallout) {
+      topCallout.textContent =
+        'Focusing on ' + U.formatIndianNumber(kpi.topGPs) + ' Top GPs (20%) reaches ' +
+        topOfRiskPct.toFixed(1) + '% of at-risk children.';
+    }
 
     const W = 600;
     const H = 430;
     stage.innerHTML = '';
-    const svg = U.svgEl('svg', { viewBox: '0 0 ' + W + ' ' + H, role: 'img', 'aria-label': '400-square unit matrix of ranked Gram Panchayats' });
+    const svg = U.svgEl('svg', { viewBox: '0 0 ' + W + ' ' + H, role: 'img', 'aria-label': '400-square unit matrix of school-age children' });
     const labelsLayer = U.svgEl('g', { class: 'unit-labels' });
     const squaresLayer = U.svgEl('g', { class: 'unit-squares' });
     svg.appendChild(labelsLayer);
@@ -55,8 +73,7 @@
       });
       rect._meta = null;
       U.bindTooltip(rect, function () {
-        if (!rect._meta) return null;
-        return rect._meta;
+        return rect._meta || null;
       });
       squaresLayer.appendChild(rect);
       rects.push(rect);
@@ -66,202 +83,226 @@
     function getGroups(mode) {
       if (mode === 'all') {
         return [{
-          name: 'All ranked GPs',
-          count: kpi.gpCount,
+          name: 'All Maharashtra',
+          label: 'All Maharashtra · ' + U.formatIndianShort(totalChildren) + ' children aged 6–15 (100%)',
+          subLabel: U.formatIndianShort(totalChildren) + ' children aged 6–15 (100%)',
+          count: totalChildren,
           pct: 100,
-          children: kpi.childrenTotal,
+          shareBasis: 'of all children 6–15',
           squares: 400,
           color: 'var(--unit-neutral)'
         }];
       }
-      if (mode === 'region') {
-        const sorted = regions.slice().sort(function (a, b) { return b.gps - a.gps; });
-        const sqs = U.hamiltonApportion(sorted, 'gps', 400);
-        return sorted.map(function (r, idx) {
-          return {
-            name: r.region,
-            count: r.gps,
-            pct: (r.gps / kpi.gpCount) * 100,
-            children: r.children6_15,
-            squares: sqs[idx],
-            color: U.REGION_COLORS[r.region]
-          };
-        });
-      }
-      if (mode === 'priority') {
+
+      if (mode === 'at-risk') {
+        const riskPct = (totalAtRisk / totalChildren) * 100;
+        const stayPct = (likelyStay / totalChildren) * 100;
         const items = [
-          { name: 'Top priority', count: kpi.topGPs, pct: (kpi.topGPs / kpi.gpCount) * 100, color: U.TIER_COLORS['Top priority'] },
-          { name: 'Middle', count: kpi.midGPs, pct: (kpi.midGPs / kpi.gpCount) * 100, color: U.TIER_COLORS['Middle'] },
-          { name: 'Low priority', count: kpi.lowGPs, pct: (kpi.lowGPs / kpi.gpCount) * 100, color: U.TIER_COLORS['Low priority'] }
+          {
+            name: 'Likely to drop out',
+            label: 'Likely to drop out · ' + U.formatIndianShort(totalAtRisk) + ' (' + riskPct.toFixed(1) + '%)',
+            subLabel: U.formatIndianShort(totalAtRisk) + ' (' + riskPct.toFixed(1) + '%)',
+            count: totalAtRisk,
+            pct: riskPct,
+            shareBasis: 'of children 6–15',
+            color: U.TIER_COLORS['Top priority']
+          },
+          {
+            name: 'Likely to stay',
+            label: 'Likely to stay · ' + U.formatIndianShort(likelyStay) + ' (' + stayPct.toFixed(1) + '%)',
+            subLabel: U.formatIndianShort(likelyStay) + ' (' + stayPct.toFixed(1) + '%)',
+            count: likelyStay,
+            pct: stayPct,
+            shareBasis: 'of children 6–15',
+            color: U.TIER_COLORS['Low priority']
+          }
         ];
         const sqs = U.hamiltonApportion(items, 'count', 400);
         items.forEach(function (it, idx) { it.squares = sqs[idx]; });
         return items;
       }
-      // Child scale quartiles
-      const bins = kpi.scaleBins.map(function (b) {
+
+      if (mode === 'top-gps') {
+        const othOfRiskPct = (otherGpRisk / totalAtRisk) * 100;
+        const stayPct = (likelyStay / totalChildren) * 100;
+        const items = [
+          {
+            name: 'At risk in Top-priority GPs',
+            label: 'At risk in Top-priority GPs · ' + U.formatIndianShort(topGpRisk) + ' (' + topOfRiskPct.toFixed(1) + '% of at-risk)',
+            subLabel: U.formatIndianShort(topGpRisk) + ' (' + topOfRiskPct.toFixed(1) + '% of at-risk)',
+            count: topGpRisk,
+            pct: (topGpRisk / totalChildren) * 100,
+            displayPct: topOfRiskPct,
+            shareBasis: 'of at-risk children',
+            color: U.TIER_COLORS['Top priority']
+          },
+          {
+            name: 'At risk in other GPs',
+            label: 'At risk in other GPs · ' + U.formatIndianShort(otherGpRisk) + ' (' + othOfRiskPct.toFixed(1) + '% of at-risk)',
+            subLabel: U.formatIndianShort(otherGpRisk) + ' (' + othOfRiskPct.toFixed(1) + '% of at-risk)',
+            count: otherGpRisk,
+            pct: (otherGpRisk / totalChildren) * 100,
+            displayPct: othOfRiskPct,
+            shareBasis: 'of at-risk children',
+            color: U.TIER_COLORS['Middle']
+          },
+          {
+            name: 'Not at risk',
+            label: 'Not at risk · ' + U.formatIndianShort(likelyStay) + ' (' + stayPct.toFixed(1) + '%)',
+            subLabel: U.formatIndianShort(likelyStay) + ' (' + stayPct.toFixed(1) + '%)',
+            count: likelyStay,
+            pct: stayPct,
+            displayPct: stayPct,
+            shareBasis: 'of all children 6–15',
+            color: U.TIER_COLORS['Low priority']
+          }
+        ];
+        const sqs = U.hamiltonApportion(items, 'count', 400);
+        items.forEach(function (it, idx) { it.squares = sqs[idx]; });
+        return items;
+      }
+
+      if (mode === 'region') {
+        const sorted = regions.slice().sort(function (a, b) { return b.childrenAtRisk - a.childrenAtRisk; });
+        const sqs = U.hamiltonApportion(sorted, 'childrenAtRisk', 400);
+        return sorted.map(function (r, idx) {
+          const share = (r.childrenAtRisk / totalAtRisk) * 100;
+          return {
+            name: r.region,
+            label: r.region + ' · ' + U.formatIndianShort(r.childrenAtRisk) + ' (' + share.toFixed(1) + '%)',
+            subLabel: U.formatIndianShort(r.childrenAtRisk) + ' (' + share.toFixed(1) + '%)',
+            count: r.childrenAtRisk,
+            pct: share,
+            shareBasis: 'of at-risk children',
+            squares: sqs[idx],
+            color: U.REGION_COLORS[r.region]
+          };
+        });
+      }
+
+      // Top 5 districts + Other 29 districts (at-risk children only)
+      const sortedD = districts.slice().sort(function (a, b) { return b.childrenAtRisk - a.childrenAtRisk; });
+      const top5 = sortedD.slice(0, 5);
+      const rest = sortedD.slice(5);
+      const restSum = rest.reduce(function (acc, d) { return acc + d.childrenAtRisk; }, 0);
+
+      const items = top5.map(function (d) {
+        const share = (d.childrenAtRisk / totalAtRisk) * 100;
         return {
-          name: b.label,
-          shortName: b.shortLabel,
-          count: b.count,
-          pct: (b.count / kpi.gpCount) * 100,
-          color: b.color
+          name: d.districtTitle,
+          label: d.districtTitle + ' · ' + U.formatIndianShort(d.childrenAtRisk) + ' (' + share.toFixed(1) + '%)',
+          subLabel: U.formatIndianShort(d.childrenAtRisk) + ' (' + share.toFixed(1) + '%)',
+          count: d.childrenAtRisk,
+          pct: share,
+          shareBasis: 'of at-risk children',
+          color: U.REGION_COLORS[d.region]
         };
       });
-      const sqs = U.hamiltonApportion(bins, 'count', 400);
-      bins.forEach(function (b, idx) { b.squares = sqs[idx]; });
-      return bins;
+      const restShare = (restSum / totalAtRisk) * 100;
+      items.push({
+        name: 'Other 29 districts',
+        label: 'Other 29 districts · ' + U.formatIndianShort(restSum) + ' (' + restShare.toFixed(1) + '%)',
+        subLabel: U.formatIndianShort(restSum) + ' (' + restShare.toFixed(1) + '%)',
+        count: restSum,
+        pct: restShare,
+        shareBasis: 'of at-risk children',
+        color: 'var(--unit-neutral)'
+      });
+      const sqs = U.hamiltonApportion(items, 'count', 400);
+      items.forEach(function (it, idx) { it.squares = sqs[idx]; });
+      return items;
+    }
+
+    function placeBlock(g, cfg, sqIdxRef) {
+      for (let i = 0; i < g.squares && sqIdxRef.val < 400; i++) {
+        const r = rects[sqIdxRef.val++];
+        const col = i % cfg.cols;
+        const row = Math.floor(i / cfg.cols);
+        r.setAttribute('width', cfg.size);
+        r.setAttribute('height', cfg.size);
+        r.setAttribute('fill', g.color);
+        r.style.transform = 'translate(' + (cfg.x + col * cfg.pitch) + 'px, ' + (cfg.y + row * cfg.pitch) + 'px)';
+        r._meta = {
+          title: g.label,
+          rows: [
+            ['Children', U.formatIndianNumber(g.count) + ' (' + U.formatIndianShort(g.count) + ')'],
+            ['Share', (g.displayPct !== undefined ? g.displayPct : g.pct).toFixed(1) + '% ' + g.shareBasis],
+            ['Unit squares', g.squares + ' of 400']
+          ]
+        };
+      }
     }
 
     function layout(mode) {
-      currentMode = mode;
       const groups = getGroups(mode);
       labelsLayer.innerHTML = '';
-
-      let sqIdx = 0;
+      const sqIdxRef = { val: 0 };
 
       if (mode === 'all') {
-        const cols = 20;
-        const size = 15;
-        const pitch = 18;
-        const startX = (W - cols * pitch) / 2;
-        const startY = 50;
-
-        const lbl = U.svgEl('text', {
-          x: startX,
-          y: 34,
-          fill: 'var(--ink)',
-          'font-size': '13',
-          'font-weight': '600'
-        }, 'All Maharashtra · ' + U.formatIndianNumber(kpi.gpCount) + ' GPs (100.0%)');
-        labelsLayer.appendChild(lbl);
-
-        const g = groups[0];
-        for (let i = 0; i < 400; i++) {
-          const r = rects[sqIdx++];
-          const col = i % cols;
-          const row = Math.floor(i / cols);
-          r.setAttribute('width', size);
-          r.setAttribute('height', size);
-          r.setAttribute('fill', g.color);
-          r.style.transform = 'translate(' + (startX + col * pitch) + 'px, ' + (startY + row * pitch) + 'px)';
-          r._meta = {
-            title: g.name,
-            rows: [
-              ['GPs represented', U.formatIndianNumber(g.count)],
-              ['Share', '100.0%'],
-              ['Each square', '≈ 69 GPs']
-            ]
-          };
-        }
-      } else if (mode === 'region') {
-        const size = 11.5;
-        const pitch = 14;
-        const cols = 10;
-        const positions = [
-          { x: 16, y: 46 },
-          { x: 210, y: 46 },
-          { x: 404, y: 46 },
-          { x: 16, y: 244 },
-          { x: 210, y: 244 }
-        ];
-        groups.forEach(function (g, idx) {
-          const pos = positions[idx];
-          const t1 = U.svgEl('text', { x: pos.x, y: pos.y - 18, fill: 'var(--ink)', 'font-size': '12', 'font-weight': '600' }, g.name);
-          const t2 = U.svgEl('text', { x: pos.x, y: pos.y - 5, fill: 'var(--muted)', 'font-size': '11', class: 'mono' },
-            U.formatIndianNumber(g.count) + ' (' + g.pct.toFixed(1) + '%)');
-          labelsLayer.appendChild(t1);
-          labelsLayer.appendChild(t2);
-
-          for (let i = 0; i < g.squares && sqIdx < 400; i++) {
-            const r = rects[sqIdx++];
-            const col = i % cols;
-            const row = Math.floor(i / cols);
-            r.setAttribute('width', size);
-            r.setAttribute('height', size);
-            r.setAttribute('fill', g.color);
-            r.style.transform = 'translate(' + (pos.x + col * pitch) + 'px, ' + (pos.y + row * pitch) + 'px)';
-            r._meta = {
-              title: g.name,
-              rows: [
-                ['Ranked GPs', U.formatIndianNumber(g.count)],
-                ['Share of state GPs', g.pct.toFixed(1) + '%'],
-                ['Unit squares', g.squares + ' of 400'],
-                ['Children 6–15', U.formatIndianNumber(g.children)]
-              ]
-            };
-          }
-        });
-      } else if (mode === 'priority') {
-        const size = 12;
-        const pitch = 14.5;
+        const startX = (W - 20 * 18) / 2;
+        labelsLayer.appendChild(U.svgEl('text', {
+          x: startX, y: 34, fill: 'var(--ink)', 'font-size': '13', 'font-weight': '600'
+        }, groups[0].label));
+        placeBlock(groups[0], { x: startX, y: 50, cols: 20, size: 15, pitch: 18 }, sqIdxRef);
+      } else if (mode === 'at-risk') {
         const specs = [
-          { x: 16, y: 58, cols: 10 },
-          { x: 194, y: 58, cols: 12 },
-          { x: 404, y: 58, cols: 10 }
+          { x: 24, y: 62, cols: 12, size: 13, pitch: 15.5 },
+          { x: 288, y: 62, cols: 14, size: 13, pitch: 15.5 }
         ];
         groups.forEach(function (g, idx) {
           const sp = specs[idx];
-          const t1 = U.svgEl('text', { x: sp.x, y: sp.y - 20, fill: 'var(--ink)', 'font-size': '12.5', 'font-weight': '600' }, g.name);
-          const t2 = U.svgEl('text', { x: sp.x, y: sp.y - 6, fill: 'var(--muted)', 'font-size': '11', class: 'mono' },
-            U.formatIndianNumber(g.count) + ' (' + g.pct.toFixed(1) + '%)');
-          labelsLayer.appendChild(t1);
-          labelsLayer.appendChild(t2);
-
-          for (let i = 0; i < g.squares && sqIdx < 400; i++) {
-            const r = rects[sqIdx++];
-            const col = i % sp.cols;
-            const row = Math.floor(i / sp.cols);
-            r.setAttribute('width', size);
-            r.setAttribute('height', size);
-            r.setAttribute('fill', g.color);
-            r.style.transform = 'translate(' + (sp.x + col * pitch) + 'px, ' + (sp.y + row * pitch) + 'px)';
-            r._meta = {
-              title: g.name,
-              rows: [
-                ['Ranked GPs', U.formatIndianNumber(g.count)],
-                ['Share of state GPs', g.pct.toFixed(1) + '%'],
-                ['Unit squares', g.squares + ' of 400']
-              ]
-            };
-          }
+          labelsLayer.appendChild(U.svgEl('text', {
+            x: sp.x, y: 42, fill: 'var(--ink)', 'font-size': '12', 'font-weight': '600'
+          }, g.label));
+          placeBlock(g, sp, sqIdxRef);
         });
-      } else {
-        // Child scale: 4 quartile blocks in 2x2 grid
-        const size = 12;
-        const pitch = 14.5;
-        const cols = 10;
-        const positions = [
-          { x: 36, y: 52 },
-          { x: 320, y: 52 },
-          { x: 36, y: 248 },
-          { x: 320, y: 248 }
+      } else if (mode === 'top-gps') {
+        const specs = [
+          { x: 16, y: 68, cols: 6, size: 11.5, pitch: 13.7 },
+          { x: 198, y: 68, cols: 10, size: 11.5, pitch: 13.7 },
+          { x: 382, y: 68, cols: 14, size: 11.5, pitch: 13.7 }
         ];
         groups.forEach(function (g, idx) {
-          const pos = positions[idx];
-          const t1 = U.svgEl('text', { x: pos.x, y: pos.y - 20, fill: 'var(--ink)', 'font-size': '12', 'font-weight': '600' }, g.name);
-          const t2 = U.svgEl('text', { x: pos.x, y: pos.y - 6, fill: 'var(--muted)', 'font-size': '11', class: 'mono' },
-            U.formatIndianNumber(g.count) + ' GPs (' + g.pct.toFixed(1) + '%)');
-          labelsLayer.appendChild(t1);
-          labelsLayer.appendChild(t2);
-
-          for (let i = 0; i < g.squares && sqIdx < 400; i++) {
-            const r = rects[sqIdx++];
-            const col = i % cols;
-            const row = Math.floor(i / cols);
-            r.setAttribute('width', size);
-            r.setAttribute('height', size);
-            r.setAttribute('fill', g.color);
-            r.style.transform = 'translate(' + (pos.x + col * pitch) + 'px, ' + (pos.y + row * pitch) + 'px)';
-            r._meta = {
-              title: g.name,
-              rows: [
-                ['Ranked GPs', U.formatIndianNumber(g.count)],
-                ['Share of state GPs', g.pct.toFixed(1) + '%'],
-                ['Unit squares', g.squares + ' of 400']
-              ]
-            };
-          }
+          const sp = specs[idx];
+          labelsLayer.appendChild(U.svgEl('text', {
+            x: sp.x, y: 34, fill: 'var(--ink)', 'font-size': '11.5', 'font-weight': '600'
+          }, g.name));
+          labelsLayer.appendChild(U.svgEl('text', {
+            x: sp.x, y: 50, fill: 'var(--muted)', 'font-size': '10.2', class: 'mono'
+          }, g.subLabel));
+          placeBlock(g, sp, sqIdxRef);
+        });
+      } else if (mode === 'region') {
+        const specs = [
+          { x: 16, y: 42, cols: 12, size: 10, pitch: 12.2 },
+          { x: 310, y: 42, cols: 12, size: 10, pitch: 12.2 },
+          { x: 16, y: 174, cols: 12, size: 10, pitch: 12.2 },
+          { x: 310, y: 174, cols: 12, size: 10, pitch: 12.2 },
+          { x: 16, y: 306, cols: 12, size: 10, pitch: 12.2 }
+        ];
+        groups.forEach(function (g, idx) {
+          const sp = specs[idx];
+          labelsLayer.appendChild(U.svgEl('text', {
+            x: sp.x, y: sp.y - 10, fill: 'var(--ink)', 'font-size': '11.5', 'font-weight': '600'
+          }, g.label));
+          placeBlock(g, sp, sqIdxRef);
+        });
+      } else {
+        // Top 5 districts (5 small blocks on left) + Other 29 districts (large block on right)
+        const specs = [
+          { x: 16, y: 44, cols: 7, size: 11, pitch: 13.5 },
+          { x: 180, y: 44, cols: 6, size: 11, pitch: 13.5 },
+          { x: 16, y: 152, cols: 5, size: 11, pitch: 13.5 },
+          { x: 180, y: 152, cols: 5, size: 11, pitch: 13.5 },
+          { x: 16, y: 260, cols: 6, size: 11, pitch: 13.5 },
+          { x: 356, y: 44, cols: 15, size: 11, pitch: 13.5 }
+        ];
+        groups.forEach(function (g, idx) {
+          const sp = specs[idx];
+          labelsLayer.appendChild(U.svgEl('text', {
+            x: sp.x, y: sp.y - 10, fill: 'var(--ink)', 'font-size': '10.8', 'font-weight': '600'
+          }, g.label));
+          placeBlock(g, sp, sqIdxRef);
         });
       }
 
@@ -270,12 +311,25 @@
         tableWrap,
         [
           { key: 'name', label: 'Group' },
-          { key: 'count', label: 'GPs', numeric: true, format: function (v) { return U.formatIndianNumber(v); } },
-          { key: 'pct', label: 'Share %', numeric: true, format: function (v) { return U.formatPct(v, 1); } },
+          { key: 'count', label: 'Children', numeric: true, format: function (v) { return U.formatIndianNumber(v); } },
+          {
+            key: 'countShort',
+            label: 'Lakh / Crore',
+            numeric: true,
+            sortValue: function (r) { return r.count; },
+            render: function (r) { return U.formatIndianShort(r.count); }
+          },
+          {
+            key: 'pct',
+            label: 'Share %',
+            numeric: true,
+            sortValue: function (r) { return r.displayPct !== undefined ? r.displayPct : r.pct; },
+            format: function (_, r) { return U.formatPct(r.displayPct !== undefined ? r.displayPct : r.pct, 1); }
+          },
           { key: 'squares', label: 'Unit squares (of 400)', numeric: true }
         ],
         groups,
-        { defaultSort: 'count', defaultDir: 'desc' }
+        { defaultSort: null }
       );
     }
 
@@ -286,12 +340,12 @@
   }
 
   /* ========================================================================
-     SECTION 02 — Key Numbers
+     SECTION 04 — Key Numbers (was 02)
      ======================================================================== */
-  function renderSection02(store) {
+  function renderSection04(store) {
     const kpi = store.headlineKPIs;
-    const container = document.getElementById('sec02-kpis');
-    const tableWrap = document.getElementById('sec02-table-wrap');
+    const container = document.getElementById('sec04-kpis');
+    const tableWrap = document.getElementById('sec04-table-wrap');
 
     const cards = [
       {
@@ -351,12 +405,12 @@
   }
 
   /* ========================================================================
-     SECTION 03 — Geographic Distribution of Tiers
+     SECTION 05 — Geographic Distribution of Tiers (was 03)
      ======================================================================== */
-  function renderSection03(store) {
-    const stage = document.getElementById('sec03-stage');
-    const sortableHost = document.getElementById('sec03-sortable-table');
-    const tableWrap = document.getElementById('sec03-table-wrap');
+  function renderSection05(store) {
+    const stage = document.getElementById('sec05-stage');
+    const sortableHost = document.getElementById('sec05-sortable-table');
+    const tableWrap = document.getElementById('sec05-table-wrap');
     const regions = store.regionAggs.slice().sort(function (a, b) { return b.gps - a.gps; });
 
     const W = 640;
@@ -485,233 +539,318 @@
   }
 
   /* ========================================================================
-     SECTION 04 — Drivers of Priority (Connected Dot Plot)
+     SECTION 06 — What a Top-Priority GP Looks Like (Paired Horizontal Bars)
      ======================================================================== */
-  function renderSection04(store) {
-    const stage = document.getElementById('sec04-stage');
-    const tableWrap = document.getElementById('sec04-table-wrap');
-    let sortMode = 'top'; // 'top' | 'change' | 'low'
-    let metricView = 'all'; // 'all' | 'social' | 'hardship' | 'dropout'
+  function renderSection06(store) {
+    const stage = document.getElementById('sec06-stage');
+    const tableWrap = document.getElementById('sec06-table-wrap');
+    const headlineEl = document.getElementById('sec06-headline');
+    const sourceEl = document.getElementById('sec06-source');
+    const showMidBtn = document.getElementById('sec06-show-middle');
+    const midLegend = document.getElementById('sec06-mid-legend');
 
-    function getRows() {
-      if (metricView === 'all') {
-        const stm = store.stateTierMedians;
-        return [
-          {
-            label: 'Social rank',
-            unit: '',
-            low: stm['Low priority'].social,
-            mid: stm['Middle'].social,
-            top: stm['Top priority'].social,
-            change: stm['Top priority'].social - stm['Low priority'].social,
-            domainMax: 100
-          },
-          {
-            label: 'Hardship rank',
-            unit: '',
-            low: stm['Low priority'].hardship,
-            mid: stm['Middle'].hardship,
-            top: stm['Top priority'].hardship,
-            change: stm['Top priority'].hardship - stm['Low priority'].hardship,
-            domainMax: 100
-          },
-          {
-            label: 'Likely dropout %',
-            unit: '%',
-            low: stm['Low priority'].dropout,
-            mid: stm['Middle'].dropout,
-            top: stm['Top priority'].dropout,
-            change: stm['Top priority'].dropout - stm['Low priority'].dropout,
-            domainMax: 100
-          }
-        ];
+    const fxMap = global.GP_FACTORS || {};
+    let activeRegion = 'All';
+    let showMiddle = false;
+
+    const INDICATORS = [
+      {
+        key: 'v_nolit',
+        lines: ['Families with no literate', 'adult (25+)'],
+        label: 'Families with no literate adult (25+)',
+        getVal: function (g, fx) { return fx && fx.v_nolit !== undefined ? Number(fx.v_nolit) : null; },
+        headline: function (scope, topS, lowS) {
+          return scope + 'Top GPs, ' + topS + ' of families have no literate adult, vs ' + lowS + ' in Low GPs.';
+        }
+      },
+      {
+        key: 'v_landless',
+        lines: ['Landless, casual-labour', 'families'],
+        label: 'Landless, casual-labour families',
+        getVal: function (g, fx) { return fx && fx.v_landless !== undefined ? Number(fx.v_landless) : null; },
+        headline: function (scope, topS, lowS) {
+          return scope + 'Top GPs, ' + topS + ' of families are landless casual labourers, vs ' + lowS + ' in Low GPs.';
+        }
+      },
+      {
+        key: 'v_inc5',
+        lines: ['Top earner earns under', '₹5,000/month'],
+        label: 'Top earner earns under ₹5,000/month',
+        getVal: function (g, fx) { return fx && fx.v_inc5 !== undefined ? Number(fx.v_inc5) : null; },
+        headline: function (scope, topS, lowS) {
+          return scope + 'Top GPs, ' + topS + ' of top earners make under ₹5,000/month, vs ' + lowS + ' in Low GPs.';
+        }
+      },
+      {
+        key: 'v_kucha',
+        lines: ['One kucha room'],
+        label: 'One kucha room',
+        getVal: function (g, fx) { return fx && fx.v_kucha !== undefined ? Number(fx.v_kucha) : null; },
+        headline: function (scope, topS, lowS) {
+          return scope + 'Top GPs, ' + topS + ' of families live in one kucha room, vs ' + lowS + ' in Low GPs.';
+        }
+      },
+      {
+        key: 'v_female',
+        lines: ['Female-headed', 'households'],
+        label: 'Female-headed households',
+        getVal: function (g, fx) { return fx && fx.v_female !== undefined ? Number(fx.v_female) : null; },
+        headline: function (scope, topS, lowS) {
+          return scope + 'Top GPs, ' + topS + ' of households are female-headed, vs ' + lowS + ' in Low GPs.';
+        }
+      },
+      {
+        key: 'v_rainfed',
+        lines: ['Rainfed farm land'],
+        label: 'Rainfed farm land',
+        getVal: function (g, fx) { return fx && fx.v_rainfed !== undefined ? Number(fx.v_rainfed) : null; },
+        headline: function (scope, topS, lowS) {
+          return scope + 'Top GPs, ' + topS + ' of farm land is rainfed, vs ' + lowS + ' in Low GPs.';
+        }
+      },
+      {
+        key: 'st_share',
+        lines: ['ST population share'],
+        label: 'ST population share',
+        getVal: function (g, fx) {
+          if (g.stShare !== undefined && !Number.isNaN(g.stShare)) return g.stShare * 100;
+          return fx && fx.v_st !== undefined ? Number(fx.v_st) : null;
+        },
+        headline: function (scope, topS, lowS) {
+          return scope + 'Top GPs, ' + topS + ' of the population is ST, vs ' + lowS + ' in Low GPs.';
+        }
+      },
+      {
+        key: 'stopped',
+        lines: ['People who stopped', 'school before Class 10'],
+        label: 'People who stopped school before Class 10',
+        getVal: function (g, fx) { return fx && fx.stopped !== undefined ? Number(fx.stopped) : null; },
+        headline: function (scope, topS, lowS) {
+          return scope + 'Top GPs, ' + topS + ' of school-goers stopped before Class 10, vs ' + lowS + ' in Low GPs.';
+        }
+      },
+      {
+        key: 'likely_dropout',
+        lines: ['Likely dropout %'],
+        label: 'Likely dropout %',
+        getVal: function (g) { return g.likelyDropout; },
+        headline: function (scope, topS, lowS) {
+          return scope + 'Top GPs, modelled likely dropout reaches ' + topS + ', vs ' + lowS + ' in Low GPs.';
+        }
       }
+    ];
 
-      const key = metricView; // 'social' | 'hardship' | 'dropout'
-      const unit = key === 'dropout' ? '%' : '';
-      const dMax = key === 'dropout' ? 75 : 100;
-      const rows = store.regionAggs.map(function (r) {
+    function computeRows(region) {
+      const subset = region === 'All'
+        ? store.rankedGPs
+        : store.rankedGPs.filter(function (g) { return g.region === region; });
+
+      const byTier = {
+        'Top priority': [],
+        'Middle': [],
+        'Low priority': []
+      };
+      subset.forEach(function (g) {
+        if (byTier[g.priorityLevel]) byTier[g.priorityLevel].push(g);
+      });
+
+      const rows = INDICATORS.map(function (ind) {
+        const medFor = function (tierName) {
+          const vals = [];
+          const list = byTier[tierName];
+          for (let i = 0; i < list.length; i++) {
+            const g = list[i];
+            const v = ind.getVal(g, fxMap[g.gpCode]);
+            if (v !== null && !Number.isNaN(v)) vals.push(v);
+          }
+          return U.median(vals);
+        };
+        const top = medFor('Top priority');
+        const mid = medFor('Middle');
+        const low = medFor('Low priority');
         return {
-          label: r.region,
-          color: U.REGION_COLORS[r.region],
-          unit: unit,
-          low: r.medians['Low priority'][key],
-          mid: r.medians['Middle'][key],
-          top: r.medians['Top priority'][key],
-          change: r.medians['Top priority'][key] - r.medians['Low priority'][key],
-          domainMax: dMax
+          ind: ind,
+          label: ind.label,
+          lines: ind.lines,
+          top: top,
+          mid: mid,
+          low: low,
+          gap: top - low,
+          topN: byTier['Top priority'].length,
+          midN: byTier['Middle'].length,
+          lowN: byTier['Low priority'].length
         };
       });
-      rows.push({
-        label: 'Maharashtra (All)',
-        unit: unit,
-        low: store.stateTierMedians['Low priority'][key],
-        mid: store.stateTierMedians['Middle'][key],
-        top: store.stateTierMedians['Top priority'][key],
-        change: store.stateTierMedians['Top priority'][key] - store.stateTierMedians['Low priority'][key],
-        domainMax: dMax
-      });
-      return rows;
+
+      return { rows: rows, totalN: subset.length };
     }
 
     function draw() {
-      const rows = getRows();
-      rows.sort(function (a, b) {
-        if (sortMode === 'top') return b.top - a.top;
-        if (sortMode === 'change') return b.change - a.change;
-        return b.low - a.low;
+      const res = computeRows(activeRegion);
+      const rows = res.rows;
+
+      // Update headline automatically from the row with the biggest Top-vs-Low gap
+      let best = rows[0];
+      rows.forEach(function (r) {
+        if (r.gap > best.gap) best = r;
       });
+      const scopePrefix = activeRegion === 'All' ? 'In ' : ('In ' + activeRegion + ' ');
+      if (headlineEl && best) {
+        headlineEl.textContent = best.ind.headline(scopePrefix, best.top.toFixed(1) + '%', best.low.toFixed(1) + '%');
+      }
+      if (sourceEl) {
+        sourceEl.textContent = activeRegion === 'All'
+          ? 'Source: factors.js, SECC_Calc_GP.csv, SECC_GP_Ranking.csv · n = ' + U.formatIndianNumber(res.totalN)
+          : 'Source: factors.js, SECC_Calc_GP.csv, SECC_GP_Ranking.csv · n = ' + U.formatIndianNumber(res.totalN) + ' (' + activeRegion + ')';
+      }
 
       const W = 640;
-      const padL = 168;
-      const padR = 76;
-      const rowH = rows.length <= 3 ? 62 : 44;
-      const topY = 26;
-      const H = topY + rows.length * rowH + 34;
+      const padL = 178;
+      const padR = 54;
+      const padT = 12;
+      const padB = 34;
+      const barH = 12;
+      const barGap = 3;
+      const rowH = showMiddle ? 56 : 44;
+      const H = padT + rows.length * rowH + padB;
       const chartW = W - padL - padR;
-      const domainMax = rows[0].domainMax;
-      const xScale = function (v) { return padL + (v / domainMax) * chartW; };
+      const xScale = function (v) { return padL + (Math.max(0, Math.min(100, v)) / 100) * chartW; };
 
       stage.innerHTML = '';
-      const svg = U.svgEl('svg', { viewBox: '0 0 ' + W + ' ' + H, role: 'img', 'aria-label': 'Drivers of priority dot plot' });
+      const svg = U.svgEl('svg', {
+        viewBox: '0 0 ' + W + ' ' + H,
+        role: 'img',
+        'aria-label': 'Paired horizontal bar chart comparing median values across Top, Middle, and Low priority GPs'
+      });
 
-      // Vertical grid ticks
-      const ticks = domainMax === 100 ? [0, 20, 40, 60, 80, 100] : [0, 15, 30, 45, 60, 75];
-      ticks.forEach(function (t) {
-        const x = xScale(t);
+      // X-axis gridlines & 0–100% ticks
+      [0, 25, 50, 75, 100].forEach(function (tick) {
+        const x = xScale(tick);
         svg.appendChild(U.svgEl('line', {
-          x1: x, y1: topY - 8, x2: x, y2: topY + rows.length * rowH - 12,
-          stroke: 'var(--hairline)', 'stroke-width': '1', 'stroke-dasharray': t === 0 ? 'none' : '2,3'
+          x1: x, y1: padT, x2: x, y2: padT + rows.length * rowH - 6,
+          stroke: 'var(--hairline)', 'stroke-width': tick === 0 ? '1.4' : '1',
+          'stroke-dasharray': tick === 0 ? 'none' : '2,3'
         }));
         svg.appendChild(U.svgEl('text', {
-          x: x, y: topY + rows.length * rowH + 6,
+          x: x, y: padT + rows.length * rowH + 14,
           fill: 'var(--muted)', 'font-size': '10.5', 'text-anchor': 'middle', class: 'mono'
-        }, t + (rows[0].unit || '')));
+        }, tick + '%'));
       });
 
       rows.forEach(function (r, idx) {
-        const cy = topY + idx * rowH + rowH / 2 - 4;
-        const xLow = xScale(r.low);
-        const xMid = xScale(r.mid);
-        const xTop = xScale(r.top);
+        const y0 = padT + idx * rowH;
 
-        // Row label
-        if (r.color) {
-          svg.appendChild(U.svgEl('circle', { cx: 8, cy: cy, r: 4, fill: r.color }));
+        // Subtle row separator hairline
+        if (idx > 0) {
+          svg.appendChild(U.svgEl('line', {
+            x1: 0, y1: y0 - 4, x2: W - padR + 40, y2: y0 - 4,
+            stroke: 'var(--hairline)', 'stroke-width': '0.7', opacity: '0.6'
+          }));
         }
-        svg.appendChild(U.svgEl('text', {
-          x: r.color ? 18 : 4,
-          y: cy + 4,
-          fill: 'var(--ink)',
-          'font-size': '12.5',
-          'font-weight': r.label.indexOf('Maharashtra') === 0 ? '700' : '500'
-        }, r.label));
 
-        // Connecting dumbbell line
-        svg.appendChild(U.svgEl('line', {
-          x1: xLow, y1: cy, x2: xTop, y2: cy,
-          stroke: 'var(--hairline)', 'stroke-width': '4'
-        }));
+        // Row label (1 or 2 lines)
+        const blockH = showMiddle ? (barH * 3 + barGap * 2) : (barH * 2 + barGap);
+        const centerY = y0 + blockH / 2 + 2;
+        if (r.lines.length === 1) {
+          svg.appendChild(U.svgEl('text', {
+            x: padL - 10, y: centerY + 3,
+            fill: 'var(--ink)', 'font-size': '11.5', 'font-weight': '500', 'text-anchor': 'end'
+          }, r.lines[0]));
+        } else {
+          svg.appendChild(U.svgEl('text', {
+            x: padL - 10, y: centerY - 3,
+            fill: 'var(--ink)', 'font-size': '11.3', 'font-weight': '500', 'text-anchor': 'end'
+          }, r.lines[0]));
+          svg.appendChild(U.svgEl('text', {
+            x: padL - 10, y: centerY + 11,
+            fill: 'var(--ink)', 'font-size': '11.3', 'font-weight': '500', 'text-anchor': 'end'
+          }, r.lines[1]));
+        }
 
-        // Spread annotation on right
-        svg.appendChild(U.svgEl('text', {
-          x: W - 6, y: cy + 4,
-          fill: 'var(--muted)', 'font-size': '11', 'text-anchor': 'end', class: 'mono'
-        }, '+' + r.change.toFixed(1) + r.unit));
-
-        // Dots: Low, Middle, Top
-        const pts = [
-          { tier: 'Low priority', val: r.low, x: xLow, color: U.TIER_COLORS['Low priority'], dy: -11 },
-          { tier: 'Middle', val: r.mid, x: xMid, color: U.TIER_COLORS['Middle'], dy: 18 },
-          { tier: 'Top priority', val: r.top, x: xTop, color: U.TIER_COLORS['Top priority'], dy: -11 }
+        const bars = [
+          { tier: 'Top priority', val: r.top, n: r.topN, color: U.TIER_COLORS['Top priority'] }
         ];
+        if (showMiddle) {
+          bars.push({ tier: 'Middle', val: r.mid, n: r.midN, color: U.TIER_COLORS['Middle'] });
+        }
+        bars.push({ tier: 'Low priority', val: r.low, n: r.lowN, color: U.TIER_COLORS['Low priority'] });
 
-        pts.forEach(function (pt) {
-          const c = U.svgEl('circle', {
-            cx: pt.x, cy: cy, r: 6.5,
-            fill: pt.color, stroke: 'var(--surface)', 'stroke-width': '1.5'
+        bars.forEach(function (b, bIdx) {
+          const by = y0 + bIdx * (barH + barGap);
+          const bw = Math.max(1.5, xScale(b.val) - padL);
+          const rect = U.svgEl('rect', {
+            x: padL, y: by, width: bw, height: barH, fill: b.color
           });
-          U.bindTooltip(c, function () {
+          U.bindTooltip(rect, function () {
             return {
-              title: r.label + ' — ' + pt.tier,
+              title: r.label + ' — ' + b.tier,
               rows: [
-                ['Median value', pt.val.toFixed(1) + r.unit],
-                ['Top − Low gap', '+' + r.change.toFixed(1) + r.unit]
+                ['Scope', activeRegion === 'All' ? 'Maharashtra (All)' : activeRegion],
+                ['Median value', b.val.toFixed(1) + '%'],
+                ['GPs in tier', U.formatIndianNumber(b.n)],
+                ['Top − Low gap', (r.gap >= 0 ? '+' : '') + r.gap.toFixed(1) + ' pp']
               ]
             };
           });
-          svg.appendChild(c);
+          svg.appendChild(rect);
 
           svg.appendChild(U.svgEl('text', {
-            x: pt.x, y: cy + pt.dy,
-            fill: 'var(--ink)', 'font-size': '10.5', 'font-weight': '600',
-            'text-anchor': 'middle', class: 'mono'
-          }, pt.val.toFixed(1) + r.unit));
+            x: padL + bw + 6,
+            y: by + barH - 2,
+            fill: 'var(--ink)',
+            'font-size': '10.2',
+            'font-weight': b.tier === 'Top priority' ? '600' : '500',
+            class: 'mono'
+          }, b.val.toFixed(1) + '%'));
         });
       });
-
-      // Right column header
-      svg.appendChild(U.svgEl('text', {
-        x: W - 6, y: 12,
-        fill: 'var(--muted)', 'font-size': '10', 'text-anchor': 'end', class: 'mono'
-      }, 'TOP − LOW'));
 
       stage.appendChild(svg);
+
+      U.renderTable(
+        tableWrap,
+        [
+          { key: 'label', label: 'Indicator' },
+          { key: 'top', label: 'Top priority (%)', numeric: true, format: function (v) { return v.toFixed(1) + '%'; } },
+          { key: 'mid', label: 'Middle (%)', numeric: true, format: function (v) { return v.toFixed(1) + '%'; } },
+          { key: 'low', label: 'Low priority (%)', numeric: true, format: function (v) { return v.toFixed(1) + '%'; } },
+          {
+            key: 'gap',
+            label: 'Top–Low gap (pp)',
+            numeric: true,
+            format: function (v) { return (v >= 0 ? '+' : '') + v.toFixed(1); }
+          }
+        ],
+        rows,
+        { defaultSort: null }
+      );
     }
 
-    // Build complete table data for Show data table toggle
-    const tableRows = [];
-    const stm = store.stateTierMedians;
-    U.TIER_ORDER.forEach(function (t) {
-      tableRows.push({
-        scope: 'Maharashtra (All)',
-        tier: t,
-        social: stm[t].social,
-        hardship: stm[t].hardship,
-        dropout: stm[t].dropout
-      });
-    });
-    store.regionAggs.forEach(function (r) {
-      U.TIER_ORDER.forEach(function (t) {
-        tableRows.push({
-          scope: r.region,
-          tier: t,
-          social: r.medians[t].social,
-          hardship: r.medians[t].hardship,
-          dropout: r.medians[t].dropout
-        });
-      });
-    });
-    U.renderTable(
-      tableWrap,
-      [
-        { key: 'scope', label: 'Scope' },
-        { key: 'tier', label: 'Priority tier' },
-        { key: 'social', label: 'Median Social rank', numeric: true, format: function (v) { return v.toFixed(1); } },
-        { key: 'hardship', label: 'Median Hardship rank', numeric: true, format: function (v) { return v.toFixed(1); } },
-        { key: 'dropout', label: 'Median Likely dropout %', numeric: true, format: function (v) { return U.formatPct(v, 2); } }
-      ],
-      tableRows
-    );
-
     draw();
-    U.initToggleGroup('sec04-sort-toggle', function (btn) {
-      sortMode = btn.getAttribute('data-sort');
+
+    U.initToggleGroup('sec06-region-toggle', function (btn) {
+      activeRegion = btn.getAttribute('data-region');
       draw();
     });
-    U.initToggleGroup('sec04-metric-toggle', function (btn) {
-      metricView = btn.getAttribute('data-metric');
-      draw();
-    });
+
+    if (showMidBtn) {
+      showMidBtn.addEventListener('click', function () {
+        showMiddle = !showMiddle;
+        showMidBtn.classList.toggle('is-active', showMiddle);
+        showMidBtn.setAttribute('aria-pressed', String(showMiddle));
+        if (midLegend) midLegend.hidden = !showMiddle;
+        draw();
+      });
+    }
   }
 
   /* ========================================================================
-     SECTION 05 — Risk Profiling Across Regions (Tall Bars + Rotated %)
+     SECTION 07 — Risk Profiling Across Regions (Tall Bars + Rotated %) (was 05)
      ======================================================================== */
-  function renderSection05(store) {
-    const stage = document.getElementById('sec05-stage');
-    const sourceEl = document.getElementById('sec05-source');
-    const tableWrap = document.getElementById('sec05-table-wrap');
+  function renderSection07(store) {
+    const stage = document.getElementById('sec07-stage');
+    const sourceEl = document.getElementById('sec07-source');
+    const tableWrap = document.getElementById('sec07-table-wrap');
 
     function getCounts(region) {
       if (region === 'All') {
@@ -857,18 +996,18 @@
     );
 
     draw('All');
-    U.initToggleGroup('sec05-region-toggle', function (btn) {
+    U.initToggleGroup('sec07-region-toggle', function (btn) {
       draw(btn.getAttribute('data-region'));
     });
   }
 
   /* ========================================================================
-     SECTION 06 — Decile Trend
+     SECTION 08 — Decile Trend (was 06)
      ======================================================================== */
-  function renderSection06(store) {
-    const stage = document.getElementById('sec06-stage');
-    const tableWrap = document.getElementById('sec06-table-wrap');
-    const callout = document.getElementById('sec06-callout');
+  function renderSection08(store) {
+    const stage = document.getElementById('sec08-stage');
+    const tableWrap = document.getElementById('sec08-table-wrap');
+    const callout = document.getElementById('sec08-callout');
     const deciles = store.deciles;
 
     const d9 = deciles[8];
@@ -1017,11 +1156,11 @@
   }
 
   /* ========================================================================
-     SECTION 07 — Children at Risk by Region (Absolute / Share of Total)
+     SECTION 09 — Children at Risk by Region (Absolute / Share of Total) (was 07)
      ======================================================================== */
-  function renderSection07(store) {
-    const stage = document.getElementById('sec07-stage');
-    const tableWrap = document.getElementById('sec07-table-wrap');
+  function renderSection09(store) {
+    const stage = document.getElementById('sec09-stage');
+    const tableWrap = document.getElementById('sec09-table-wrap');
     const regions = store.regionAggs.slice().sort(function (a, b) { return b.childrenAtRisk - a.childrenAtRisk; });
     const totRisk = store.headlineKPIs.childrenAtRisk;
 
@@ -1124,7 +1263,7 @@
     );
 
     draw('absolute');
-    U.initToggleGroup('sec07-toggle', function (btn) {
+    U.initToggleGroup('sec09-toggle', function (btn) {
       draw(btn.getAttribute('data-mode'));
     });
   }

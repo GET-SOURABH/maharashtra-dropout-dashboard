@@ -1,0 +1,213 @@
+/* ==========================================================================
+   What-If Weights Page — Folio Editorial Extension CSS
+   ========================================================================== */
+
+.topbar-theme-toggle {
+  display: inline-flex;
+  border: 1px solid rgba(255, 255, 255, 0.75);
+}
+
+.topbar-theme-btn {
+  appearance: none;
+  border: none;
+  border-right: 1px solid rgba(255, 255, 255, 0.5);
+  background: transparent;
+  color: #FFFFFF;
+  padding: 5px 10px;
+  font-size: 0.78rem;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.topbar-theme-btn:last-child {
+  border-right: none;
+}
+
+.topbar-theme-btn.is-active {
+  background: #FFFFFF;
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.wi-banner {
+  background: var(--tier-top);
+  color: #FFFFFF;
+  border-bottom: 1px solid var(--ink);
+  padding: 10px 0;
+  font-size: 0.85rem;
+}
+
+.wi-banner-inner {
+  max-width: 1360px;
+  margin: 0 auto;
+  padding: 0 24px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.wi-banner .square-btn {
+  border-color: #FFFFFF;
+  color: #FFFFFF;
+}
+
+.wi-banner .square-btn:hover {
+  background: #FFFFFF;
+  color: var(--tier-top);
+}
+
+.wi-layout {
+  display: grid;
+  grid-template-columns: minmax(290px, 340px) minmax(0, 1fr);
+  gap: 32px;
+  padding-top: 28px;
+  align-items: start;
+}
+
+.wi-sidebar {
+  position: sticky;
+  top: calc(var(--topbar-h) + 18px);
+  background: var(--surface);
+  border: 1px solid var(--hairline);
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.wi-q {
+  font-size: 0.86rem;
+  font-weight: 600;
+  margin: 0 0 6px;
+}
+
+.wi-bal-row {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.76rem;
+  color: var(--muted);
+}
+
+.wi-bal-row input[type="range"] {
+  width: 100%;
+  accent-color: var(--accent);
+}
+
+.wi-bal-val {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  color: var(--ink);
+  margin-top: 4px;
+}
+
+.wi-sign-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 7px 0;
+  border-bottom: 1px solid var(--hairline);
+  font-size: 0.81rem;
+}
+
+.wi-sign-row.is-changed {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.wi-stepper {
+  display: inline-flex;
+  align-items: center;
+  border: 1.5px solid var(--ink);
+  flex-shrink: 0;
+}
+
+.wi-stepper button {
+  appearance: none;
+  border: none;
+  background: transparent;
+  color: var(--ink);
+  width: 26px;
+  height: 26px;
+  font-family: var(--font-mono);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.wi-stepper button:hover {
+  background: var(--ink);
+  color: var(--bg);
+}
+
+.wi-stepper b {
+  min-width: 24px;
+  text-align: center;
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+  border-left: 1px solid var(--hairline);
+  border-right: 1px solid var(--hairline);
+  line-height: 26px;
+}
+
+.wi-main {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 36px;
+}
+
+.wi-sec {
+  padding-top: 22px;
+  border-top: 1px solid var(--hairline);
+}
+
+.wi-sec h2 {
+  margin: 0 0 6px;
+  font-size: clamp(1.5rem, 2.6vw, 2.2rem);
+  font-weight: 500;
+  letter-spacing: -0.028em;
+}
+
+.wi-movers-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+}
+
+.wi-movers-box {
+  background: var(--surface);
+  border: 1px solid var(--hairline);
+  padding: 14px;
+}
+
+.wi-movers-box h3 {
+  margin: 0 0 10px;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.wi-up {
+  color: var(--tier-top);
+  font-weight: 700;
+}
+
+.wi-down {
+  color: var(--tier-mid);
+  font-weight: 700;
+}
+
+@media (max-width: 920px) {
+  .wi-layout {
+    grid-template-columns: 1fr;
+  }
+  .wi-sidebar {
+    position: static;
+  }
+  .wi-movers-grid {
+    grid-template-columns: 1fr;
+  }
+}

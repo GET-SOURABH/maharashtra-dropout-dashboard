@@ -188,6 +188,7 @@
 
       const riskBandsAll = { low: 0, moderate: 0, high: 0, total: gps.length };
       const byDistrictGP = {};
+      const byBlock = {};
       const chSorted = [];
       const dropVals = [];
       const hardVals = [];
@@ -280,6 +281,30 @@
         dObj.sumDropout += g.likelyDropout;
         dObj.sumHardship += g.hardshipScore;
         dObj.sumSocialRank += g.socialRank;
+
+        const blkKey = g.district + '|' + g.block;
+        if (!byBlock[blkKey]) {
+          byBlock[blkKey] = {
+            district: g.district,
+            districtTitle: g.districtTitle,
+            region: g.region,
+            block: g.block,
+            blockTitle: g.blockTitle,
+            gps: 0,
+            topGPs: 0,
+            children6_15: 0,
+            childrenAtRisk: 0,
+            topRiskChildren: 0
+          };
+        }
+        const bObj = byBlock[blkKey];
+        bObj.gps++;
+        bObj.children6_15 += g.children6_15;
+        bObj.childrenAtRisk += g.childrenAtRisk;
+        if (g.priorityLevel === 'Top priority') {
+          bObj.topGPs++;
+          bObj.topRiskChildren += g.childrenAtRisk;
+        }
       });
 
       // Child scale quartile thresholds
@@ -409,7 +434,8 @@
             stShare: Number(r['st_share']),
             scShare: Number(r['sc_share']),
             guessA: Number(r['guess_A']),
-            guessB: Number(r['guess_B'])
+            guessB: Number(r['guess_B']),
+            stoppedPct: Number(r['stopped_pct'])
           });
         });
 
@@ -418,14 +444,63 @@
           if (c && byDistrictGP[g.district]) {
             byDistrictGP[g.district].sumPop += c.pop;
             byDistrictGP[g.district].sumStPop += c.pop * c.stShare;
+            g.pop = c.pop;
             g.stShare = c.stShare;
             g.scShare = c.scShare;
             g.guessA = c.guessA;
             g.guessB = c.guessB;
+            g.stoppedPct = c.stoppedPct;
           }
         });
         store.calcAvailable = calcMap.size > 0;
       }
+
+      // 4b. Join window.GP_DATA (data/data.js) for map coordinates (lon/lat), villages, population, guess_a/b
+      const gpDataMap = new Map();
+      if (Array.isArray(global.GP_DATA)) {
+        global.GP_DATA.forEach(function (r) {
+          if (r.reliable !== 'Yes') return;
+          const k = U.compositeKey(r.gp_code, r.district, r.block, r.gp);
+          gpDataMap.set(k, r);
+        });
+      }
+      gps.forEach(function (g) {
+        const m = gpDataMap.get(g.key);
+        if (m) {
+          g.lon = m.lon;
+          g.lat = m.lat;
+          g.villages = m.villages;
+          if (!g.pop) g.pop = m.population;
+          if (g.guessA === undefined) g.guessA = m.guess_a;
+          if (g.guessB === undefined) g.guessB = m.guess_b;
+        }
+      });
+
+      // Precompute district 80th/20th percentile Priority score cutoffs & lead GP
+      const distStatsMap = {};
+      gps.forEach(function (g) {
+        if (!distStatsMap[g.district]) {
+          distStatsMap[g.district] = {
+            topMinScore: Infinity,
+            lowMaxScore: -Infinity,
+            leadGP: null
+          };
+        }
+        const ds = distStatsMap[g.district];
+        if (!ds.leadGP || g.rankInDistrict < ds.leadGP.rankInDistrict) {
+          ds.leadGP = g;
+        }
+        if (g.priorityLevel === 'Top priority' && g.priorityScore < ds.topMinScore) {
+          ds.topMinScore = g.priorityScore;
+        }
+        if (g.priorityLevel === 'Low priority' && g.priorityScore > ds.lowMaxScore) {
+          ds.lowMaxScore = g.priorityScore;
+        }
+      });
+
+      store.blockAggs = Object.keys(byBlock).map(function (k) {
+        return byBlock[k];
+      });
 
       // 5. Merge SECC_District_Summary.csv validation reference
       let distSummaryMismatches = 0;
@@ -476,8 +551,16 @@
           avgDropout: ref ? ref.avgDropout : o.sumDropout / o.gps,
           avgHardship: o.sumHardship / o.gps,
           avgSocialRank: o.sumSocialRank / o.gps,
-          stSharePct: o.sumPop > 0 ? (o.sumStPop / o.sumPop) * 100 : null
+          stSharePct: o.sumPop > 0 ? (o.sumStPop / o.sumPop) * 100 : null,
+          topCutoffScore: distStatsMap[d] ? distStatsMap[d].topMinScore : null,
+          lowCutoffScore: distStatsMap[d] ? distStatsMap[d].lowMaxScore : null,
+          leadGP: distStatsMap[d] ? distStatsMap[d].leadGP : null
         };
+      });
+
+      store.districtMap = {};
+      districtAggs.forEach(function (d) {
+        store.districtMap[d.district] = d;
       });
 
       store.districtAggs = districtAggs;

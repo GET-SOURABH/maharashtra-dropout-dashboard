@@ -33,8 +33,8 @@
       try {
         localStorage.setItem('folio-theme', theme);
       } catch (_) {}
-      if (typeof global._redrawSec12Canvas === 'function') {
-        global._redrawSec12Canvas();
+      if (typeof global._redrawSec14Canvas === 'function') {
+        global._redrawSec14Canvas();
       }
     });
 
@@ -147,14 +147,17 @@
 
     renderAuditPanel(store.audit || []);
     global.FolioOverview.render(store);
+    if (global.FolioGeo) {
+      global.FolioGeo.render(store);
+    }
     global.FolioDeep.render(store);
 
     let resizeTimer = null;
     window.addEventListener('resize', function () {
       clearTimeout(resizeTimer);
       resizeTimer = setTimeout(function () {
-        if (typeof global._redrawSec12Canvas === 'function') {
-          global._redrawSec12Canvas();
+        if (typeof global._redrawSec14Canvas === 'function') {
+          global._redrawSec14Canvas();
         }
       }, 150);
     });

@@ -5,27 +5,27 @@
 
   function renderDeepSections(store) {
     if (store.districtAggs && store.rankedGPs) {
-      renderSection08(store);
-      renderSection09(store);
       renderSection10(store);
       renderSection11(store);
+      renderSection12(store);
+      renderSection13(store);
     } else {
-      ['sec08-stage', 'sec09-stage', 'sec10-stage', 'sec11-stage'].forEach(function (id) {
+      ['sec10-stage', 'sec11-stage', 'sec12-stage', 'sec13-stage'].forEach(function (id) {
         U.renderSectionError(id, 'District data unavailable', store.errors.ranking || 'SECC_GP_Ranking.csv failed to load.');
       });
     }
 
-    renderSection12(store);
-    renderSection13(store);
     renderSection14(store);
+    renderSection15(store);
+    renderSection16(store);
   }
 
   /* ========================================================================
-     SECTION 08 — District × Driver Heatmap (Single Purple Scale)
+     SECTION 10 — District × Driver Heatmap (Single Purple Scale) (was 08)
      ======================================================================== */
-  function renderSection08(store) {
-    const stage = document.getElementById('sec08-stage');
-    const tableWrap = document.getElementById('sec08-table-wrap');
+  function renderSection10(store) {
+    const stage = document.getElementById('sec10-stage');
+    const tableWrap = document.getElementById('sec10-table-wrap');
     let activeRegion = 'All';
     let sortCol = 'avgDropout';
     let sortDir = 'desc';
@@ -149,7 +149,7 @@
 
     draw();
 
-    U.initToggleGroup('sec08-region-toggle', function (btn) {
+    U.initToggleGroup('sec10-region-toggle', function (btn) {
       activeRegion = btn.getAttribute('data-region');
       draw();
     });
@@ -171,12 +171,12 @@
   }
 
   /* ========================================================================
-     SECTION 09 — Distribution Check (100-cell Waffle + Quartile Bars)
+     SECTION 11 — Distribution Check (100-cell Waffle + Quartile Bars) (was 09)
      ======================================================================== */
-  function renderSection09(store) {
-    const stage = document.getElementById('sec09-stage');
-    const select = document.getElementById('sec09-district-select');
-    const tableWrap = document.getElementById('sec09-table-wrap');
+  function renderSection11(store) {
+    const stage = document.getElementById('sec11-stage');
+    const select = document.getElementById('sec11-district-select');
+    const tableWrap = document.getElementById('sec11-table-wrap');
 
     select.innerHTML = '';
     const optAll = document.createElement('option');
@@ -190,6 +190,7 @@
       opt.textContent = d.districtTitle + ' (' + U.formatIndianNumber(d.gps) + ' GPs)';
       select.appendChild(opt);
     });
+    select.value = 'ALL';
 
     stage.innerHTML = '';
     const waffleBox = U.htmlEl('div');
@@ -223,7 +224,7 @@
       ];
       const cells = U.hamiltonApportion(items, 'count', 100);
 
-      waffleBox.appendChild(U.htmlEl('div', 'sec09-box-title', '100-cell tier split · ' + title));
+      waffleBox.appendChild(U.htmlEl('div', 'sec11-box-title', '100-cell tier split · ' + title));
 
       const W = 250;
       const H = 262;
@@ -272,7 +273,7 @@
 
     function drawDistBars() {
       barsBox.innerHTML = '';
-      barsBox.appendChild(U.htmlEl('div', 'sec09-box-title', 'Statewide score distributions (min · IQR · median · max)'));
+      barsBox.appendChild(U.htmlEl('div', 'sec11-box-title', 'Statewide score distributions (min · IQR · median · max)'));
 
       const dists = store.distributions;
       const W = 380;
@@ -372,12 +373,12 @@
   }
 
   /* ========================================================================
-     SECTION 10 — Correlating Vulnerability with Dropout (34-District Scatter)
+     SECTION 12 — Correlating Vulnerability with Dropout (34-District Scatter) (was 10)
      ======================================================================== */
-  function renderSection10(store) {
-    const stage = document.getElementById('sec10-stage');
-    const statsHost = document.getElementById('sec10-stats');
-    const tableWrap = document.getElementById('sec10-table-wrap');
+  function renderSection12(store) {
+    const stage = document.getElementById('sec12-stage');
+    const statsHost = document.getElementById('sec12-stats');
+    const tableWrap = document.getElementById('sec12-table-wrap');
     const districts = store.districtAggs;
     const reg = store.districtRegression;
 
@@ -520,13 +521,13 @@
   }
 
   /* ========================================================================
-     SECTION 11 — District Index Table (Search + Region + Mini Bars + CSV)
+     SECTION 13 — District Index Table (Search + Region + Mini Bars + CSV) (was 11)
      ======================================================================== */
-  function renderSection11(store) {
-    const stage = document.getElementById('sec11-stage');
-    const searchInput = document.getElementById('sec11-search');
-    const csvBtn = document.getElementById('sec11-download-csv');
-    const regionalWrap = document.getElementById('sec11-table-wrap');
+  function renderSection13(store) {
+    const stage = document.getElementById('sec13-stage');
+    const searchInput = document.getElementById('sec13-search');
+    const csvBtn = document.getElementById('sec13-download-csv');
+    const regionalWrap = document.getElementById('sec13-table-wrap');
     let activeRegion = 'All';
     let query = '';
     let sortCol = 'riskRate';
@@ -582,7 +583,16 @@
 
     function draw() {
       const filtered = getFiltered();
-      U.renderTable(stage, columns, filtered, { defaultSort: sortCol, defaultDir: sortDir });
+      U.renderTable(stage, columns, filtered, {
+        defaultSort: sortCol,
+        defaultDir: sortDir,
+        onRowClick: function (d) {
+          if (d && d.leadGP && global.FolioGPPanel) {
+            global.FolioGPPanel.open(d.leadGP, store, d.districtTitle + ' · #1 PRIORITY GP');
+          }
+        },
+        rowTitle: 'Click to inspect this district\'s #1 priority GP'
+      });
     }
 
     draw();
@@ -590,7 +600,7 @@
       query = searchInput.value;
       draw();
     });
-    U.initToggleGroup('sec11-region-toggle', function (btn) {
+    U.initToggleGroup('sec13-region-toggle', function (btn) {
       activeRegion = btn.getAttribute('data-region');
       draw();
     });
@@ -619,19 +629,19 @@
   }
 
   /* ========================================================================
-     SECTION 12 — MGNREGA Work Demand (KPIs + Bars + 27k Canvas Scatter + Table)
+     SECTION 14 — MGNREGA Work Demand (KPIs + Bars + 27k Canvas Scatter + Table) (was 12)
      ======================================================================== */
-  function renderSection12(store) {
+  function renderSection14(store) {
     const mg = store.mgnrega;
     if (!mg) {
-      ['sec12-kpis', 'sec12-bars-stage', 'sec12-scatter-stage', 'sec12-table-stage'].forEach(function (id) {
+      ['sec14-kpis', 'sec14-bars-stage', 'sec14-scatter-stage', 'sec14-table-stage'].forEach(function (id) {
         U.renderSectionError(id, 'MGNREGA dataset unavailable', store.errors.mgnrega || 'MGNREGA_by_GP_Maharashtra.csv failed to load.');
       });
       return;
     }
 
     // 1. Three big KPIs
-    const kpisHost = document.getElementById('sec12-kpis');
+    const kpisHost = document.getElementById('sec14-kpis');
     kpisHost.innerHTML = '';
     [
       {
@@ -666,8 +676,8 @@
       kpisHost.appendChild(cell);
     });
 
-    // 2. Chart 12A — 3 small-multiple panels for median pctWork, persondays, hh100days
-    const barsStage = document.getElementById('sec12-bars-stage');
+    // 2. Chart 14A — 3 small-multiple panels for median pctWork, persondays, hh100days
+    const barsStage = document.getElementById('sec14-bars-stage');
     barsStage.innerHTML = '';
     const W = 540;
     const H = 290;
@@ -738,7 +748,7 @@
     barsStage.appendChild(svg);
 
     U.renderTable(
-      document.getElementById('sec12a-table-wrap'),
+      document.getElementById('sec14a-table-wrap'),
       [
         { key: 'tier', label: 'Priority tier' },
         { key: 'count', label: 'Matched GPs', numeric: true, format: function (v) { return U.formatIndianNumber(v); } },
@@ -749,12 +759,12 @@
       mg.tierMedians
     );
 
-    // 3. Chart 12B — 27k-point Canvas Scatter with District Filter & Spatial Hover Lookup
-    const distSelect = document.getElementById('sec12-district-select');
-    const canvas = document.getElementById('sec12-canvas');
-    const caption12b = document.getElementById('sec12b-caption');
-    const source12b = document.getElementById('sec12b-source');
-    const table12bWrap = document.getElementById('sec12b-table-wrap');
+    // 3. Chart 14B — 27k-point Canvas Scatter with District Filter & Spatial Hover Lookup
+    const distSelect = document.getElementById('sec14-district-select');
+    const canvas = document.getElementById('sec14-canvas');
+    const caption14b = document.getElementById('sec14b-caption');
+    const source14b = document.getElementById('sec14b-source');
+    const table14bWrap = document.getElementById('sec14b-table-wrap');
 
     distSelect.innerHTML = '';
     const optAll = document.createElement('option');
@@ -768,6 +778,7 @@
       opt.textContent = d.districtTitle + ' (' + U.formatIndianNumber(d.matchedGPs) + ')';
       distSelect.appendChild(opt);
     });
+    distSelect.value = 'ALL';
 
     let activeDist = 'ALL';
     let yClip = '100'; // '100' or 'all'
@@ -869,15 +880,15 @@
       ctx.globalAlpha = 1;
 
       const scopeName = activeDist === 'ALL' ? 'All 34 districts' : U.toTitleCase(activeDist);
-      caption12b.textContent = 'FIG. 12B — GP Hardship score vs % HH given work (' + scopeName + ')';
-      source12b.textContent =
+      caption14b.textContent = 'FIG. 14B — GP Hardship score vs % HH given work (' + scopeName + ')';
+      source14b.textContent =
         'Source: MGNREGA_by_GP_Maharashtra.csv · n = ' + U.formatIndianNumber(subset.length) + ' GPs' +
         (clippedCount > 0 ? ' (' + clippedCount + ' outliers >100% clamped at top edge)' : '');
 
-      // Top 25 highest work-demand GPs in current scope for Show data table
+      // Top 50 highest work-demand GPs in current scope for Show data table
       const topSample = subset.slice().sort(function (a, b) { return b.pctWork - a.pctWork; }).slice(0, 50);
       U.renderTable(
-        table12bWrap,
+        table14bWrap,
         [
           { key: 'districtTitle', label: 'District' },
           { key: 'blockTitle', label: 'Block' },
@@ -928,28 +939,28 @@
       activeDist = distSelect.value;
       drawCanvas();
     });
-    U.initToggleGroup('sec12-yscale-toggle', function (btn) {
+    U.initToggleGroup('sec14-yscale-toggle', function (btn) {
       yClip = btn.getAttribute('data-clip');
       drawCanvas();
     });
 
     // Redraw canvas cleanly on resize
-    global._redrawSec12Canvas = drawCanvas;
+    global._redrawSec14Canvas = drawCanvas;
 
     // 4. District MGNREGA Summary Table with Search + Download CSV
-    const tableStage = document.getElementById('sec12-table-stage');
-    const search12 = document.getElementById('sec12-search');
-    const csv12 = document.getElementById('sec12-download-csv');
-    let query12 = '';
+    const tableStage = document.getElementById('sec14-table-stage');
+    const search14 = document.getElementById('sec14-search');
+    const csv14 = document.getElementById('sec14-download-csv');
+    let query14 = '';
 
-    function getFilteredDist12() {
-      const q = query12.trim().toLowerCase();
+    function getFilteredDist14() {
+      const q = query14.trim().toLowerCase();
       return mg.districtTable.filter(function (d) {
         return !q || d.districtTitle.toLowerCase().indexOf(q) !== -1 || d.region.toLowerCase().indexOf(q) !== -1;
       });
     }
 
-    function drawTable12() {
+    function drawTable14() {
       U.renderTable(
         tableStage,
         [
@@ -972,18 +983,18 @@
           { key: 'medPersondays', label: 'Median workdays/HH', numeric: true, format: function (v) { return v.toFixed(1); } },
           { key: 'topGPs', label: 'Top GPs (matched)', numeric: true, format: function (v) { return U.formatIndianNumber(v); } }
         ],
-        getFilteredDist12(),
+        getFilteredDist14(),
         { defaultSort: 'medWorkPct', defaultDir: 'desc' }
       );
     }
 
-    drawTable12();
-    search12.addEventListener('input', function () {
-      query12 = search12.value;
-      drawTable12();
+    drawTable14();
+    search14.addEventListener('input', function () {
+      query14 = search14.value;
+      drawTable14();
     });
-    csv12.addEventListener('click', function () {
-      const rows = getFilteredDist12();
+    csv14.addEventListener('click', function () {
+      const rows = getFilteredDist14();
       U.downloadCSV(
         'maharashtra_mgnrega_district_summary.csv',
         ['District', 'Region', 'Matched GPs', 'Median work %', 'Median 100-day HHs', 'Median workdays/HH', 'Top GPs'],
@@ -995,21 +1006,21 @@
   }
 
   /* ========================================================================
-     SECTION 13 — Cropping Pattern vs Dropout Risk
+     SECTION 15 — Cropping Pattern vs Dropout Risk (was 13)
      ======================================================================== */
-  function renderSection13(store) {
+  function renderSection15(store) {
     if (!store.crops) {
-      ['sec13-scatter-stage', 'sec13-bars-stage'].forEach(function (id) {
+      ['sec15-scatter-stage', 'sec15-bars-stage'].forEach(function (id) {
         U.renderSectionError(id, 'Crops dataset unavailable', store.errors.crops || 'Crops_by_District_Maharashtra.csv failed to load.');
       });
       return;
     }
 
     const crops = store.crops;
-    const select = document.getElementById('sec13-crop-select');
-    const scatterStage = document.getElementById('sec13-scatter-stage');
-    const caption13a = document.getElementById('sec13a-caption');
-    const table13aWrap = document.getElementById('sec13a-table-wrap');
+    const select = document.getElementById('sec15-crop-select');
+    const scatterStage = document.getElementById('sec15-scatter-stage');
+    const caption15a = document.getElementById('sec15a-caption');
+    const table15aWrap = document.getElementById('sec15a-table-wrap');
 
     function drawScatter(cropKey) {
       const series = U.CROP_SERIES.find(function (s) { return s.key === cropKey; }) || U.CROP_SERIES[3];
@@ -1018,8 +1029,8 @@
       const rho = U.spearmanRho(xs, ys);
       const reg = U.linearRegression(xs, ys);
 
-      caption13a.textContent =
-        'FIG. 13A — ' + series.label + ' share vs Risk rate % (Spearman ρ = ' + rho.toFixed(3) + ')';
+      caption15a.textContent =
+        'FIG. 15A — ' + series.label + ' share vs Risk rate % (Spearman ρ = ' + rho.toFixed(3) + ')';
 
       const W = 580;
       const H = 410;
@@ -1146,7 +1157,7 @@
       scatterStage.appendChild(svg);
 
       U.renderTable(
-        table13aWrap,
+        table15aWrap,
         [
           { key: 'districtTitle', label: 'District' },
           { key: 'region', label: 'Region' },
@@ -1164,8 +1175,8 @@
       drawScatter(select.value);
     });
 
-    // Chart 13B — Stacked horizontal bars of crop-area mix sorted by Risk rate %
-    const legendHost = document.getElementById('sec13-mix-legend');
+    // Chart 15B — Stacked horizontal bars of crop-area mix sorted by Risk rate %
+    const legendHost = document.getElementById('sec15-mix-legend');
     legendHost.innerHTML = '';
     U.CROP_SERIES.forEach(function (s) {
       const span = document.createElement('span');
@@ -1176,7 +1187,7 @@
       legendHost.appendChild(span);
     });
 
-    const barsStage = document.getElementById('sec13-bars-stage');
+    const barsStage = document.getElementById('sec15-bars-stage');
     const sortedCrops = crops.slice().sort(function (a, b) { return b.riskRate - a.riskRate; });
     const W2 = 580;
     const rowH = 19;
@@ -1228,7 +1239,7 @@
     barsStage.appendChild(svg2);
 
     U.renderTable(
-      document.getElementById('sec13b-table-wrap'),
+      document.getElementById('sec15b-table-wrap'),
       [
         { key: 'districtTitle', label: 'District' },
         { key: 'riskRate', label: 'Risk rate %', numeric: true, format: function (v) { return v.toFixed(1) + '%'; } },
@@ -1244,11 +1255,11 @@
   }
 
   /* ========================================================================
-     SECTION 14 — Method and Sources (SECC_Method.csv + SECC_Weights.csv)
+     SECTION 16 — Method and Sources (SECC_Method.csv + SECC_Weights.csv) (was 14)
      ======================================================================== */
-  function renderSection14(store) {
-    const tableWrap = document.getElementById('sec14-table-wrap');
-    const weightsList = document.getElementById('sec14-weights-list');
+  function renderSection16(store) {
+    const tableWrap = document.getElementById('sec16-table-wrap');
+    const weightsList = document.getElementById('sec16-weights-list');
 
     if (store.weightRows && store.weightRows.length > 0) {
       const weightItems = store.weightRows.filter(function (r) {

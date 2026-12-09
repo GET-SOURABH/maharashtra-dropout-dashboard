@@ -460,6 +460,20 @@
       } else {
         displayRows.forEach(function (row) {
           const tr = document.createElement('tr');
+          if (opts.onRowClick) {
+            tr.classList.add('clickable-row');
+            tr.tabIndex = 0;
+            tr.title = opts.rowTitle || 'Click to open GP detail panel';
+            tr.addEventListener('click', function () {
+              opts.onRowClick(row);
+            });
+            tr.addEventListener('keydown', function (e) {
+              if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                opts.onRowClick(row);
+              }
+            });
+          }
           columns.forEach(function (col) {
             const td = document.createElement('td');
             if (col.numeric) td.classList.add('num-col');
@@ -545,8 +559,8 @@
         if (!target) return;
         const isHidden = target.hidden;
         target.hidden = !isHidden;
-        const isSec11 = btn.getAttribute('data-target') === 'sec11-table-wrap';
-        if (isSec11) {
+        const isSec13 = btn.getAttribute('data-target') === 'sec13-table-wrap';
+        if (isSec13) {
           btn.textContent = isHidden ? 'Hide regional totals ↑' : 'Show regional totals ↓';
         } else {
           btn.textContent = isHidden ? 'Hide data table ↑' : 'Show data table ↓';
