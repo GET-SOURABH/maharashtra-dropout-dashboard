@@ -869,26 +869,7 @@ code {
   flex-shrink: 0;
 }
 
-/* Section 11 Distribution Split (was 09) */
-.sec11-split {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
-  gap: 18px;
-  background: var(--surface);
-  border: 1px solid var(--hairline);
-  padding: 16px;
-}
-
-.sec11-box-title {
-  font-family: var(--font-mono);
-  font-size: 0.74rem;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  color: var(--muted);
-  margin-bottom: 10px;
-}
-
-/* Section 10 Stat Cards */
+/* Section 09 Stat Cards */
 .stat-cards-pair {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -937,6 +918,74 @@ code {
   background: var(--accent);
 }
 
+/* Section 07 Top-10% Card & Top 5 High-Risk Districts */
+.sec07-stat-card {
+  margin-top: 18px;
+}
+
+.sec07-stat-val {
+  color: var(--tier-top);
+}
+
+.sec07-top-list {
+  border-top: 1px solid var(--hairline);
+}
+
+.sec07-top-row {
+  display: grid;
+  grid-template-columns: minmax(126px, 1.35fr) minmax(80px, 2fr) auto;
+  align-items: center;
+  gap: 10px 14px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--hairline);
+}
+
+.sec07-top-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 0.84rem;
+  font-weight: 500;
+  color: var(--ink);
+  min-width: 0;
+}
+
+.sec07-top-track {
+  width: 100%;
+  height: 10px;
+  background: var(--surface-alt);
+  border: 1px solid var(--hairline);
+  position: relative;
+}
+
+.sec07-top-fill {
+  height: 100%;
+  background: var(--tier-top);
+}
+
+.sec07-top-stat {
+  font-size: 0.79rem;
+  color: var(--ink);
+  white-space: nowrap;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.sec07-top-count {
+  color: var(--muted);
+}
+
+.sec07-table-block + .sec07-table-block {
+  margin-top: 16px;
+}
+
+.folio-table tfoot td {
+  font-weight: 600;
+  background: var(--surface-alt);
+  border-top: 1.5px solid var(--ink);
+  border-bottom: none;
+}
+
 /* Section 11/12 Toolbars */
 .table-toolbar {
   display: flex;
@@ -955,17 +1004,17 @@ code {
   min-width: 0;
 }
 
-/* Section 14 & 15 Split Panels (were 12 & 13) */
-.sec14-charts-grid,
-.sec15-grid {
+/* Section 11 & 12 Split Panels */
+.sec11-charts-grid,
+.sec12-grid {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
   gap: 24px;
   align-items: start;
 }
 
-.sec14-panel,
-.sec15-panel {
+.sec11-panel,
+.sec12-panel {
   min-width: 0;
 }
 
@@ -1383,9 +1432,8 @@ code {
 /* Responsive: Collapse under 860px */
 @media (max-width: 860px) {
   .sec-grid,
-  .sec11-split,
-  .sec14-charts-grid,
-  .sec15-grid,
+  .sec11-charts-grid,
+  .sec12-grid,
   .method-cols {
     grid-template-columns: 1fr;
     gap: 24px;
@@ -1459,6 +1507,16 @@ code {
   .text-input, select {
     width: 100%;
     max-width: 100%;
+  }
+
+  .sec07-top-row {
+    grid-template-columns: 1fr auto;
+    gap: 5px 10px;
+  }
+
+  .sec07-top-track {
+    grid-column: 1 / -1;
+    order: 3;
   }
 }
 

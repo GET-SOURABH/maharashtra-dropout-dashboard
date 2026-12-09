@@ -5,27 +5,26 @@
 
   function renderDeepSections(store) {
     if (store.districtAggs && store.rankedGPs) {
+      renderSection08(store);
+      renderSection09(store);
       renderSection10(store);
-      renderSection11(store);
-      renderSection12(store);
-      renderSection13(store);
     } else {
-      ['sec10-stage', 'sec11-stage', 'sec12-stage', 'sec13-stage'].forEach(function (id) {
+      ['sec08-stage', 'sec09-stage', 'sec10-stage'].forEach(function (id) {
         U.renderSectionError(id, 'District data unavailable', store.errors.ranking || 'SECC_GP_Ranking.csv failed to load.');
       });
     }
 
-    renderSection14(store);
-    renderSection15(store);
-    renderSection16(store);
+    renderSection11(store);
+    renderSection12(store);
+    renderSection13(store);
   }
 
   /* ========================================================================
-     SECTION 10 — District × Driver Heatmap (Single Purple Scale) (was 08)
+     SECTION 08 — District × Driver Heatmap (Single Purple Scale)
      ======================================================================== */
-  function renderSection10(store) {
-    const stage = document.getElementById('sec10-stage');
-    const tableWrap = document.getElementById('sec10-table-wrap');
+  function renderSection08(store) {
+    const stage = document.getElementById('sec08-stage');
+    const tableWrap = document.getElementById('sec08-table-wrap');
     let activeRegion = 'All';
     let sortCol = 'avgDropout';
     let sortDir = 'desc';
@@ -149,7 +148,7 @@
 
     draw();
 
-    U.initToggleGroup('sec10-region-toggle', function (btn) {
+    U.initToggleGroup('sec08-region-toggle', function (btn) {
       activeRegion = btn.getAttribute('data-region');
       draw();
     });
@@ -171,214 +170,12 @@
   }
 
   /* ========================================================================
-     SECTION 11 — Distribution Check (100-cell Waffle + Quartile Bars) (was 09)
+     SECTION 09 — Correlating Vulnerability with Dropout (34-District Scatter)
      ======================================================================== */
-  function renderSection11(store) {
-    const stage = document.getElementById('sec11-stage');
-    const select = document.getElementById('sec11-district-select');
-    const tableWrap = document.getElementById('sec11-table-wrap');
-
-    select.innerHTML = '';
-    const optAll = document.createElement('option');
-    optAll.value = 'ALL';
-    optAll.textContent = 'All 34 districts (27,665 GPs)';
-    select.appendChild(optAll);
-
-    store.districtAggs.forEach(function (d) {
-      const opt = document.createElement('option');
-      opt.value = d.district;
-      opt.textContent = d.districtTitle + ' (' + U.formatIndianNumber(d.gps) + ' GPs)';
-      select.appendChild(opt);
-    });
-    select.value = 'ALL';
-
-    stage.innerHTML = '';
-    const waffleBox = U.htmlEl('div');
-    const barsBox = U.htmlEl('div');
-    stage.appendChild(waffleBox);
-    stage.appendChild(barsBox);
-
-    function drawWaffle(scopeVal) {
-      waffleBox.innerHTML = '';
-      let top = store.headlineKPIs.topGPs;
-      let mid = store.headlineKPIs.midGPs;
-      let low = store.headlineKPIs.lowGPs;
-      let total = store.headlineKPIs.gpCount;
-      let title = 'Maharashtra (All)';
-
-      if (scopeVal !== 'ALL') {
-        const d = store.districtAggs.find(function (x) { return x.district === scopeVal; });
-        if (d) {
-          top = d.top;
-          mid = d.mid;
-          low = d.low;
-          total = d.gps;
-          title = d.districtTitle;
-        }
-      }
-
-      const items = [
-        { name: 'Top priority', count: top, pct: (top / total) * 100, color: U.TIER_COLORS['Top priority'] },
-        { name: 'Middle', count: mid, pct: (mid / total) * 100, color: U.TIER_COLORS['Middle'] },
-        { name: 'Low priority', count: low, pct: (low / total) * 100, color: U.TIER_COLORS['Low priority'] }
-      ];
-      const cells = U.hamiltonApportion(items, 'count', 100);
-
-      waffleBox.appendChild(U.htmlEl('div', 'sec11-box-title', '100-cell tier split · ' + title));
-
-      const W = 250;
-      const H = 262;
-      const svg = U.svgEl('svg', { viewBox: '0 0 ' + W + ' ' + H, role: 'img', 'aria-label': '100-cell waffle chart of GP priority split' });
-
-      const size = 18;
-      const pitch = 21;
-      const ox = 18;
-      const oy = 8;
-      let idx = 0;
-
-      items.forEach(function (it, gIdx) {
-        const countCells = cells[gIdx];
-        for (let k = 0; k < countCells && idx < 100; k++) {
-          const r = Math.floor(idx / 10);
-          const c = idx % 10;
-          const rect = U.svgEl('rect', {
-            x: ox + c * pitch,
-            y: oy + r * pitch,
-            width: size,
-            height: size,
-            fill: it.color
-          });
-          U.bindTooltip(rect, function () {
-            return {
-              title: title + ' — ' + it.name,
-              rows: [
-                ['GPs', U.formatIndianNumber(it.count) + ' of ' + U.formatIndianNumber(total)],
-                ['Exact share', it.pct.toFixed(2) + '%'],
-                ['Waffle cells', countCells + ' / 100']
-              ]
-            };
-          });
-          svg.appendChild(rect);
-          idx++;
-        }
-      });
-
-      svg.appendChild(U.svgEl('text', {
-        x: ox, y: 238,
-        fill: 'var(--ink)', 'font-size': '11', 'font-weight': '600', class: 'mono'
-      }, 'Top ' + items[0].pct.toFixed(1) + '% · Mid ' + items[1].pct.toFixed(1) + '% · Low ' + items[2].pct.toFixed(1) + '%'));
-
-      waffleBox.appendChild(svg);
-    }
-
-    function drawDistBars() {
-      barsBox.innerHTML = '';
-      barsBox.appendChild(U.htmlEl('div', 'sec11-box-title', 'Statewide score distributions (min · IQR · median · max)'));
-
-      const dists = store.distributions;
-      const W = 380;
-      const H = 256;
-      const padL = 20;
-      const padR = 20;
-      const plotW = W - padL - padR;
-      const xScale = function (v) { return padL + (v / 100) * plotW; };
-
-      const svg = U.svgEl('svg', { viewBox: '0 0 ' + W + ' ' + H, role: 'img', 'aria-label': 'Horizontal quartile distribution bars' });
-
-      [0, 25, 50, 75, 100].forEach(function (t) {
-        const x = xScale(t);
-        svg.appendChild(U.svgEl('line', {
-          x1: x, y1: 14, x2: x, y2: 222,
-          stroke: 'var(--hairline)', 'stroke-width': '1', 'stroke-dasharray': t === 0 || t === 100 ? 'none' : '2,3'
-        }));
-        svg.appendChild(U.svgEl('text', {
-          x: x, y: 240, fill: 'var(--muted)', 'font-size': '10.5', 'text-anchor': 'middle', class: 'mono'
-        }, t));
-      });
-
-      dists.forEach(function (d, idx) {
-        const baseY = 30 + idx * 66;
-        svg.appendChild(U.svgEl('text', {
-          x: padL, y: baseY - 6,
-          fill: 'var(--ink)', 'font-size': '12', 'font-weight': '600'
-        }, d.label));
-
-        svg.appendChild(U.svgEl('text', {
-          x: W - padR, y: baseY - 6,
-          fill: 'var(--muted)', 'font-size': '10.5', 'text-anchor': 'end', class: 'mono'
-        }, 'Med ' + d.median.toFixed(1) + ' · IQR ' + d.q1.toFixed(1) + '–' + d.q3.toFixed(1)));
-
-        const barY = baseY + 14;
-        const xMin = xScale(d.min);
-        const xQ1 = xScale(d.q1);
-        const xMed = xScale(d.median);
-        const xQ3 = xScale(d.q3);
-        const xMax = xScale(d.max);
-
-        // Min-Max whisker line
-        svg.appendChild(U.svgEl('line', {
-          x1: xMin, y1: barY, x2: xMax, y2: barY,
-          stroke: 'var(--muted)', 'stroke-width': '2'
-        }));
-        svg.appendChild(U.svgEl('line', { x1: xMin, y1: barY - 6, x2: xMin, y2: barY + 6, stroke: 'var(--muted)', 'stroke-width': '2' }));
-        svg.appendChild(U.svgEl('line', { x1: xMax, y1: barY - 6, x2: xMax, y2: barY + 6, stroke: 'var(--muted)', 'stroke-width': '2' }));
-
-        // IQR box
-        const box = U.svgEl('rect', {
-          x: xQ1, y: barY - 10, width: Math.max(4, xQ3 - xQ1), height: 20,
-          fill: 'var(--accent)', opacity: '0.82'
-        });
-        U.bindTooltip(box, function () {
-          return {
-            title: d.label + ' (n = 27,665 GPs)',
-            rows: [
-              ['Minimum', d.min.toFixed(2)],
-              ['25th percentile (Q1)', d.q1.toFixed(2)],
-              ['Median', d.median.toFixed(2)],
-              ['75th percentile (Q3)', d.q3.toFixed(2)],
-              ['Maximum', d.max.toFixed(2)]
-            ]
-          };
-        });
-        svg.appendChild(box);
-
-        // Median line
-        svg.appendChild(U.svgEl('line', {
-          x1: xMed, y1: barY - 13, x2: xMed, y2: barY + 13,
-          stroke: 'var(--ink)', 'stroke-width': '3'
-        }));
-      });
-
-      barsBox.appendChild(svg);
-    }
-
-    drawWaffle('ALL');
-    drawDistBars();
-    select.addEventListener('change', function () {
-      drawWaffle(select.value);
-    });
-
-    U.renderTable(
-      tableWrap,
-      [
-        { key: 'label', label: 'Metric' },
-        { key: 'min', label: 'Min', numeric: true, format: function (v) { return v.toFixed(2); } },
-        { key: 'q1', label: 'Q1 (25%)', numeric: true, format: function (v) { return v.toFixed(2); } },
-        { key: 'median', label: 'Median', numeric: true, format: function (v) { return v.toFixed(2); } },
-        { key: 'q3', label: 'Q3 (75%)', numeric: true, format: function (v) { return v.toFixed(2); } },
-        { key: 'max', label: 'Max', numeric: true, format: function (v) { return v.toFixed(2); } }
-      ],
-      store.distributions
-    );
-  }
-
-  /* ========================================================================
-     SECTION 12 — Correlating Vulnerability with Dropout (34-District Scatter) (was 10)
-     ======================================================================== */
-  function renderSection12(store) {
-    const stage = document.getElementById('sec12-stage');
-    const statsHost = document.getElementById('sec12-stats');
-    const tableWrap = document.getElementById('sec12-table-wrap');
+  function renderSection09(store) {
+    const stage = document.getElementById('sec09-stage');
+    const statsHost = document.getElementById('sec09-stats');
+    const tableWrap = document.getElementById('sec09-table-wrap');
     const districts = store.districtAggs;
     const reg = store.districtRegression;
 
@@ -521,13 +318,13 @@
   }
 
   /* ========================================================================
-     SECTION 13 — District Index Table (Search + Region + Mini Bars + CSV) (was 11)
+     SECTION 10 — District Index Table (Search + Region + Mini Bars + CSV)
      ======================================================================== */
-  function renderSection13(store) {
-    const stage = document.getElementById('sec13-stage');
-    const searchInput = document.getElementById('sec13-search');
-    const csvBtn = document.getElementById('sec13-download-csv');
-    const regionalWrap = document.getElementById('sec13-table-wrap');
+  function renderSection10(store) {
+    const stage = document.getElementById('sec10-stage');
+    const searchInput = document.getElementById('sec10-search');
+    const csvBtn = document.getElementById('sec10-download-csv');
+    const regionalWrap = document.getElementById('sec10-table-wrap');
     let activeRegion = 'All';
     let query = '';
     let sortCol = 'riskRate';
@@ -600,7 +397,7 @@
       query = searchInput.value;
       draw();
     });
-    U.initToggleGroup('sec13-region-toggle', function (btn) {
+    U.initToggleGroup('sec10-region-toggle', function (btn) {
       activeRegion = btn.getAttribute('data-region');
       draw();
     });
@@ -629,19 +426,19 @@
   }
 
   /* ========================================================================
-     SECTION 14 — MGNREGA Work Demand (KPIs + Bars + 27k Canvas Scatter + Table) (was 12)
+     SECTION 11 — MGNREGA Work Demand (KPIs + Bars + 27k Canvas Scatter + Table)
      ======================================================================== */
-  function renderSection14(store) {
+  function renderSection11(store) {
     const mg = store.mgnrega;
     if (!mg) {
-      ['sec14-kpis', 'sec14-bars-stage', 'sec14-scatter-stage', 'sec14-table-stage'].forEach(function (id) {
+      ['sec11-kpis', 'sec11-bars-stage', 'sec11-scatter-stage', 'sec11-table-stage'].forEach(function (id) {
         U.renderSectionError(id, 'MGNREGA dataset unavailable', store.errors.mgnrega || 'MGNREGA_by_GP_Maharashtra.csv failed to load.');
       });
       return;
     }
 
     // 1. Three big KPIs
-    const kpisHost = document.getElementById('sec14-kpis');
+    const kpisHost = document.getElementById('sec11-kpis');
     kpisHost.innerHTML = '';
     [
       {
@@ -676,8 +473,8 @@
       kpisHost.appendChild(cell);
     });
 
-    // 2. Chart 14A — 3 small-multiple panels for median pctWork, persondays, hh100days
-    const barsStage = document.getElementById('sec14-bars-stage');
+    // 2. Chart 11A — 3 small-multiple panels for median pctWork, persondays, hh100days
+    const barsStage = document.getElementById('sec11-bars-stage');
     barsStage.innerHTML = '';
     const W = 540;
     const H = 290;
@@ -748,7 +545,7 @@
     barsStage.appendChild(svg);
 
     U.renderTable(
-      document.getElementById('sec14a-table-wrap'),
+      document.getElementById('sec11a-table-wrap'),
       [
         { key: 'tier', label: 'Priority tier' },
         { key: 'count', label: 'Matched GPs', numeric: true, format: function (v) { return U.formatIndianNumber(v); } },
@@ -759,12 +556,12 @@
       mg.tierMedians
     );
 
-    // 3. Chart 14B — 27k-point Canvas Scatter with District Filter & Spatial Hover Lookup
-    const distSelect = document.getElementById('sec14-district-select');
-    const canvas = document.getElementById('sec14-canvas');
-    const caption14b = document.getElementById('sec14b-caption');
-    const source14b = document.getElementById('sec14b-source');
-    const table14bWrap = document.getElementById('sec14b-table-wrap');
+    // 3. Chart 11B — 27k-point Canvas Scatter with District Filter & Spatial Hover Lookup
+    const distSelect = document.getElementById('sec11-district-select');
+    const canvas = document.getElementById('sec11-canvas');
+    const caption11b = document.getElementById('sec11b-caption');
+    const source11b = document.getElementById('sec11b-source');
+    const table11bWrap = document.getElementById('sec11b-table-wrap');
 
     distSelect.innerHTML = '';
     const optAll = document.createElement('option');
@@ -880,15 +677,15 @@
       ctx.globalAlpha = 1;
 
       const scopeName = activeDist === 'ALL' ? 'All 34 districts' : U.toTitleCase(activeDist);
-      caption14b.textContent = 'FIG. 14B — GP Hardship score vs % HH given work (' + scopeName + ')';
-      source14b.textContent =
+      caption11b.textContent = 'FIG. 11B — GP Hardship score vs % HH given work (' + scopeName + ')';
+      source11b.textContent =
         'Source: MGNREGA_by_GP_Maharashtra.csv · n = ' + U.formatIndianNumber(subset.length) + ' GPs' +
         (clippedCount > 0 ? ' (' + clippedCount + ' outliers >100% clamped at top edge)' : '');
 
       // Top 50 highest work-demand GPs in current scope for Show data table
       const topSample = subset.slice().sort(function (a, b) { return b.pctWork - a.pctWork; }).slice(0, 50);
       U.renderTable(
-        table14bWrap,
+        table11bWrap,
         [
           { key: 'districtTitle', label: 'District' },
           { key: 'blockTitle', label: 'Block' },
@@ -939,28 +736,28 @@
       activeDist = distSelect.value;
       drawCanvas();
     });
-    U.initToggleGroup('sec14-yscale-toggle', function (btn) {
+    U.initToggleGroup('sec11-yscale-toggle', function (btn) {
       yClip = btn.getAttribute('data-clip');
       drawCanvas();
     });
 
     // Redraw canvas cleanly on resize
-    global._redrawSec14Canvas = drawCanvas;
+    global._redrawSec11Canvas = drawCanvas;
 
     // 4. District MGNREGA Summary Table with Search + Download CSV
-    const tableStage = document.getElementById('sec14-table-stage');
-    const search14 = document.getElementById('sec14-search');
-    const csv14 = document.getElementById('sec14-download-csv');
-    let query14 = '';
+    const tableStage = document.getElementById('sec11-table-stage');
+    const search11 = document.getElementById('sec11-search');
+    const csv11 = document.getElementById('sec11-download-csv');
+    let query11 = '';
 
-    function getFilteredDist14() {
-      const q = query14.trim().toLowerCase();
+    function getFilteredDist11() {
+      const q = query11.trim().toLowerCase();
       return mg.districtTable.filter(function (d) {
         return !q || d.districtTitle.toLowerCase().indexOf(q) !== -1 || d.region.toLowerCase().indexOf(q) !== -1;
       });
     }
 
-    function drawTable14() {
+    function drawTable11() {
       U.renderTable(
         tableStage,
         [
@@ -983,18 +780,18 @@
           { key: 'medPersondays', label: 'Median workdays/HH', numeric: true, format: function (v) { return v.toFixed(1); } },
           { key: 'topGPs', label: 'Top GPs (matched)', numeric: true, format: function (v) { return U.formatIndianNumber(v); } }
         ],
-        getFilteredDist14(),
+        getFilteredDist11(),
         { defaultSort: 'medWorkPct', defaultDir: 'desc' }
       );
     }
 
-    drawTable14();
-    search14.addEventListener('input', function () {
-      query14 = search14.value;
-      drawTable14();
+    drawTable11();
+    search11.addEventListener('input', function () {
+      query11 = search11.value;
+      drawTable11();
     });
-    csv14.addEventListener('click', function () {
-      const rows = getFilteredDist14();
+    csv11.addEventListener('click', function () {
+      const rows = getFilteredDist11();
       U.downloadCSV(
         'maharashtra_mgnrega_district_summary.csv',
         ['District', 'Region', 'Matched GPs', 'Median work %', 'Median 100-day HHs', 'Median workdays/HH', 'Top GPs'],
@@ -1006,21 +803,21 @@
   }
 
   /* ========================================================================
-     SECTION 15 — Cropping Pattern vs Dropout Risk (was 13)
+     SECTION 12 — Cropping Pattern vs Dropout Risk
      ======================================================================== */
-  function renderSection15(store) {
+  function renderSection12(store) {
     if (!store.crops) {
-      ['sec15-scatter-stage', 'sec15-bars-stage'].forEach(function (id) {
+      ['sec12-scatter-stage', 'sec12-bars-stage'].forEach(function (id) {
         U.renderSectionError(id, 'Crops dataset unavailable', store.errors.crops || 'Crops_by_District_Maharashtra.csv failed to load.');
       });
       return;
     }
 
     const crops = store.crops;
-    const select = document.getElementById('sec15-crop-select');
-    const scatterStage = document.getElementById('sec15-scatter-stage');
-    const caption15a = document.getElementById('sec15a-caption');
-    const table15aWrap = document.getElementById('sec15a-table-wrap');
+    const select = document.getElementById('sec12-crop-select');
+    const scatterStage = document.getElementById('sec12-scatter-stage');
+    const caption12a = document.getElementById('sec12a-caption');
+    const table12aWrap = document.getElementById('sec12a-table-wrap');
 
     function drawScatter(cropKey) {
       const series = U.CROP_SERIES.find(function (s) { return s.key === cropKey; }) || U.CROP_SERIES[3];
@@ -1029,8 +826,8 @@
       const rho = U.spearmanRho(xs, ys);
       const reg = U.linearRegression(xs, ys);
 
-      caption15a.textContent =
-        'FIG. 15A — ' + series.label + ' share vs Risk rate % (Spearman ρ = ' + rho.toFixed(3) + ')';
+      caption12a.textContent =
+        'FIG. 12A — ' + series.label + ' share vs Risk rate % (Spearman ρ = ' + rho.toFixed(3) + ')';
 
       const W = 580;
       const H = 410;
@@ -1157,7 +954,7 @@
       scatterStage.appendChild(svg);
 
       U.renderTable(
-        table15aWrap,
+        table12aWrap,
         [
           { key: 'districtTitle', label: 'District' },
           { key: 'region', label: 'Region' },
@@ -1175,8 +972,8 @@
       drawScatter(select.value);
     });
 
-    // Chart 15B — Stacked horizontal bars of crop-area mix sorted by Risk rate %
-    const legendHost = document.getElementById('sec15-mix-legend');
+    // Chart 12B — Stacked horizontal bars of crop-area mix sorted by Risk rate %
+    const legendHost = document.getElementById('sec12-mix-legend');
     legendHost.innerHTML = '';
     U.CROP_SERIES.forEach(function (s) {
       const span = document.createElement('span');
@@ -1187,7 +984,7 @@
       legendHost.appendChild(span);
     });
 
-    const barsStage = document.getElementById('sec15-bars-stage');
+    const barsStage = document.getElementById('sec12-bars-stage');
     const sortedCrops = crops.slice().sort(function (a, b) { return b.riskRate - a.riskRate; });
     const W2 = 580;
     const rowH = 19;
@@ -1239,7 +1036,7 @@
     barsStage.appendChild(svg2);
 
     U.renderTable(
-      document.getElementById('sec15b-table-wrap'),
+      document.getElementById('sec12b-table-wrap'),
       [
         { key: 'districtTitle', label: 'District' },
         { key: 'riskRate', label: 'Risk rate %', numeric: true, format: function (v) { return v.toFixed(1) + '%'; } },
@@ -1255,11 +1052,27 @@
   }
 
   /* ========================================================================
-     SECTION 16 — Method and Sources (SECC_Method.csv + SECC_Weights.csv) (was 14)
+     SECTION 13 — Method and Sources (SECC_Method.csv + SECC_Weights.csv)
      ======================================================================== */
-  function renderSection16(store) {
-    const tableWrap = document.getElementById('sec16-table-wrap');
-    const weightsList = document.getElementById('sec16-weights-list');
+  function renderSection13(store) {
+    const tableWrap = document.getElementById('sec13-table-wrap');
+    const weightsList = document.getElementById('sec13-weights-list');
+    const checksNote = document.getElementById('sec13-checks-note');
+
+    if (checksNote && store.distributions && store.distributions.length > 0) {
+      const d = store.distributions[0];
+      checksNote.innerHTML = '';
+      checksNote.appendChild(U.htmlEl('strong', '', 'Checks:'));
+      checksNote.appendChild(
+        document.createTextNode(' Top / Middle / Low = 20 / 60 / 20% of GPs within every district. For most GPs, Likely dropout % falls between ')
+      );
+      checksNote.appendChild(U.htmlEl('code', '', d.q1.toFixed(1) + '%'));
+      checksNote.appendChild(document.createTextNode(' and '));
+      checksNote.appendChild(U.htmlEl('code', '', d.q3.toFixed(1) + '%'));
+      checksNote.appendChild(document.createTextNode(' (middle value '));
+      checksNote.appendChild(U.htmlEl('code', '', d.median.toFixed(1) + '%'));
+      checksNote.appendChild(document.createTextNode(').'));
+    }
 
     if (store.weightRows && store.weightRows.length > 0) {
       const weightItems = store.weightRows.filter(function (r) {

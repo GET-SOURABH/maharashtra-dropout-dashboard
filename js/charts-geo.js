@@ -5,7 +5,7 @@
 
   function renderGeoAndInteractiveSections(store) {
     if (!store.rankedGPs || !store.districtAggs) {
-      ['sec02-stage', 'sec03-stage', 'sec10-blocks-stage', 'sec13-gp-results'].forEach(function (id) {
+      ['sec02-stage', 'sec03-stage', 'sec08-blocks-stage', 'sec10-gp-results'].forEach(function (id) {
         U.renderSectionError(id, 'Primary dataset unavailable', store.errors.ranking || 'SECC_GP_Ranking.csv failed to load.');
       });
       return;
@@ -13,8 +13,8 @@
 
     renderSection02Map(store);
     renderSection03Top10(store);
-    renderSection10Blocks(store);
-    renderSection13FindGP(store);
+    renderSection08Blocks(store);
+    renderSection10FindGP(store);
   }
 
   /* ========================================================================
@@ -466,14 +466,14 @@
   }
 
   /* ========================================================================
-     SECTION 10B — Blocks With the Most Top-Priority GPs
+     SECTION 08B — Blocks With the Most Top-Priority GPs
      ======================================================================== */
-  function renderSection10Blocks(store) {
-    const stage = document.getElementById('sec10-blocks-stage');
-    const distSelect = document.getElementById('sec10-blocks-district');
-    const captionEl = document.getElementById('sec10b-caption');
-    const sourceEl = document.getElementById('sec10b-source');
-    const tableWrap = document.getElementById('sec10b-table-wrap');
+  function renderSection08Blocks(store) {
+    const stage = document.getElementById('sec08-blocks-stage');
+    const distSelect = document.getElementById('sec08-blocks-district');
+    const captionEl = document.getElementById('sec08b-caption');
+    const sourceEl = document.getElementById('sec08b-source');
+    const tableWrap = document.getElementById('sec08b-table-wrap');
 
     distSelect.innerHTML = '';
     const optAll = document.createElement('option');
@@ -499,7 +499,7 @@
 
       const top15 = filtered.slice(0, 15);
       const scopeLabel = scope === 'ALL' ? 'Maharashtra' : U.toTitleCase(scope);
-      captionEl.textContent = 'FIG. 10B — Top ' + top15.length + ' blocks by Top-priority GPs (' + scopeLabel + ')';
+      captionEl.textContent = 'FIG. 08B — Top ' + top15.length + ' blocks by Top-priority GPs (' + scopeLabel + ')';
       sourceEl.textContent = 'Source: SECC_GP_Ranking.csv · ' + filtered.length + ' blocks with Top-priority GPs';
 
       stage.innerHTML = '';
@@ -571,14 +571,14 @@
   }
 
   /* ========================================================================
-     SECTION 13B — Find a GP Search
+     SECTION 10B — Find a GP Search
      ======================================================================== */
-  function renderSection13FindGP(store) {
-    const resultsHost = document.getElementById('sec13-gp-results');
-    const searchInput = document.getElementById('sec13-gp-search');
-    const distSelect = document.getElementById('sec13-gp-district');
-    const countEl = document.getElementById('sec13-gp-count');
-    const tableWrap = document.getElementById('sec13b-table-wrap');
+  function renderSection10FindGP(store) {
+    const resultsHost = document.getElementById('sec10-gp-results');
+    const searchInput = document.getElementById('sec10-gp-search');
+    const distSelect = document.getElementById('sec10-gp-district');
+    const countEl = document.getElementById('sec10-gp-count');
+    const tableWrap = document.getElementById('sec10b-table-wrap');
 
     let query = '';
     let activeDistrict = 'ALL';
@@ -672,7 +672,7 @@
       activeDistrict = distSelect.value;
       draw();
     });
-    U.initToggleGroup('sec13-gp-tier-toggle', function (btn) {
+    U.initToggleGroup('sec10-gp-tier-toggle', function (btn) {
       activeTier = btn.getAttribute('data-level');
       draw();
     });

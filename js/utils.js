@@ -496,6 +496,31 @@
       }
 
       table.appendChild(tbody);
+
+      if (opts.footerRow) {
+        const tfoot = document.createElement('tfoot');
+        const trFoot = document.createElement('tr');
+        columns.forEach(function (col) {
+          const td = document.createElement('td');
+          if (col.numeric) td.classList.add('num-col');
+          if (col.cellClass) td.classList.add(col.cellClass);
+          if (col.render) {
+            const rendered = col.render(opts.footerRow, td);
+            if (rendered instanceof Node) {
+              td.appendChild(rendered);
+            } else if (rendered !== undefined && rendered !== null) {
+              td.textContent = String(rendered);
+            }
+          } else {
+            const raw = opts.footerRow[col.key];
+            td.textContent = col.format ? col.format(raw, opts.footerRow) : (raw !== undefined && raw !== null ? String(raw) : '—');
+          }
+          trFoot.appendChild(td);
+        });
+        tfoot.appendChild(trFoot);
+        table.appendChild(tfoot);
+      }
+
       container.appendChild(table);
     }
 
@@ -559,8 +584,8 @@
         if (!target) return;
         const isHidden = target.hidden;
         target.hidden = !isHidden;
-        const isSec13 = btn.getAttribute('data-target') === 'sec13-table-wrap';
-        if (isSec13) {
+        const isSec10 = btn.getAttribute('data-target') === 'sec10-table-wrap';
+        if (isSec10) {
           btn.textContent = isHidden ? 'Hide regional totals ↑' : 'Show regional totals ↓';
         } else {
           btn.textContent = isHidden ? 'Hide data table ↑' : 'Show data table ↓';

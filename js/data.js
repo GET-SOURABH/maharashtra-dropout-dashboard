@@ -263,7 +263,8 @@
             sumHardship: 0,
             sumSocialRank: 0,
             sumPop: 0,
-            sumStPop: 0
+            sumStPop: 0,
+            bands: { low: 0, moderate: 0, high: 0 }
           };
         }
         const dObj = byDistrictGP[g.district];
@@ -276,6 +277,9 @@
         } else {
           dObj.low++;
         }
+        if (g.likelyDropout < 35) dObj.bands.low++;
+        else if (g.likelyDropout <= 50) dObj.bands.moderate++;
+        else dObj.bands.high++;
         dObj.children6_15 += g.children6_15;
         dObj.childrenAtRisk += g.childrenAtRisk;
         dObj.sumDropout += g.likelyDropout;
@@ -384,11 +388,15 @@
         const i1 = Math.floor(((d + 1) * nGps) / 10);
         const slice = sortedForDeciles.slice(i0, i1);
         let sumDrop = 0, sumPrio = 0, sumHard = 0, sumRiskCh = 0;
+        let bandLow = 0, bandMod = 0, bandHigh = 0;
         for (let k = 0; k < slice.length; k++) {
           sumDrop += slice[k].likelyDropout;
           sumPrio += slice[k].priorityScore;
           sumHard += slice[k].hardshipScore;
           sumRiskCh += slice[k].childrenAtRisk;
+          if (slice[k].likelyDropout < 35) bandLow++;
+          else if (slice[k].likelyDropout <= 50) bandMod++;
+          else bandHigh++;
         }
         deciles.push({
           decile: d + 1,
@@ -399,7 +407,10 @@
           avgPrio: sumPrio / slice.length,
           avgHardship: sumHard / slice.length,
           avgDropout: sumDrop / slice.length,
-          childrenAtRisk: sumRiskCh
+          childrenAtRisk: sumRiskCh,
+          low: bandLow,
+          moderate: bandMod,
+          high: bandHigh
         });
       }
       store.deciles = deciles;
@@ -554,7 +565,15 @@
           stSharePct: o.sumPop > 0 ? (o.sumStPop / o.sumPop) * 100 : null,
           topCutoffScore: distStatsMap[d] ? distStatsMap[d].topMinScore : null,
           lowCutoffScore: distStatsMap[d] ? distStatsMap[d].lowMaxScore : null,
-          leadGP: distStatsMap[d] ? distStatsMap[d].leadGP : null
+          leadGP: distStatsMap[d] ? distStatsMap[d].leadGP : null,
+          bands: {
+            low: o.bands.low,
+            moderate: o.bands.moderate,
+            high: o.bands.high
+          },
+          lowBandPct: (o.bands.low / o.gps) * 100,
+          modBandPct: (o.bands.moderate / o.gps) * 100,
+          highBandPct: (o.bands.high / o.gps) * 100
         };
       });
 
@@ -751,6 +770,18 @@
         expected: '0',
         actual: String(store.distSummaryMismatches),
         pass: store.distSummaryMismatches === 0
+      });
+      const regBandSum = (store.regionAggs || []).reduce(function (acc, r) {
+        return acc + r.bands.low + r.bands.moderate + r.bands.high;
+      }, 0);
+      const distBandSum = (store.districtAggs || []).reduce(function (acc, d) {
+        return acc + d.bands.low + d.bands.moderate + d.bands.high;
+      }, 0);
+      checks.push({
+        label: 'Risk bands sum (regions & districts)',
+        expected: '27,665 / 27,665',
+        actual: U.formatIndianNumber(regBandSum) + ' / ' + U.formatIndianNumber(distBandSum),
+        pass: regBandSum === 27665 && distBandSum === 27665
       });
     } else {
       checks.push({

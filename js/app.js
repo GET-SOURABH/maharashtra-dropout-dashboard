@@ -33,8 +33,8 @@
       try {
         localStorage.setItem('folio-theme', theme);
       } catch (_) {}
-      if (typeof global._redrawSec14Canvas === 'function') {
-        global._redrawSec14Canvas();
+      if (typeof global._redrawSec11Canvas === 'function') {
+        global._redrawSec11Canvas();
       }
     });
 
@@ -166,8 +166,8 @@
     window.addEventListener('resize', function () {
       clearTimeout(resizeTimer);
       resizeTimer = setTimeout(function () {
-        if (typeof global._redrawSec14Canvas === 'function') {
-          global._redrawSec14Canvas();
+        if (typeof global._redrawSec11Canvas === 'function') {
+          global._redrawSec11Canvas();
         }
       }, 150);
     });
