@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Maharashtra — School Dropout Vulnerability Assessment</title>
-  <link rel="stylesheet" href="css/styles.css?v=20261209h">
+  <link rel="stylesheet" href="css/styles.css?v=20261210g">
 </head>
 <body>
   <!-- Sticky Top Bar -->
@@ -29,9 +29,10 @@
           <a href="#sec-08" class="nav-pill" data-sec="08" title="08 · District heatmap">08</a>
           <a href="#sec-09" class="nav-pill" data-sec="09" title="09 · Hardship vs dropout">09</a>
           <a href="#sec-10" class="nav-pill" data-sec="10" title="10 · District index">10</a>
-          <a href="#sec-11" class="nav-pill" data-sec="11" title="11 · MGNREGA work demand">11</a>
-          <a href="#sec-12" class="nav-pill" data-sec="12" title="12 · Cropping pattern">12</a>
-          <a href="#sec-13" class="nav-pill" data-sec="13" title="13 · Method and sources">13</a>
+          <a href="#sec-11" class="nav-pill" data-sec="11" title="11 · All GPs">11</a>
+          <a href="#sec-12" class="nav-pill" data-sec="12" title="12 · MGNREGA work demand">12</a>
+          <a href="#sec-13" class="nav-pill" data-sec="13" title="13 · Cropping pattern">13</a>
+          <a href="#sec-14" class="nav-pill" data-sec="14" title="14 · Method and sources">14</a>
         </div>
       </nav>
 
@@ -59,8 +60,8 @@
     <div class="folio-container">
       <strong>Local HTTP server required for fetch():</strong>
       Browsers block <code>fetch('./data/*.csv')</code> when opening HTML directly via <code>file://</code>.
-      Run <code>python3 -m http.server 8000</code> inside this folder and open
-      <code>http://localhost:8000</code> to view the bundled datasets.
+      Run <code>python3 -m http.server 8000</code> from the project root and open
+      <code>http://localhost:8000/dashboard/</code> (or run inside <code>dashboard/</code> at <code>http://localhost:8000</code>) to view the bundled datasets.
     </div>
   </div>
 
@@ -117,10 +118,11 @@
           <li><a href="#sec-07">07 · Risk profiling across regions</a></li>
           <li><a href="#sec-08">08 · District × driver heatmap &amp; top blocks</a></li>
           <li><a href="#sec-09">09 · Correlating vulnerability with dropout</a></li>
-          <li><a href="#sec-10">10 · District index &amp; Find a GP</a></li>
-          <li><a href="#sec-11">11 · MGNREGA work demand</a></li>
-          <li><a href="#sec-12">12 · Cropping pattern vs dropout risk</a></li>
-          <li><a href="#sec-13">13 · Method and sources</a></li>
+          <li><a href="#sec-10">10 · District index</a></li>
+          <li><a href="#sec-11">11 · All GPs</a></li>
+          <li><a href="#sec-12">12 · MGNREGA work demand</a></li>
+          <li><a href="#sec-13">13 · Cropping pattern vs dropout risk</a></li>
+          <li><a href="#sec-14">14 · Method and sources</a></li>
         </ol>
       </div>
     </div>
@@ -238,7 +240,7 @@
           <div class="fig-footer">
             <div class="fig-meta">
               <span class="fig-caption" id="sec02-caption">FIG. 02 — Spatial distribution of ranked Gram Panchayats across Maharashtra</span>
-              <span class="fig-source mono" id="sec02-source">Source: data/geo.js + data/data.js · 27,132 mapped GPs (DataMeet Census 2011 outlines)</span>
+              <span class="fig-source mono" id="sec02-source">Source: dashboard/data/geo.js + dashboard/data/data.js · 27,132 mapped GPs (DataMeet Census 2011 outlines)</span>
             </div>
             <button type="button" class="table-toggle-btn" data-target="sec02-table-wrap">Show data table ↓</button>
           </div>
@@ -247,7 +249,7 @@
       </div>
     </section>
 
-    <!-- 03 START HERE: THE 10 GPS TO VISIT FIRST (NEW) -->
+    <!-- 03 START HERE: THE 10 GPS TO VISIT FIRST -->
     <section class="folio-section" id="sec-03" data-sec="03" data-sec-name="First 10 GPs">
       <div class="sec-eyebrow">03 — FIRST 10 GPS</div>
       <div class="sec-grid">
@@ -275,6 +277,10 @@
           </div>
 
           <div class="table-scroll" id="sec03-stage"></div>
+
+          <div class="sec03-under-links">
+            <a href="#sec-11" class="sec03-see-all" id="sec03-see-all">See all GPs →</a>
+          </div>
 
           <div class="fig-footer">
             <div class="fig-meta">
@@ -545,18 +551,18 @@
       <div class="sec-eyebrow">09 — CORRELATING VULNERABILITY WITH DROPOUT</div>
       <div class="sec-grid">
         <div class="sec-text">
-          <h2 class="sec-title">District hardship tracks closely with child dropout risk</h2>
+          <h2 class="sec-title">Poorer districts have more children at risk</h2>
           <div class="note-cols">
             <p>
-              <strong>Independent pillars converge.</strong> Hardship scores (derived solely from village household
-              deprivation) explain over half the district variance in Risk rate % (derived from social &amp; schooling scores).
+              <strong>How to read:</strong> each bubble is a district, and bigger bubbles have more children. Further
+              right = poorer. Higher = more children at risk.
             </p>
             <p>
-              <strong>Notable outliers.</strong> Palghar and Nashik post higher risk rates than hardship alone predicts
-              due to large tribal shares, while Gadchiroli combines extreme hardship (74.8) with 48.6% risk.
+              <strong>Outliers:</strong> Palghar and Nashik have more risk than their poverty explains, mostly due to
+              large tribal populations.
             </p>
           </div>
-          <div class="stat-cards-pair" id="sec09-stats"></div>
+          <div class="stat-cards-single" id="sec09-stats"></div>
         </div>
 
         <div class="sec-visual">
@@ -573,7 +579,7 @@
 
           <div class="fig-footer">
             <div class="fig-meta">
-              <span class="fig-caption">FIG. 09 — District mean Hardship score vs Risk rate % with OLS trend line</span>
+              <span class="fig-caption">FIG. 09 — District hardship vs share of children at risk</span>
               <span class="fig-source mono">Source: SECC_District_Summary.csv + SECC_GP_Ranking.csv · n = 34 districts</span>
             </div>
             <button type="button" class="table-toggle-btn" data-target="sec09-table-wrap">Show data table ↓</button>
@@ -583,15 +589,15 @@
       </div>
     </section>
 
-    <!-- 10 DISTRICT INDEX TABLE + FIND A GP -->
+    <!-- 10 DISTRICT INDEX TABLE -->
     <section class="folio-section" id="sec-10" data-sec="10" data-sec-name="District index">
       <div class="sec-eyebrow">10 — DISTRICT INDEX TABLE</div>
       <div class="sec-header-wide">
-        <h2 class="sec-title">Complete district reference &amp; GP lookup</h2>
+        <h2 class="sec-title">Complete 34-district reference index</h2>
         <div class="note-cols">
           <p>
-            <strong>Search, filter, and inspect.</strong> Click any district row below to open its #1 priority GP in the
-            side panel, or use the GP lookup underneath to search all 27,665 Gram Panchayats directly.
+            <strong>Search, filter, and inspect.</strong> Click any district row below to open its summary, top
+            hardship drivers, and full GP list in the side panel, or browse all 27,665 GPs in Section 11 below.
           </p>
           <p>
             <strong>Indian numbering &amp; validation.</strong> Totals match <code>SECC_District_Summary.csv</code>
@@ -619,111 +625,139 @@
 
       <div class="fig-footer">
         <div class="fig-meta">
-          <span class="fig-caption">FIG. 10A — Interactive 34-district summary index (click any row to inspect its lead GP)</span>
+          <span class="fig-caption">FIG. 10 — Interactive 34-district summary index (click any row to see all GPs in this district)</span>
           <span class="fig-source mono">Source: SECC_District_Summary.csv + SECC_GP_Ranking.csv · n = 34 districts</span>
         </div>
         <button type="button" class="table-toggle-btn" data-target="sec10-table-wrap">Show regional totals ↓</button>
       </div>
       <div class="data-table-wrap" id="sec10-table-wrap" hidden></div>
+    </section>
 
-      <!-- Find a GP Search -->
-      <div class="subpanel-ruled" id="find-gp-panel">
-        <div class="panel-header">
-          <div>
-            <h3 class="subsec-title" style="margin-bottom: 4px;">Find a GP</h3>
-            <p class="muted-note" style="margin: 0;">Search by GP, block, or district across all 27,665 ranked Gram Panchayats. Click any row to open the side panel.</p>
-          </div>
-          <span class="mono control-hint" id="sec10-gp-count"></span>
-        </div>
+    <!-- 11 ALL GPS -->
+    <section class="folio-section" id="sec-11" data-sec="11" data-sec-name="All GPs">
+      <div class="sec-eyebrow">11 — ALL GPS</div>
+      <div class="sec-header-wide">
+        <h2 class="sec-title">All GPs</h2>
+        <p class="sec-lead" style="margin-bottom: 0;">
+          Search, filter or sort all 27,665 ranked Gram Panchayats. Click any row to see its calculation.
+        </p>
+      </div>
 
-        <div class="table-toolbar">
-          <div class="toolbar-left">
-            <input type="search" id="sec10-gp-search" class="text-input" placeholder="e.g. Ambad, Ohawa, Akole…" aria-label="Find a GP by name, block, or district">
-            <select id="sec10-gp-district" aria-label="Filter GP lookup by district"></select>
-            <div class="toggle-group" id="sec10-gp-tier-toggle" role="group" aria-label="Filter GP lookup by priority">
-              <button type="button" class="toggle-btn is-active" data-level="All">All</button>
-              <button type="button" class="toggle-btn" data-level="Top priority">Top</button>
-              <button type="button" class="toggle-btn" data-level="Middle">Middle</button>
-              <button type="button" class="toggle-btn" data-level="Low priority">Low</button>
+      <div class="table-toolbar sec11-all-toolbar">
+        <div class="toolbar-left">
+          <div class="ac-combo" id="sec11-combo">
+            <div class="ac-input-wrap">
+              <input
+                type="text"
+                id="sec11-search"
+                class="text-input"
+                placeholder="Search GP, block or district…"
+                aria-label="Search GP, block or district name"
+                aria-autocomplete="list"
+                aria-expanded="false"
+                aria-controls="sec11-ac-list"
+                autocomplete="off"
+              >
+              <button
+                type="button"
+                id="sec11-search-clear"
+                class="ac-clear-btn"
+                aria-label="Clear search"
+                title="Clear search"
+                hidden
+              >×</button>
             </div>
+            <ul
+              class="ac-list"
+              id="sec11-ac-list"
+              role="listbox"
+              aria-label="Gram Panchayat suggestions"
+              hidden
+            ></ul>
           </div>
-        </div>
-
-        <div class="table-scroll gp-search-scroll" id="sec10-gp-results"></div>
-
-        <div class="fig-footer">
-          <div class="fig-meta">
-            <span class="fig-caption">FIG. 10B — Full statewide GP lookup ordered by State rank</span>
-            <span class="fig-source mono">Source: SECC_GP_Ranking.csv · n = 27,665 GPs</span>
+          <select id="sec11-district-select" aria-label="Filter All GPs by district"></select>
+          <div class="toggle-group" id="sec11-tier-toggle" role="group" aria-label="Filter All GPs by priority">
+            <button type="button" class="toggle-btn is-active" data-level="All">All</button>
+            <button type="button" class="toggle-btn" data-level="Top priority">Top</button>
+            <button type="button" class="toggle-btn" data-level="Middle">Middle</button>
+            <button type="button" class="toggle-btn" data-level="Low priority">Low</button>
           </div>
-          <button type="button" class="table-toggle-btn" data-target="sec10b-table-wrap">Show data table ↓</button>
+          <button type="button" class="toggle-btn" id="sec11-all-cols-btn" aria-pressed="false">All columns</button>
         </div>
-        <div class="data-table-wrap" id="sec10b-table-wrap" hidden></div>
+        <button type="button" class="square-btn" id="sec11-download-csv">Download CSV ↓</button>
+      </div>
+
+      <div class="table-scroll gp-search-scroll sec11-all-scroll" id="sec11-stage"></div>
+
+      <div class="sec11-pagination">
+        <span class="mono muted-note" id="sec11-showing-count"></span>
+        <button type="button" class="square-btn" id="sec11-show-more" hidden>Show 30 more ↓</button>
+      </div>
+
+      <div class="fig-footer">
+        <div class="fig-meta">
+          <span class="fig-caption">FIG. 11 — All ranked Gram Panchayats</span>
+          <span class="fig-source mono">Source: SECC_GP_Ranking.csv · n = 27,665</span>
+        </div>
       </div>
     </section>
 
-    <!-- 11 MGNREGA WORK DEMAND -->
-    <section class="folio-section" id="sec-11" data-sec="11" data-sec-name="MGNREGA work demand">
-      <div class="sec-eyebrow">11 — MGNREGA WORK DEMAND</div>
+    <!-- 12 MGNREGA WORK DEMAND -->
+    <section class="folio-section" id="sec-12" data-sec="12" data-sec-name="MGNREGA work demand">
+      <div class="sec-eyebrow">12 — MGNREGA WORK DEMAND</div>
       <div class="sec-header-wide">
-        <h2 class="sec-title">Higher-priority GPs draw substantially more MGNREGA work</h2>
+        <h2 class="sec-title">Some of the highest-risk districts get the least MGNREGA work</h2>
         <div class="note-cols">
           <p>
-            <strong>Demand-driven correlation.</strong> Yearly averages, 2014-15 to 2024-25. MGNREGA is demand-driven,
-            so poorer GPs asking for more work is expected. This shows a link, not a cause.
+            <strong>What this shows:</strong> MGNREGA is demand-based. Poorer GPs usually get more work, and they do
+            here too, but some high-risk districts (e.g. Nandurbar, Palghar) get much less than others.
           </p>
           <p>
-            <strong>27,466 of 27,665 GPs matched.</strong> Top-priority GPs see a median 14.3% of households receiving
-            work (5.0 persondays/HH), compared with 11.4% in Middle and 8.6% in Low-priority GPs.
+            <strong>Data:</strong> yearly averages, 2014-15 to 2024-25, matched for 27,466 of 27,665 GPs. A link, not a
+            cause.
           </p>
         </div>
       </div>
 
-      <div class="kpi-row kpi-row-3" id="sec11-kpis"></div>
+      <div class="kpi-row kpi-row-3" id="sec12-kpis"></div>
 
-      <div class="sec11-charts-grid">
-        <div class="sec11-panel">
+      <div class="sec12-charts-grid">
+        <div class="sec12-panel">
           <div class="panel-header">
-            <h3 class="panel-title">Median MGNREGA metrics by priority tier</h3>
+            <h3 class="panel-title">Median % households given work by tier</h3>
           </div>
-          <div class="chart-stage" id="sec11-bars-stage"></div>
+          <div class="chart-stage" id="sec12-bars-stage"></div>
           <div class="fig-footer">
             <div class="fig-meta">
-              <span class="fig-caption">FIG. 11A — Tier medians for % households given work, persondays/HH, and 100-day HHs</span>
+              <span class="fig-caption">FIG. 12A — Median % households given MGNREGA work by priority tier</span>
               <span class="fig-source mono">Source: MGNREGA_by_GP_Maharashtra.csv · n = 27,466 matched GPs</span>
             </div>
-            <button type="button" class="table-toggle-btn" data-target="sec11a-table-wrap">Show data table ↓</button>
+            <button type="button" class="table-toggle-btn" data-target="sec12a-table-wrap">Show data table ↓</button>
           </div>
-          <div class="data-table-wrap" id="sec11a-table-wrap" hidden></div>
+          <div class="data-table-wrap" id="sec12a-table-wrap" hidden></div>
         </div>
 
-        <div class="sec11-panel">
+        <div class="sec12-panel">
           <div class="panel-header">
-            <h3 class="panel-title">27,466 GPs: Hardship score vs % HH given work</h3>
-            <div class="panel-controls">
-              <select id="sec11-district-select" aria-label="Filter GP scatter by district"></select>
-              <div class="toggle-group" id="sec11-yscale-toggle" role="group" aria-label="MGNREGA Y-axis range">
-                <button type="button" class="toggle-btn is-active" data-clip="100">0–100%</button>
-                <button type="button" class="toggle-btn" data-clip="all">Full range</button>
-              </div>
-            </div>
+            <h3 class="panel-title">District Risk rate % vs median MGNREGA work</h3>
           </div>
           <div class="legend-inline">
-            <span><i class="swatch dot" style="background: var(--tier-top)"></i> Top priority</span>
-            <span><i class="swatch dot" style="background: var(--tier-mid)"></i> Middle</span>
-            <span><i class="swatch dot" style="background: var(--tier-low)"></i> Low priority</span>
+            <span><i class="swatch dot" style="background: var(--reg-konkan)"></i> Konkan</span>
+            <span><i class="swatch dot" style="background: var(--reg-north)"></i> North</span>
+            <span><i class="swatch dot" style="background: var(--reg-western)"></i> Western</span>
+            <span><i class="swatch dot" style="background: var(--reg-marathwada)"></i> Marathwada</span>
+            <span><i class="swatch dot" style="background: var(--reg-vidarbha)"></i> Vidarbha</span>
+            <span class="mono muted-note">· Dot area ∝ children 6–15</span>
           </div>
-          <div class="chart-stage canvas-stage" id="sec11-scatter-stage">
-            <canvas id="sec11-canvas"></canvas>
-          </div>
+          <div class="chart-stage" id="sec12-scatter-stage"></div>
           <div class="fig-footer">
             <div class="fig-meta">
-              <span class="fig-caption" id="sec11b-caption">FIG. 11B — GP-level Hardship score vs MGNREGA % households given work</span>
-              <span class="fig-source mono" id="sec11b-source">Source: MGNREGA_by_GP_Maharashtra.csv · n = 27,466 GPs (hover points to inspect)</span>
+              <span class="fig-caption" id="sec12b-caption">FIG. 12B — District Risk rate % vs median % households given MGNREGA work</span>
+              <span class="fig-source mono" id="sec12b-source">Source: MGNREGA_by_GP_Maharashtra.csv + SECC_GP_Ranking.csv · n = 34 districts</span>
             </div>
-            <button type="button" class="table-toggle-btn" data-target="sec11b-table-wrap">Show data table ↓</button>
+            <button type="button" class="table-toggle-btn" data-target="sec12b-table-wrap">Show data table ↓</button>
           </div>
-          <div class="data-table-wrap" id="sec11b-table-wrap" hidden></div>
+          <div class="data-table-wrap" id="sec12b-table-wrap" hidden></div>
         </div>
       </div>
 
@@ -731,17 +765,27 @@
         <div class="table-toolbar">
           <div class="toolbar-left">
             <h3 class="panel-title" style="margin:0;">District MGNREGA summary</h3>
-            <input type="search" id="sec11-search" class="text-input" placeholder="Search district…" aria-label="Search MGNREGA district table">
+            <input type="search" id="sec12-search" class="text-input" placeholder="Search district…" aria-label="Search MGNREGA district table">
+            <div class="toggle-group" id="sec12-gap-toggle" role="group" aria-label="Filter MGNREGA districts by gap status">
+              <button type="button" class="toggle-btn is-active" data-gap="all">All</button>
+              <button type="button" class="toggle-btn" data-gap="gap">Needs more work</button>
+            </div>
           </div>
-          <button type="button" class="square-btn" id="sec11-download-csv">Download CSV ↓</button>
+          <button type="button" class="square-btn" id="sec12-download-csv">Download CSV ↓</button>
         </div>
-        <div class="table-scroll" id="sec11-table-stage"></div>
+        <div class="table-scroll" id="sec12-table-stage"></div>
+        <div class="fig-footer">
+          <div class="fig-meta">
+            <span class="fig-caption">FIG. 12C — District MGNREGA summary sorted by Dropout risk % (coral cell = below state average, purple = above)</span>
+            <span class="fig-source mono" id="sec12c-source">Source: MGNREGA_by_GP_Maharashtra.csv + SECC_GP_Ranking.csv · n = 34 districts (27,466 matched GPs)</span>
+          </div>
+        </div>
       </div>
     </section>
 
-    <!-- 12 CROPPING PATTERN VS DROPOUT RISK -->
-    <section class="folio-section" id="sec-12" data-sec="12" data-sec-name="Cropping pattern">
-      <div class="sec-eyebrow">12 — CROPPING PATTERN VS DROPOUT RISK</div>
+    <!-- 13 CROPPING PATTERN VS DROPOUT RISK -->
+    <section class="folio-section" id="sec-13" data-sec="13" data-sec-name="Cropping pattern">
+      <div class="sec-eyebrow">13 — CROPPING PATTERN VS DROPOUT RISK</div>
       <div class="sec-header-wide">
         <h2 class="sec-title">Cash-crop belts align with lower dropout risk rates</h2>
         <div class="note-cols">
@@ -756,11 +800,11 @@
         </div>
       </div>
 
-      <div class="sec12-grid">
-        <div class="sec12-panel">
+      <div class="sec13-grid">
+        <div class="sec13-panel">
           <div class="panel-header">
             <h3 class="panel-title">Crop share vs Risk rate %</h3>
-            <select id="sec12-crop-select" aria-label="Select crop share metric">
+            <select id="sec13-crop-select" aria-label="Select crop share metric">
               <option value="cash" selected>% area Cash (cotton/sugarcane)</option>
               <option value="cereals">% area Cereals</option>
               <option value="pulses">% area Pulses</option>
@@ -769,38 +813,38 @@
               <option value="drugs">% area Drugs And Narcotics</option>
             </select>
           </div>
-          <div class="chart-stage" id="sec12-scatter-stage"></div>
+          <div class="chart-stage" id="sec13-scatter-stage"></div>
           <div class="fig-footer">
             <div class="fig-meta">
-              <span class="fig-caption" id="sec12a-caption">FIG. 12A — District crop share vs Risk rate % with OLS trend &amp; Spearman ρ</span>
+              <span class="fig-caption" id="sec13a-caption">FIG. 13A — District crop share vs Risk rate % with OLS trend &amp; Spearman ρ</span>
               <span class="fig-source mono">Source: Crops_by_District_Maharashtra.csv · n = 34 districts (avg 2020–23)</span>
             </div>
-            <button type="button" class="table-toggle-btn" data-target="sec12a-table-wrap">Show data table ↓</button>
+            <button type="button" class="table-toggle-btn" data-target="sec13a-table-wrap">Show data table ↓</button>
           </div>
-          <div class="data-table-wrap" id="sec12a-table-wrap" hidden></div>
+          <div class="data-table-wrap" id="sec13a-table-wrap" hidden></div>
         </div>
 
-        <div class="sec12-panel">
+        <div class="sec13-panel">
           <div class="panel-header">
             <h3 class="panel-title">Crop-area mix sorted by Risk rate %</h3>
           </div>
-          <div class="legend-inline" id="sec12-mix-legend"></div>
-          <div class="chart-stage" id="sec12-bars-stage"></div>
+          <div class="legend-inline" id="sec13-mix-legend"></div>
+          <div class="chart-stage" id="sec13-bars-stage"></div>
           <div class="fig-footer">
             <div class="fig-meta">
-              <span class="fig-caption">FIG. 12B — District crop-area composition ordered from highest to lowest Risk rate %</span>
+              <span class="fig-caption">FIG. 13B — District crop-area composition ordered from highest to lowest Risk rate %</span>
               <span class="fig-source mono">Source: Crops_by_District_Maharashtra.csv · n = 34 districts</span>
             </div>
-            <button type="button" class="table-toggle-btn" data-target="sec12b-table-wrap">Show data table ↓</button>
+            <button type="button" class="table-toggle-btn" data-target="sec13b-table-wrap">Show data table ↓</button>
           </div>
-          <div class="data-table-wrap" id="sec12b-table-wrap" hidden></div>
+          <div class="data-table-wrap" id="sec13b-table-wrap" hidden></div>
         </div>
       </div>
     </section>
 
-    <!-- 13 METHOD AND SOURCES -->
-    <section class="folio-section" id="sec-13" data-sec="13" data-sec-name="Method and sources">
-      <div class="sec-eyebrow">13 — METHOD AND SOURCES</div>
+    <!-- 14 METHOD AND SOURCES -->
+    <section class="folio-section" id="sec-14" data-sec="14" data-sec-name="Method and sources">
+      <div class="sec-eyebrow">14 — METHOD AND SOURCES</div>
       <div class="sec-header-wide method-header-flex">
         <div>
           <h2 class="sec-title">How the vulnerability index is constructed</h2>
@@ -810,7 +854,7 @@
         </div>
       </div>
 
-      <div class="method-cols" id="sec13-columns">
+      <div class="method-cols" id="sec14-columns">
         <article class="method-card">
           <div class="method-num mono">01 / SOCIAL SCORE</div>
           <h3>Likely dropout %</h3>
@@ -836,7 +880,7 @@
             Seven SECC 2011 village shares are standardized into z-scores across 41,520 valid villages using statewide
             means and standard deviations, then combined with total weight <code>15</code>:
           </p>
-          <ul class="method-list" id="sec13-weights-list">
+          <ul class="method-list" id="sec14-weights-list">
             <li>No literate adult 25+ (w=3) · Landless manual labour (w=3) · Income &lt; ₹5,000 (w=3)</li>
             <li>One kucha room (w=2) · Auto-included poorest (w=2)</li>
             <li>Female-headed HH (w=1) · Rainfed farm land (w=1)</li>
@@ -864,7 +908,7 @@
             <strong>Exclusions:</strong> <code>55</code> GPs with fewer than <code>100</code> people who ever attended
             school are excluded from ranking in <code>SECC_GP_Ranking.csv</code>.
           </p>
-          <p id="sec13-checks-note">
+          <p id="sec14-checks-note">
             <strong>Checks:</strong> Top / Middle / Low = 20 / 60 / 20% of GPs within every district. For most GPs,
             Likely dropout % falls between 38.3% and 45.7% (middle value 41.6%).
           </p>
@@ -873,12 +917,12 @@
 
       <div class="fig-footer" style="margin-top: 28px;">
         <div class="fig-meta">
-          <span class="fig-caption">FIG. 13 — Workbook parameters, dropout benchmarks, and village z-score weights</span>
+          <span class="fig-caption">FIG. 14 — Workbook parameters, dropout benchmarks, and village z-score weights</span>
           <span class="fig-source mono">Source: SECC_Method.csv + SECC_Weights.csv</span>
         </div>
-        <button type="button" class="table-toggle-btn" data-target="sec13-table-wrap">Show data table ↓</button>
+        <button type="button" class="table-toggle-btn" data-target="sec14-table-wrap">Show data table ↓</button>
       </div>
-      <div class="data-table-wrap" id="sec13-table-wrap" hidden></div>
+      <div class="data-table-wrap" id="sec14-table-wrap" hidden></div>
     </section>
 
     <footer class="folio-footer">
@@ -892,16 +936,16 @@
   <!-- Global Tooltip -->
   <div id="tooltip" class="tooltip" role="tooltip" hidden></div>
 
-  <script defer src="data/d3.v7.min.js?v=20261209h"></script>
-  <script defer src="data/geo.js?v=20261209h"></script>
-  <script defer src="data/data.js?v=20261209h"></script>
-  <script defer src="data/factors.js?v=20261209h"></script>
-  <script defer src="js/utils.js?v=20261209h"></script>
-  <script defer src="js/data.js?v=20261209h"></script>
-  <script defer src="js/gp-panel.js?v=20261209h"></script>
-  <script defer src="js/charts-geo.js?v=20261209h"></script>
-  <script defer src="js/charts-overview.js?v=20261209h"></script>
-  <script defer src="js/charts-deep.js?v=20261209h"></script>
-  <script defer src="js/app.js?v=20261209h"></script>
+  <script defer src="data/d3.v7.min.js?v=20261210f"></script>
+  <script defer src="data/geo.js?v=20261210f"></script>
+  <script defer src="data/data.js?v=20261210f"></script>
+  <script defer src="data/factors.js?v=20261210f"></script>
+  <script defer src="js/utils.js?v=20261210g"></script>
+  <script defer src="js/data.js?v=20261210g"></script>
+  <script defer src="js/gp-panel.js?v=20261210g"></script>
+  <script defer src="js/charts-geo.js?v=20261211a"></script>
+  <script defer src="js/charts-overview.js?v=20261210g"></script>
+  <script defer src="js/charts-deep.js?v=20261210h"></script>
+  <script defer src="js/app.js?v=20261210g"></script>
 </body>
 </html>

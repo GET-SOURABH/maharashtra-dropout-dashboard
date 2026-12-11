@@ -383,7 +383,7 @@
           { key: 'gp', label: 'Gram Panchayat' },
           { key: 'block', label: 'Block' },
           { key: 'district', label: 'District' },
-          { key: 'dropout_pct', label: 'Dropout %', numeric: true, format: function (v) { return v.toFixed(1) + '%'; } },
+          { key: 'dropout_pct', label: 'Dropout risk %', numeric: true, format: function (v) { return v.toFixed(1) + '%'; } },
           { key: 'kids_dropping_out', label: 'At risk', numeric: true, format: function (v) { return U.formatIndianNumber(v); } },
           { key: 'baseRank', label: 'Baseline rank', numeric: true, sortValue: function (r) { return r._off.rank; }, render: function (r) { return '#' + U.formatIndianNumber(r._off.rank); } },
           {

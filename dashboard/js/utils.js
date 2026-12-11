@@ -427,6 +427,9 @@
               sortCol = col.key;
               sortDir = col.numeric ? 'desc' : 'asc';
             }
+            if (typeof opts.onSort === 'function') {
+              opts.onSort(sortCol, sortDir);
+            }
             draw();
           });
         }

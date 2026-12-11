@@ -33,9 +33,6 @@
       try {
         localStorage.setItem('folio-theme', theme);
       } catch (_) {}
-      if (typeof global._redrawSec11Canvas === 'function') {
-        global._redrawSec11Canvas();
-      }
     });
 
     function openDrawer() {
@@ -80,40 +77,84 @@
     const pills = Array.from(document.querySelectorAll('#nav-pills .nav-pill'));
     const numEl = document.getElementById('active-sec-num');
     const nameEl = document.getElementById('active-sec-name');
+    const topbar = document.getElementById('topbar');
 
+    let currentSec = '';
     function setActive(secId, secName) {
+      if (!secId || secId === currentSec) return;
+      currentSec = secId;
       if (numEl) numEl.textContent = secId;
-      if (nameEl) nameEl.textContent = secName;
+      if (nameEl) nameEl.textContent = secName || '';
       pills.forEach(function (p) {
         p.classList.toggle('is-active', p.getAttribute('data-sec') === secId);
       });
     }
 
-    if ('IntersectionObserver' in window) {
-      const observer = new IntersectionObserver(
-        function (entries) {
-          const visible = entries
-            .filter(function (e) { return e.isIntersecting; })
-            .sort(function (a, b) { return b.intersectionRatio - a.intersectionRatio; });
-          if (visible.length > 0) {
-            const target = visible[0].target;
-            setActive(target.getAttribute('data-sec'), target.getAttribute('data-sec-name'));
-          }
-        },
-        { rootMargin: '-25% 0px -60% 0px', threshold: [0, 0.15, 0.4] }
+    function updateActive() {
+      if (!sections.length) return;
+      if (window.scrollY < 40) {
+        setActive(sections[0].getAttribute('data-sec'), sections[0].getAttribute('data-sec-name'));
+        return;
+      }
+      const docBottom = Math.max(
+        document.documentElement ? document.documentElement.scrollHeight : 0,
+        document.body ? document.body.offsetHeight : 0
       );
-      sections.forEach(function (s) { observer.observe(s); });
+      if (docBottom > 0 && window.innerHeight + window.scrollY >= docBottom - 24) {
+        const last = sections[sections.length - 1];
+        setActive(last.getAttribute('data-sec'), last.getAttribute('data-sec-name'));
+        return;
+      }
+
+      const topbarH = topbar ? (topbar.getBoundingClientRect().height || 54) : 54;
+      const availH = Math.max(240, window.innerHeight - topbarH);
+      const probeY = topbarH + Math.min(280, Math.max(100, Math.round(availH * 0.32)));
+
+      let active = sections[0];
+      for (let i = 0; i < sections.length; i++) {
+        const rect = sections[i].getBoundingClientRect();
+        if (rect.top <= probeY) {
+          active = sections[i];
+        } else {
+          break;
+        }
+      }
+      setActive(active.getAttribute('data-sec'), active.getAttribute('data-sec-name'));
     }
 
-    // Fallback check on scroll near top/bottom
-    window.addEventListener('scroll', function () {
-      if (window.scrollY < 80 && sections[0]) {
-        setActive('01', 'Overview');
-      } else if (window.innerHeight + window.scrollY >= document.body.offsetHeight - 40) {
-        const last = sections[sections.length - 1];
-        if (last) setActive(last.getAttribute('data-sec'), last.getAttribute('data-sec-name'));
+    let rafPending = false;
+    function scheduleUpdate() {
+      if (rafPending) return;
+      rafPending = true;
+      if (typeof global.requestAnimationFrame === 'function') {
+        global.requestAnimationFrame(function () {
+          rafPending = false;
+          updateActive();
+        });
+      } else {
+        rafPending = false;
+        updateActive();
       }
-    }, { passive: true });
+    }
+
+    window.addEventListener('scroll', scheduleUpdate, { passive: true });
+    window.addEventListener('resize', scheduleUpdate, { passive: true });
+    window.addEventListener('hashchange', function () {
+      setTimeout(updateActive, 60);
+    });
+
+    pills.forEach(function (p) {
+      p.addEventListener('click', function () {
+        const id = p.getAttribute('data-sec');
+        const target = document.getElementById('sec-' + id);
+        if (target) {
+          setActive(id, target.getAttribute('data-sec-name'));
+        }
+      });
+    });
+
+    updateActive();
+    return updateActive;
   }
 
   function renderAuditPanel(checks) {
@@ -132,7 +173,7 @@
 
   async function boot() {
     initThemeAndDrawer();
-    initScrollSpy();
+    const syncScrollSpy = initScrollSpy();
     U.initTableToggles();
 
     const loaderBar = document.getElementById('loader-bar');
@@ -161,16 +202,7 @@
       global.FolioGeo.render(store);
     }
     global.FolioDeep.render(store);
-
-    let resizeTimer = null;
-    window.addEventListener('resize', function () {
-      clearTimeout(resizeTimer);
-      resizeTimer = setTimeout(function () {
-        if (typeof global._redrawSec11Canvas === 'function') {
-          global._redrawSec11Canvas();
-        }
-      }, 150);
-    });
+    syncScrollSpy();
   }
 
   document.addEventListener('DOMContentLoaded', boot);

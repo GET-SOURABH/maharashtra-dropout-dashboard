@@ -329,6 +329,8 @@
         else scaleBins[3].count++;
       });
 
+      const sumHardshipAll = hardVals.reduce(function (acc, v) { return acc + v; }, 0);
+
       store.headlineKPIs = {
         gpCount: gps.length,
         districtCount: distSet.size,
@@ -336,6 +338,7 @@
         childrenTotal: childrenTotal,
         childrenAtRisk: childrenAtRisk,
         riskRate: (childrenAtRisk / childrenTotal) * 100,
+        avgHardship: sumHardshipAll / gps.length,
         topGPs: topGPs,
         midGPs: midGPs,
         lowGPs: lowGPs,
@@ -669,17 +672,34 @@
         };
       });
 
+      const sumAllPct = allPct.reduce(function (acc, v) { return acc + v; }, 0);
+      const meanPctWork = allPct.length > 0 ? sumAllPct / allPct.length : 0;
+      const validPd = allPd.filter(function (v) { return v !== null && !isNaN(v); });
+      const sumAllPd = validPd.reduce(function (acc, v) { return acc + v; }, 0);
+      const meanPersondays = validPd.length > 0 ? sumAllPd / validPd.length : 0;
+      const stateRiskRate = store.headlineKPIs ? store.headlineKPIs.riskRate : 42.7;
+
       const districtTable = Object.keys(byDist).sort().map(function (d) {
         const o = byDist[d];
+        const distInfo = store.districtMap ? store.districtMap[d] : null;
+        const medWorkPct = U.median(o.pctWork);
+        const riskRate = distInfo ? distInfo.riskRate : 0;
+        const isGap = riskRate > stateRiskRate && medWorkPct < meanPctWork;
         return {
           district: d,
           districtTitle: o.districtTitle,
           region: o.region,
           matchedGPs: o.matchedGPs,
+          totalGPs: distInfo ? distInfo.gps : o.matchedGPs,
           topGPs: o.topGPs,
-          medWorkPct: U.median(o.pctWork),
+          children6_15: distInfo ? distInfo.children6_15 : 0,
+          childrenAtRisk: distInfo ? distInfo.childrenAtRisk : 0,
+          riskRate: riskRate,
+          medWorkPct: medWorkPct,
           med100Days: U.median(o.hh100),
-          medPersondays: U.median(o.pdHh)
+          medPersondays: U.median(o.pdHh),
+          isGap: isGap,
+          gapLabel: isGap ? 'Needs more work' : '—'
         };
       });
 
@@ -687,7 +707,9 @@
         totalRows: mRows.length,
         matchedCount: matchedRows.length,
         medianPctWork: U.median(allPct),
+        meanPctWork: meanPctWork,
         medianPersondays: U.median(allPd),
+        meanPersondays: meanPersondays,
         over100Count: matchedRows.filter(function (r) { return r.pctWork > 100; }).length,
         matchedRows: matchedRows,
         tierMedians: tierMedians,

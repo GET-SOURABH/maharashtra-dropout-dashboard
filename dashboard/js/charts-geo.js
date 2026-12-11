@@ -5,7 +5,7 @@
 
   function renderGeoAndInteractiveSections(store) {
     if (!store.rankedGPs || !store.districtAggs) {
-      ['sec02-stage', 'sec03-stage', 'sec08-blocks-stage', 'sec10-gp-results'].forEach(function (id) {
+      ['sec02-stage', 'sec03-stage', 'sec08-blocks-stage', 'sec11-stage'].forEach(function (id) {
         U.renderSectionError(id, 'Primary dataset unavailable', store.errors.ranking || 'SECC_GP_Ranking.csv failed to load.');
       });
       return;
@@ -14,7 +14,7 @@
     renderSection02Map(store);
     renderSection03Top10(store);
     renderSection08Blocks(store);
-    renderSection10FindGP(store);
+    renderSection11AllGPs(store);
   }
 
   /* ========================================================================
@@ -31,7 +31,7 @@
 
     const outlines = global.GP_OUTLINES;
     if (!global.d3 || !outlines || !outlines.districts || !outlines.blocks) {
-      U.renderSectionError(stage, 'Map outlines unavailable', 'data/d3.v7.min.js or data/geo.js did not load.');
+      U.renderSectionError(stage, 'Map outlines unavailable', 'dashboard/data/d3.v7.min.js or dashboard/data/geo.js did not load.');
       return;
     }
 
@@ -212,7 +212,7 @@
       const filterDesc = activeMode === 'top' ? ' (Top priority only)' : '';
       captionEl.textContent = 'FIG. 02 — Spatial distribution of ranked GPs in ' + scopeTitle + filterDesc;
       sourceEl.textContent =
-        'Source: data/geo.js + data/data.js · ' + U.formatIndianNumber(activePts.length) + ' mapped GPs shown';
+        'Source: dashboard/data/geo.js + dashboard/data/data.js · ' + U.formatIndianNumber(activePts.length) + ' mapped GPs shown';
       if (statusEl) {
         statusEl.textContent = U.formatIndianNumber(activePts.length) + ' GPs visible · click any dot';
       }
@@ -378,6 +378,7 @@
     const distSelect = document.getElementById('sec03-district-select');
     const captionEl = document.getElementById('sec03-caption');
     const tableWrap = document.getElementById('sec03-table-wrap');
+    const seeAllLink = document.getElementById('sec03-see-all');
 
     distSelect.innerHTML = '';
     const optAll = document.createElement('option');
@@ -394,10 +395,14 @@
 
     function draw() {
       const scope = distSelect.value || 'ALL';
+      const rankKey = scope === 'ALL' ? 'stateRank' : 'rankInDistrict';
       const top10 = store.rankedGPs
         .filter(function (g) { return scope === 'ALL' || g.district === scope; })
         .slice()
-        .sort(function (a, b) { return a.stateRank - b.stateRank; })
+        .sort(function (a, b) {
+          if (a[rankKey] !== b[rankKey]) return a[rankKey] - b[rankKey];
+          return a.stateRank - b.stateRank;
+        })
         .slice(0, 10);
 
       captionEl.textContent = scope === 'ALL'
@@ -408,10 +413,10 @@
         stage,
         [
           {
-            key: 'stateRank',
-            label: 'Rank',
+            key: rankKey,
+            label: scope === 'ALL' ? 'Rank' : 'Rank in district',
             numeric: true,
-            format: function (v, r) { return scope === 'ALL' ? '#' + v : '#' + r.rankInDistrict + ' (State #' + v + ')'; }
+            format: function (v) { return '#' + U.formatIndianNumber(v); }
           },
           {
             key: 'gpTitle',
@@ -427,13 +432,13 @@
           },
           { key: 'blockTitle', label: 'Block' },
           { key: 'districtTitle', label: 'District' },
-          { key: 'likelyDropout', label: 'Dropout %', numeric: true, format: function (v) { return v.toFixed(1) + '%'; } },
+          { key: 'likelyDropout', label: 'Dropout risk %', numeric: true, format: function (v) { return v.toFixed(1) + '%'; } },
           { key: 'hardshipScore', label: 'Hardship', numeric: true, format: function (v) { return Math.round(v); } },
           { key: 'childrenAtRisk', label: 'Children at risk', numeric: true, format: function (v) { return U.formatIndianNumber(v); } }
         ],
         top10,
         {
-          defaultSort: 'stateRank',
+          defaultSort: rankKey,
           defaultDir: 'asc',
           onRowClick: function (g) {
             global.FolioGPPanel.open(g, store);
@@ -442,14 +447,18 @@
         }
       );
 
+      const tbl = stage.querySelector('table');
+      if (tbl) tbl.classList.add('sec03-table');
+
       U.renderTable(
         tableWrap,
         [
           { key: 'stateRank', label: 'State rank', numeric: true },
-          { key: 'rankInDistrict', label: 'District rank', numeric: true },
+          { key: 'rankInDistrict', label: 'Rank in district', numeric: true },
           { key: 'gpTitle', label: 'GP' },
           { key: 'blockTitle', label: 'Block' },
           { key: 'districtTitle', label: 'District' },
+          { key: 'likelyDropout', label: 'Dropout risk %', numeric: true, format: function (v) { return v.toFixed(1) + '%'; } },
           { key: 'priorityScore', label: 'Priority score', numeric: true, format: function (v) { return v.toFixed(1); } },
           { key: 'socialRank', label: 'Social rank', numeric: true, format: function (v) { return v.toFixed(1); } },
           { key: 'hardshipRank', label: 'Hardship rank', numeric: true, format: function (v) { return v.toFixed(1); } },
@@ -457,12 +466,29 @@
           { key: 'childrenAtRisk', label: 'Children at risk', numeric: true, format: function (v) { return U.formatIndianNumber(v); } }
         ],
         top10,
-        { defaultSort: 'stateRank', defaultDir: 'asc' }
+        { defaultSort: rankKey, defaultDir: 'asc' }
       );
     }
 
     draw();
     distSelect.addEventListener('change', draw);
+
+    if (seeAllLink) {
+      seeAllLink.addEventListener('click', function (e) {
+        const target = document.getElementById('sec-11');
+        if (target && typeof target.scrollIntoView === 'function') {
+          e.preventDefault();
+          try {
+            target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          } catch (_) {
+            target.scrollIntoView();
+          }
+          if (global.history && typeof global.history.replaceState === 'function') {
+            global.history.replaceState(null, '', '#sec-11');
+          }
+        }
+      });
+    }
   }
 
   /* ========================================================================
@@ -571,18 +597,20 @@
   }
 
   /* ========================================================================
-     SECTION 10B — Find a GP Search
+     SECTION 11 — All GPs (Full-Width 27,665 GP Explorer + Autocomplete + CSV)
      ======================================================================== */
-  function renderSection10FindGP(store) {
-    const resultsHost = document.getElementById('sec10-gp-results');
-    const searchInput = document.getElementById('sec10-gp-search');
-    const distSelect = document.getElementById('sec10-gp-district');
-    const countEl = document.getElementById('sec10-gp-count');
-    const tableWrap = document.getElementById('sec10b-table-wrap');
-
-    let query = '';
-    let activeDistrict = 'ALL';
-    let activeTier = 'All';
+  function renderSection11AllGPs(store) {
+    const stage = document.getElementById('sec11-stage');
+    const combo = document.getElementById('sec11-combo');
+    const searchInput = document.getElementById('sec11-search');
+    const clearBtn = document.getElementById('sec11-search-clear');
+    const acList = document.getElementById('sec11-ac-list');
+    const distSelect = document.getElementById('sec11-district-select');
+    const allColsBtn = document.getElementById('sec11-all-cols-btn');
+    const csvBtn = document.getElementById('sec11-download-csv');
+    const showingEl = document.getElementById('sec11-showing-count');
+    const showMoreBtn = document.getElementById('sec11-show-more');
+    if (!stage) return;
 
     distSelect.innerHTML = '';
     const optAll = document.createElement('option');
@@ -597,85 +625,535 @@
     });
     distSelect.value = 'ALL';
 
+    const PAGE_SIZE = 30;
+    let query = '';
+    let activeDistrict = 'ALL';
+    let activeTier = 'All';
+    let allCols = false;
+    let sortCol = null;
+    let sortDir = 'asc';
+    let visibleLimit = PAGE_SIZE;
+
+    let selectedGPKey = null;
+    let pinnedGP = null;
+    let scrollHighlighted = false;
+
+    let acQuery = '';
+    let acMatches = [];
+    let acShownCount = 0;
+    let acOpen = false;
+    let acActiveIdx = -1;
+
+    function shortTierLabel(level) {
+      if (level === 'Top priority') return 'Top';
+      if (level === 'Middle') return 'Middle';
+      return 'Low';
+    }
+
+    function tierClass(level) {
+      if (global.FolioGPPanel && typeof global.FolioGPPanel.tierTagClass === 'function') {
+        return global.FolioGPPanel.tierTagClass(level);
+      }
+      if (level === 'Top priority') return 'tier-tag tier-tag-top';
+      if (level === 'Middle') return 'tier-tag tier-tag-mid';
+      return 'tier-tag tier-tag-low';
+    }
+
+    function syncClearBtn() {
+      if (clearBtn && searchInput) {
+        clearBtn.hidden = searchInput.value.length === 0;
+      }
+    }
+
+    function searchRelevance(g, qLower) {
+      const gp = g.gpTitle.toLowerCase();
+      if (gp === qLower) return 0;
+      if (gp.indexOf(qLower) === 0) return 1;
+      if (gp.indexOf(qLower) !== -1) return 2;
+      if (g.blockTitle.toLowerCase().indexOf(qLower) !== -1) return 3;
+      return 4;
+    }
+
+    function computeAcMatches() {
+      const q = acQuery.trim().toLowerCase();
+      const scope = activeDistrict;
+      const rankKey = scope === 'ALL' ? 'stateRank' : 'rankInDistrict';
+
+      const list = store.rankedGPs.filter(function (g) {
+        if (scope !== 'ALL' && g.district !== scope) return false;
+        if (!q) return true;
+        return (g.gpTitle + ' ' + g.blockTitle + ' ' + g.districtTitle + ' ' + g.gpCode).toLowerCase().indexOf(q) !== -1;
+      });
+
+      list.sort(function (a, b) {
+        if (q) {
+          const ra = searchRelevance(a, q);
+          const rb = searchRelevance(b, q);
+          if (ra !== rb) return ra - rb;
+        }
+        if (a[rankKey] !== b[rankKey]) return a[rankKey] - b[rankKey];
+        return a.stateRank - b.stateRank;
+      });
+      return list;
+    }
+
+    function appendAcBatch(startIdx, count) {
+      if (!acList) return;
+      const existingStatus = acList.querySelector('.ac-status');
+      if (existingStatus && existingStatus.parentNode) {
+        existingStatus.parentNode.removeChild(existingStatus);
+      }
+
+      const endIdx = Math.min(acMatches.length, startIdx + count);
+      for (let i = startIdx; i < endIdx; i++) {
+        const g = acMatches[i];
+        const li = document.createElement('li');
+        li.id = 'sec11-ac-opt-' + i;
+        li.className = 'ac-item';
+        li.setAttribute('role', 'option');
+        li.setAttribute('aria-selected', i === acActiveIdx ? 'true' : 'false');
+        if (i === acActiveIdx) li.classList.add('is-active');
+
+        const main = U.htmlEl('span', 'ac-main', g.gpTitle + ' · ' + g.blockTitle + ' · ' + g.districtTitle);
+        const tag = U.htmlEl('span', tierClass(g.priorityLevel), shortTierLabel(g.priorityLevel));
+        li.appendChild(main);
+        li.appendChild(tag);
+
+        li.addEventListener('click', function () {
+          selectGP(g);
+        });
+        acList.appendChild(li);
+      }
+
+      acShownCount = endIdx;
+      if (acShownCount < acMatches.length) {
+        const statusLi = U.htmlEl(
+          'li',
+          'ac-status',
+          'Showing ' + U.formatIndianNumber(acShownCount) + ' of ' + U.formatIndianNumber(acMatches.length) + ' GPs — scroll for more'
+        );
+        statusLi.setAttribute('aria-disabled', 'true');
+        acList.appendChild(statusLi);
+      }
+    }
+
+    function renderDropdown(openIt) {
+      if (!acList) return;
+      acMatches = computeAcMatches();
+      acList.innerHTML = '';
+      acShownCount = 0;
+      acActiveIdx = -1;
+
+      if (acMatches.length === 0) {
+        const emptyLi = U.htmlEl('li', 'ac-empty', 'No matching Gram Panchayats');
+        emptyLi.setAttribute('aria-disabled', 'true');
+        acList.appendChild(emptyLi);
+      } else {
+        appendAcBatch(0, 50);
+      }
+
+      if (openIt) {
+        acOpen = true;
+        acList.hidden = false;
+        acList.scrollTop = 0;
+        if (searchInput) {
+          searchInput.setAttribute('aria-expanded', 'true');
+          searchInput.removeAttribute('aria-activedescendant');
+        }
+      }
+    }
+
+    function closeDropdown() {
+      acOpen = false;
+      acActiveIdx = -1;
+      if (acList) acList.hidden = true;
+      if (searchInput) {
+        searchInput.setAttribute('aria-expanded', 'false');
+        searchInput.removeAttribute('aria-activedescendant');
+      }
+    }
+
+    function setActiveAcIndex(idx) {
+      if (!acList || acMatches.length === 0) return;
+      if (acActiveIdx >= 0) {
+        const prev = document.getElementById('sec11-ac-opt-' + acActiveIdx);
+        if (prev) {
+          prev.classList.remove('is-active');
+          prev.setAttribute('aria-selected', 'false');
+        }
+      }
+      if (idx < 0 || idx >= acMatches.length) {
+        acActiveIdx = -1;
+        if (searchInput) searchInput.removeAttribute('aria-activedescendant');
+        return;
+      }
+      while (idx >= acShownCount && acShownCount < acMatches.length) {
+        appendAcBatch(acShownCount, 50);
+      }
+      acActiveIdx = idx;
+      const cur = document.getElementById('sec11-ac-opt-' + idx);
+      if (cur) {
+        cur.classList.add('is-active');
+        cur.setAttribute('aria-selected', 'true');
+        if (searchInput) searchInput.setAttribute('aria-activedescendant', cur.id);
+        if (typeof cur.scrollIntoView === 'function') {
+          try { cur.scrollIntoView({ block: 'nearest' }); } catch (_) {}
+        }
+      }
+    }
+
+    function selectGP(gp) {
+      if (!gp) return;
+      if (searchInput) {
+        searchInput.value = gp.gpTitle;
+      }
+      acQuery = gp.gpTitle;
+      syncClearBtn();
+      closeDropdown();
+
+      selectedGPKey = gp.key;
+      pinnedGP = gp;
+      scrollHighlighted = true;
+      draw();
+
+      if (global.FolioGPPanel) {
+        global.FolioGPPanel.open(gp, store);
+      }
+    }
+
+    const tierSortMap = { 'Top priority': 1, 'Middle': 2, 'Low priority': 3 };
+    const colPriorityRender = function (g) {
+      return U.htmlEl('span', tierClass(g.priorityLevel), g.priorityLevel);
+    };
+
+    const COLS_DEFAULT = [
+      { key: 'stateRank', label: 'State rank', numeric: true, format: function (v) { return '#' + U.formatIndianNumber(v); } },
+      { key: 'gpTitle', label: 'GP', sticky: true },
+      { key: 'blockTitle', label: 'Block' },
+      { key: 'districtTitle', label: 'District' },
+      { key: 'likelyDropout', label: 'Dropout risk %', numeric: true, format: function (v) { return v.toFixed(1) + '%'; } },
+      { key: 'hardshipScore', label: 'Hardship score', numeric: true, format: function (v) { return String(Math.round(v)); } },
+      { key: 'priorityLevel', label: 'Priority level', sortValue: function (g) { return tierSortMap[g.priorityLevel] || 9; }, render: colPriorityRender },
+      { key: 'childrenAtRisk', label: 'Children at risk', numeric: true, format: function (v) { return U.formatIndianNumber(v); } }
+    ];
+
+    const COLS_ALL = [
+      { key: 'stateRank', label: 'State rank', numeric: true, format: function (v) { return '#' + U.formatIndianNumber(v); } },
+      { key: 'districtTitle', label: 'District' },
+      { key: 'blockTitle', label: 'Block' },
+      { key: 'gpTitle', label: 'GP', sticky: true },
+      { key: 'gpCode', label: 'GP code', cellClass: 'mono' },
+      { key: 'likelyDropout', label: 'Dropout risk %', numeric: true, format: function (v) { return v.toFixed(1) + '%'; } },
+      { key: 'socialRank', label: 'Social rank', numeric: true, format: function (v) { return v.toFixed(1); } },
+      { key: 'hardshipScore', label: 'Hardship score', numeric: true, format: function (v) { return String(Math.round(v)); } },
+      { key: 'hardshipRank', label: 'Hardship rank', numeric: true, format: function (v) { return v.toFixed(1); } },
+      { key: 'priorityScore', label: 'Priority score', numeric: true, format: function (v) { return v.toFixed(1); } },
+      { key: 'priorityLevel', label: 'Priority level', sortValue: function (g) { return tierSortMap[g.priorityLevel] || 9; }, render: colPriorityRender },
+      { key: 'rankInDistrict', label: 'Rank in district', numeric: true, format: function (v) { return '#' + U.formatIndianNumber(v); } },
+      { key: 'children6_15', label: 'Children 6–15', numeric: true, format: function (v) { return U.formatIndianNumber(v); } },
+      { key: 'childrenAtRisk', label: 'Children at risk', numeric: true, format: function (v) { return U.formatIndianNumber(v); } }
+    ];
+
+    let lastOrdered = [];
+
     function draw() {
       const q = query.trim().toLowerCase();
+      const scope = activeDistrict;
+      const defaultRankKey = scope === 'ALL' ? 'stateRank' : 'rankInDistrict';
+      const columns = allCols ? COLS_ALL : COLS_DEFAULT;
+
       const matches = store.rankedGPs.filter(function (g) {
-        if (activeDistrict !== 'ALL' && g.district !== activeDistrict) return false;
+        if (scope !== 'ALL' && g.district !== scope) return false;
         if (activeTier !== 'All' && g.priorityLevel !== activeTier) return false;
         if (!q) return true;
         return (g.gpTitle + ' ' + g.blockTitle + ' ' + g.districtTitle + ' ' + g.gpCode).toLowerCase().indexOf(q) !== -1;
       });
 
-      const MAX_SHOW = 250;
-      const shown = matches.slice(0, MAX_SHOW);
-      countEl.textContent = matches.length > MAX_SHOW
-        ? 'Showing first ' + MAX_SHOW + ' of ' + U.formatIndianNumber(matches.length) + ' GPs (search to narrow)'
-        : U.formatIndianNumber(matches.length) + ' GPs found';
-
-      U.renderTable(
-        resultsHost,
-        [
-          { key: 'stateRank', label: 'Rank', numeric: true, format: function (v) { return '#' + U.formatIndianNumber(v); } },
-          { key: 'gpTitle', label: 'Gram Panchayat' },
-          { key: 'blockTitle', label: 'Block' },
-          { key: 'districtTitle', label: 'District' },
-          {
-            key: 'priorityLevel',
-            label: 'Priority',
-            render: function (g) {
-              return U.htmlEl('span', global.FolioGPPanel.tierTagClass(g.priorityLevel), g.priorityLevel);
-            }
-          },
-          { key: 'likelyDropout', label: 'Dropout %', numeric: true, format: function (v) { return v.toFixed(1) + '%'; } },
-          { key: 'hardshipScore', label: 'Hardship', numeric: true, format: function (v) { return Math.round(v); } },
-          { key: 'childrenAtRisk', label: 'Children at risk', numeric: true, format: function (v) { return U.formatIndianNumber(v); } }
-        ],
-        shown,
-        {
-          defaultSort: 'stateRank',
-          defaultDir: 'asc',
-          onRowClick: function (g) {
-            global.FolioGPPanel.open(g, store);
-          },
-          rowTitle: 'Click to open GP calculation panel'
+      const sortColDef = sortCol ? columns.find(function (c) { return c.key === sortCol; }) : null;
+      const ordered = matches.slice().sort(function (a, b) {
+        if (sortCol) {
+          const va = sortColDef && sortColDef.sortValue ? sortColDef.sortValue(a) : a[sortCol];
+          const vb = sortColDef && sortColDef.sortValue ? sortColDef.sortValue(b) : b[sortCol];
+          if (typeof va === 'number' && typeof vb === 'number') {
+            if (va !== vb) return sortDir === 'asc' ? va - vb : vb - va;
+          } else {
+            const cmp = String(va).localeCompare(String(vb));
+            if (cmp !== 0) return sortDir === 'asc' ? cmp : -cmp;
+          }
+        } else if (q) {
+          const ra = searchRelevance(a, q);
+          const rb = searchRelevance(b, q);
+          if (ra !== rb) return ra - rb;
         }
-      );
-
-      // Summary table by tier for the current filter
-      const tierSum = U.TIER_ORDER.map(function (t) {
-        const sub = matches.filter(function (g) { return g.priorityLevel === t; });
-        return {
-          tier: t,
-          gps: sub.length,
-          children6_15: sub.reduce(function (a, g) { return a + g.children6_15; }, 0),
-          childrenAtRisk: sub.reduce(function (a, g) { return a + g.childrenAtRisk; }, 0)
-        };
+        if (a[defaultRankKey] !== b[defaultRankKey]) return a[defaultRankKey] - b[defaultRankKey];
+        return a.stateRank - b.stateRank;
       });
-      U.renderTable(
-        tableWrap,
-        [
-          { key: 'tier', label: 'Priority level' },
-          { key: 'gps', label: 'Matching GPs', numeric: true, format: function (v) { return U.formatIndianNumber(v); } },
-          { key: 'children6_15', label: 'Children 6–15', numeric: true, format: function (v) { return U.formatIndianNumber(v); } },
-          { key: 'childrenAtRisk', label: 'Children at risk', numeric: true, format: function (v) { return U.formatIndianNumber(v); } }
-        ],
-        tierSum
-      );
+
+      lastOrdered = ordered;
+      const baseShown = ordered.slice(0, visibleLimit);
+      const allBaseShown = baseShown.length >= ordered.length;
+      const shown = baseShown.slice();
+      if (pinnedGP && shown.every(function (g) { return g.key !== pinnedGP.key; })) {
+        shown.push(pinnedGP);
+      }
+
+      if (showingEl) {
+        const totalAvail = Math.max(ordered.length, shown.length);
+        showingEl.textContent = totalAvail === 0
+          ? 'Showing 0 of 0 GPs'
+          : 'Showing ' + U.formatIndianNumber(shown.length) + ' of ' + U.formatIndianNumber(totalAvail) + ' GPs';
+      }
+      if (showMoreBtn) {
+        showMoreBtn.hidden = allBaseShown;
+      }
+
+      stage.innerHTML = '';
+      const table = document.createElement('table');
+      table.className = 'folio-table sec11-all-table';
+
+      const thead = document.createElement('thead');
+      const trHead = document.createElement('tr');
+      const activeSortKey = sortCol || (q ? null : 'stateRank');
+      columns.forEach(function (col) {
+        const th = document.createElement('th');
+        th.className = (col.numeric ? 'num-col ' : '') + (col.sticky ? 'is-gp-sticky ' : '') + 'is-sortable';
+        th.appendChild(document.createTextNode(col.label));
+        const ind = U.htmlEl(
+          'span',
+          'sort-ind',
+          activeSortKey === col.key ? (sortDir === 'asc' ? '▲' : '▼') : '↕'
+        );
+        th.appendChild(ind);
+        th.addEventListener('click', function () {
+          if (sortCol === col.key) {
+            sortDir = sortDir === 'asc' ? 'desc' : 'asc';
+          } else {
+            sortCol = col.key;
+            sortDir = col.key === 'stateRank' || col.key === 'rankInDistrict' || !col.numeric ? 'asc' : 'desc';
+          }
+          draw();
+        });
+        trHead.appendChild(th);
+      });
+      thead.appendChild(trHead);
+      table.appendChild(thead);
+
+      let highlightedTr = null;
+      const tbody = document.createElement('tbody');
+      if (shown.length === 0) {
+        const trEmpty = document.createElement('tr');
+        const tdEmpty = U.htmlEl('td', 'mono', 'No matching Gram Panchayats');
+        tdEmpty.colSpan = columns.length;
+        trEmpty.appendChild(tdEmpty);
+        tbody.appendChild(trEmpty);
+      } else {
+        shown.forEach(function (g) {
+          const tr = document.createElement('tr');
+          tr.className = 'clickable-row';
+          if (selectedGPKey && g.key === selectedGPKey) {
+            tr.classList.add('is-highlighted');
+            highlightedTr = tr;
+          }
+          tr.tabIndex = 0;
+          tr.title = 'Click to open GP calculation panel';
+          tr.addEventListener('click', function () {
+            selectedGPKey = g.key;
+            stage.querySelectorAll('tbody tr.is-highlighted').forEach(function (el) {
+              el.classList.remove('is-highlighted');
+            });
+            tr.classList.add('is-highlighted');
+            global.FolioGPPanel.open(g, store);
+          });
+          tr.addEventListener('keydown', function (e) {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              tr.click();
+            }
+          });
+          columns.forEach(function (col) {
+            const td = document.createElement('td');
+            if (col.numeric) td.classList.add('num-col');
+            if (col.sticky) td.classList.add('is-gp-sticky');
+            if (col.cellClass) td.classList.add(col.cellClass);
+            if (col.render) {
+              td.appendChild(col.render(g));
+            } else {
+              const raw = g[col.key];
+              td.textContent = col.format ? col.format(raw, g) : (raw !== undefined && raw !== null ? String(raw) : '—');
+            }
+            tr.appendChild(td);
+          });
+          tbody.appendChild(tr);
+        });
+      }
+      table.appendChild(tbody);
+      stage.appendChild(table);
+
+      if (scrollHighlighted && highlightedTr && typeof highlightedTr.scrollIntoView === 'function') {
+        scrollHighlighted = false;
+        try { highlightedTr.scrollIntoView({ block: 'nearest' }); } catch (_) {}
+      }
     }
 
+    syncClearBtn();
     draw();
-    searchInput.addEventListener('input', function () {
-      query = searchInput.value;
+
+    if (searchInput) {
+      searchInput.addEventListener('focus', function () {
+        renderDropdown(true);
+      });
+      searchInput.addEventListener('click', function () {
+        if (!acOpen) renderDropdown(true);
+      });
+      searchInput.addEventListener('input', function () {
+        query = searchInput.value;
+        acQuery = searchInput.value;
+        sortCol = null;
+        sortDir = 'asc';
+        visibleLimit = PAGE_SIZE;
+        pinnedGP = null;
+        syncClearBtn();
+        draw();
+        renderDropdown(true);
+      });
+      searchInput.addEventListener('keydown', function (e) {
+        if (e.key === 'ArrowDown') {
+          e.preventDefault();
+          if (!acOpen) renderDropdown(true);
+          if (acMatches.length > 0) {
+            setActiveAcIndex(acActiveIdx < 0 ? 0 : Math.min(acMatches.length - 1, acActiveIdx + 1));
+          }
+        } else if (e.key === 'ArrowUp') {
+          e.preventDefault();
+          if (!acOpen) renderDropdown(true);
+          if (acMatches.length > 0) {
+            setActiveAcIndex(acActiveIdx <= 0 ? 0 : acActiveIdx - 1);
+          }
+        } else if (e.key === 'Enter') {
+          if (acOpen && acMatches.length > 0) {
+            e.preventDefault();
+            const pick = acMatches[acActiveIdx >= 0 ? acActiveIdx : 0];
+            selectGP(pick);
+          }
+        } else if (e.key === 'Escape') {
+          if (acOpen) {
+            e.preventDefault();
+            e.stopPropagation();
+            closeDropdown();
+          }
+        }
+      });
+    }
+
+    if (clearBtn && searchInput) {
+      clearBtn.addEventListener('click', function () {
+        searchInput.value = '';
+        query = '';
+        acQuery = '';
+        sortCol = null;
+        sortDir = 'asc';
+        visibleLimit = PAGE_SIZE;
+        selectedGPKey = null;
+        pinnedGP = null;
+        syncClearBtn();
+        draw();
+        renderDropdown(true);
+        searchInput.focus();
+      });
+    }
+
+    if (acList) {
+      acList.addEventListener('scroll', function () {
+        if (!acOpen || acShownCount >= acMatches.length) return;
+        if (acList.scrollTop + acList.clientHeight >= acList.scrollHeight - 48) {
+          appendAcBatch(acShownCount, 50);
+        }
+      });
+    }
+
+    document.addEventListener('click', function (e) {
+      if (acOpen && combo && !combo.contains(e.target)) {
+        closeDropdown();
+      }
+    });
+    document.addEventListener('focusin', function (e) {
+      if (acOpen && combo && !combo.contains(e.target)) {
+        closeDropdown();
+      }
+    });
+
+    if (distSelect) {
+      distSelect.addEventListener('change', function () {
+        activeDistrict = distSelect.value || 'ALL';
+        sortCol = null;
+        sortDir = 'asc';
+        visibleLimit = PAGE_SIZE;
+        if (pinnedGP) {
+          selectedGPKey = null;
+          pinnedGP = null;
+          if (searchInput) searchInput.value = '';
+          query = '';
+          acQuery = '';
+          syncClearBtn();
+        }
+        draw();
+        if (acOpen) renderDropdown(true);
+      });
+    }
+
+    U.initToggleGroup('sec11-tier-toggle', function (btn) {
+      activeTier = btn.getAttribute('data-level') || 'All';
+      visibleLimit = PAGE_SIZE;
+      pinnedGP = null;
       draw();
     });
-    distSelect.addEventListener('change', function () {
-      activeDistrict = distSelect.value;
-      draw();
-    });
-    U.initToggleGroup('sec10-gp-tier-toggle', function (btn) {
-      activeTier = btn.getAttribute('data-level');
-      draw();
-    });
+
+    if (allColsBtn) {
+      allColsBtn.addEventListener('click', function () {
+        allCols = !allCols;
+        allColsBtn.classList.toggle('is-active', allCols);
+        allColsBtn.setAttribute('aria-pressed', allCols ? 'true' : 'false');
+        draw();
+      });
+    }
+
+    if (showMoreBtn) {
+      showMoreBtn.addEventListener('click', function () {
+        visibleLimit += PAGE_SIZE;
+        draw();
+      });
+    }
+
+    if (csvBtn) {
+      csvBtn.addEventListener('click', function () {
+        const headers = [
+          'State rank', 'District', 'Block', 'GP', 'GP code',
+          'Dropout risk %', 'Social rank', 'Hardship score', 'Hardship rank',
+          'Priority score', 'Priority level', 'Rank in district',
+          'Children 6-15', 'Children at risk'
+        ];
+        const rows = lastOrdered.map(function (g) {
+          return [
+            g.stateRank,
+            g.districtTitle,
+            g.blockTitle,
+            g.gpTitle,
+            g.gpCode,
+            g.likelyDropout.toFixed(2),
+            g.socialRank.toFixed(1),
+            Math.round(g.hardshipScore),
+            g.hardshipRank.toFixed(1),
+            g.priorityScore.toFixed(1),
+            g.priorityLevel,
+            g.rankInDistrict,
+            g.children6_15,
+            g.childrenAtRisk
+          ];
+        });
+        const suffix = activeDistrict === 'ALL' ? '' : '_' + activeDistrict.toLowerCase().replace(/[^a-z0-9]+/g, '_');
+        U.downloadCSV('maharashtra_all_gps' + suffix + '.csv', headers, rows);
+      });
+    }
   }
 
   global.FolioGeo = {

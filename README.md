@@ -2,9 +2,17 @@
 
 Interactive single-page editorial dashboard analyzing area-level socioeconomic dropout vulnerability across **27,665 Gram Panchayats**, **351 blocks**, and **34 districts** in Maharashtra.
 
+## Folder Structure
+
+- `dashboard/` — Self-contained static web application (`index.html`, `css/`, `js/`, `data/`, and `data/weights.html`).
+- `data_secc/` — Full SECC 2011 and Census 2011 CSV package (`SECC_*.csv`) and background documentation (`SECC_Data_Context.txt`).
+- `data_extra/` — Supplemental MGNREGA and cropping-pattern CSV datasets (`MGNREGA_by_GP_Maharashtra.csv`, `Crops_by_District_Maharashtra.csv`).
+- `data_udise/` — Multi-year UDISE school, enrolment, teacher, and facility archives (`2018-19` to `2025-26`).
+- `reference/` — Preserved earlier dashboard prototype (`secc dashboard v2/`), kept unchanged for reference.
+
 ## Highlights & Control Totals
 
-All headline metrics are computed directly from `data/SECC_GP_Ranking.csv`:
+All headline metrics are computed directly from `dashboard/data/SECC_GP_Ranking.csv`:
 
 - **GPs ranked:** 27,665 (across 34 districts and 351 blocks; 55 small GPs with `< 100` school-goers are unranked)
 - **Children aged 6–15:** 1,16,02,940
@@ -20,18 +28,16 @@ All headline metrics are computed directly from `data/SECC_GP_Ranking.csv`:
 4. **04 Key numbers** — Headline statewide totals
 5. **05 Geographic distribution of tiers** — 100% stacked region bar chart + sortable summary table
 6. **06 What a Top-priority GP looks like** — Paired horizontal median bars comparing Top vs Low (plus optional Middle) across 9 indicators with regional filters and dynamic gap headline
-7. **07 Risk profiling across regions** — Low (`<35%`), Moderate (`35–50%`), High (`>50%`) dropout bands with region filters
-8. **08 Decile trend** — Average Likely dropout % across Priority-score deciles
-9. **09 Children at risk by region** — Top-priority vs Other GPs (`Absolute` / `Share of total`)
-10. **10 District × driver heatmap & top blocks** — Sortable 34-district purple matrix + Top 15 blocks by count of Top-priority GPs
-11. **11 Distribution check** — 100-cell tier waffle + min/IQR/median/max horizontal bars
-12. **12 Correlating vulnerability with dropout** — 34-district Hardship vs Risk rate scatter with OLS trend & $R^2$
-13. **13 District index & Find a GP** — Searchable, filterable district table + 27,665-GP lookup (click any row to open the GP detail side panel)
-14. **14 MGNREGA work demand** — Tier medians, 27,466-GP Canvas scatter with spatial hover tooltips, and district CSV export
-15. **15 Cropping pattern vs dropout risk** — Selectable crop-share scatter with Spearman $\rho$ & district crop-mix bars
-16. **16 Method and sources** — Scoring methodology, parameters from `SECC_Method.csv` / `SECC_Weights.csv`, and **Try different weights →** ([`data/weights.html`](data/weights.html))
+7. **07 Risk profiling across regions** — Horizontal 100% stacked risk bands by region, top/bottom decile risk comparison, and highest-risk districts
+8. **08 District × driver heatmap & top blocks** — Sortable 34-district purple matrix + Top 15 blocks by count of Top-priority GPs
+9. **09 Correlating vulnerability with dropout** — 4-quadrant 34-district Hardship vs Dropout Risk bubble scatter
+10. **10 District index** — Searchable, filterable 34-district table (click any row to open the district drill-down side panel)
+11. **11 All GPs** — Searchable, sortable 27,665-GP directory with column toggle and CSV export
+12. **12 MGNREGA work demand** — Tier medians, 34-district bubble quadrant, and district MGNREGA summary table with CSV export
+13. **13 Cropping pattern vs dropout risk** — Selectable crop-share scatter with Spearman $\rho$ & district crop-mix bars
+14. **14 Method and sources** — Scoring methodology, parameters from `SECC_Method.csv` / `SECC_Weights.csv`, and **Try different weights →** ([`dashboard/data/weights.html`](dashboard/data/weights.html))
 
-## Bundled Datasets (`data/`)
+## Bundled Dashboard Datasets (`dashboard/data/`)
 
 - `SECC_GP_Ranking.csv` — Primary ranked GP dataset
 - `SECC_District_Summary.csv` — District validation totals
@@ -43,10 +49,10 @@ All headline metrics are computed directly from `data/SECC_GP_Ranking.csv`:
 
 ## Running Locally
 
-Because browsers restrict `fetch('./data/*.csv')` over `file://`, serve the repository over HTTP:
+Because browsers restrict `fetch('./data/*.csv')` over `file://`, serve the project root over HTTP:
 
 ```sh
 python3 -m http.server 8000
 ```
 
-Then open `http://localhost:8000` in your browser. Compatible with static hosting such as GitHub Pages.
+Then open `http://localhost:8000/dashboard/` in your browser (or serve inside `dashboard/` at `http://localhost:8000`). Compatible with static hosting such as GitHub Pages.
