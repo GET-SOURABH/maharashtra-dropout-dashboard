@@ -779,7 +779,7 @@
         pass: kpi.childrenAtRisk === 4952477
       });
       checks.push({
-        label: 'Priority tiers (Top / Middle / Low)',
+        label: 'Vulnerability levels (High / Medium / Low)',
         expected: '5,517 / 16,631 / 5,517',
         actual:
           U.formatIndianNumber(kpi.topGPs) + ' / ' +

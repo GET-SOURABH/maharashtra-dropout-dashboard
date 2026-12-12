@@ -35,7 +35,7 @@
       { key: 'avgDropout', label: 'Likely dropout %', numeric: true, min: 35, max: 56, fmt: function (v) { return v.toFixed(1) + '%'; } },
       { key: 'avgHardship', label: 'Hardship score', numeric: true, min: 0, max: 100, fmt: function (v) { return v.toFixed(1); } },
       { key: 'avgSocialRank', label: 'Social rank', numeric: true, min: 0, max: 100, fmt: function (v) { return v.toFixed(1); } },
-      { key: 'pctTop', label: '% Top-priority GPs', numeric: true, min: 0, max: 100, fmt: function (v) { return v.toFixed(1) + '%'; } },
+      { key: 'pctTop', label: '% High-vulnerability GPs', numeric: true, min: 0, max: 100, fmt: function (v) { return v.toFixed(1) + '%'; } },
       {
         key: 'stSharePct',
         label: '% ST share',
@@ -161,7 +161,7 @@
         { key: 'avgDropout', label: 'Likely dropout %', numeric: true, format: function (v) { return v.toFixed(2) + '%'; } },
         { key: 'avgHardship', label: 'Hardship score', numeric: true, format: function (v) { return v.toFixed(2); } },
         { key: 'avgSocialRank', label: 'Social rank', numeric: true, format: function (v) { return v.toFixed(2); } },
-        { key: 'pctTop', label: '% Top GPs', numeric: true, format: function (v) { return v.toFixed(2) + '%'; } },
+        { key: 'pctTop', label: '% High GPs', numeric: true, format: function (v) { return v.toFixed(2) + '%'; } },
         { key: 'stSharePct', label: '% ST share', numeric: true, format: function (v) { return v === null ? 'N/A' : v.toFixed(2) + '%'; } }
       ],
       store.districtAggs,
@@ -465,8 +465,8 @@
           return wrap;
         }
       },
-      { key: 'top', label: 'Top-priority GPs', numeric: true, format: function (v) { return U.formatIndianNumber(v); } },
-      { key: 'topRiskChildren', label: 'At risk in Top GPs', numeric: true, format: function (v) { return U.formatIndianNumber(v); } },
+      { key: 'top', label: 'High-vulnerability GPs', numeric: true, format: function (v) { return U.formatIndianNumber(v); } },
+      { key: 'topRiskChildren', label: 'At risk in High GPs', numeric: true, format: function (v) { return U.formatIndianNumber(v); } },
       { key: 'avgHardship', label: 'Avg hardship', numeric: true, format: function (v) { return v.toFixed(1); } }
     ];
 
@@ -504,7 +504,7 @@
     });
     csvBtn.addEventListener('click', function () {
       const rows = getFiltered();
-      const headers = ['District', 'Region', 'GPs', 'Children 6-15', 'Children at risk', 'Risk rate %', 'Top-priority GPs', 'Children at risk in Top GPs', 'Avg hardship'];
+      const headers = ['District', 'Region', 'GPs', 'Children 6-15', 'Children at risk', 'Risk rate %', 'High-vulnerability GPs', 'Children at risk in High GPs', 'Avg hardship'];
       const arr = rows.map(function (d) {
         return [d.districtTitle, d.region, d.gps, d.children6_15, d.childrenAtRisk, d.riskRate.toFixed(2), d.top, d.topRiskChildren, d.avgHardship.toFixed(2)];
       });
@@ -519,7 +519,7 @@
         { key: 'children6_15', label: 'Children 6–15', numeric: true, format: function (v) { return U.formatIndianNumber(v); } },
         { key: 'childrenAtRisk', label: 'Children at risk', numeric: true, format: function (v) { return U.formatIndianNumber(v); } },
         { key: 'riskRate', label: 'Risk rate %', numeric: true, format: function (v) { return U.formatPct(v, 1); } },
-        { key: 'top', label: 'Top GPs', numeric: true, format: function (v) { return U.formatIndianNumber(v); } }
+        { key: 'top', label: 'High GPs', numeric: true, format: function (v) { return U.formatIndianNumber(v); } }
       ],
       store.regionAggs,
       { defaultSort: 'childrenAtRisk', defaultDir: 'desc' }
@@ -574,7 +574,7 @@
       kpisHost.appendChild(cell);
     });
 
-    // 2. Chart 12A — % households given work bars (Top / Middle / Low)
+    // 2. Chart 10A — % households given work bars (High / Medium / Low)
     const barsStage = document.getElementById('sec12-bars-stage');
     barsStage.innerHTML = '';
     const W1 = 440;
@@ -582,12 +582,12 @@
     const padL1 = 46;
     const padR1 = 22;
     const padT1 = 28;
-    const padB1 = 52;
+    const padB1 = 58;
     const plotW1 = W1 - padL1 - padR1;
     const plotH1 = H1 - padT1 - padB1;
     const yMax1 = 18;
 
-    const svg1 = U.svgEl('svg', { viewBox: '0 0 ' + W1 + ' ' + H1, role: 'img', 'aria-label': 'Median % households given MGNREGA work by priority tier' });
+    const svg1 = U.svgEl('svg', { viewBox: '0 0 ' + W1 + ' ' + H1, role: 'img', 'aria-label': 'Median % households given MGNREGA work by vulnerability level' });
 
     [0, 5, 10, 15].forEach(function (t) {
       const y = padT1 + plotH1 - (t / yMax1) * plotH1;
@@ -610,7 +610,8 @@
       const h = (tm.medPctWork / yMax1) * plotH1;
       const bx = padL1 + bgap1 * (idx + 1) + bw1 * idx;
       const by = padT1 + plotH1 - h;
-      const lbl = tm.tier === 'Top priority' ? 'Top priority' : (tm.tier === 'Middle' ? 'Middle' : 'Low priority');
+      const fullLbl = U.tierLabel(tm.tier);
+      const shortLbl = U.tierShortLabel(tm.tier);
 
       const rect = U.svgEl('rect', {
         x: bx, y: by, width: bw1, height: h,
@@ -618,7 +619,7 @@
       });
       U.bindTooltip(rect, function () {
         return {
-          title: tm.tier + ' — MGNREGA work demand',
+          title: fullLbl + ' — MGNREGA work demand',
           rows: [
             ['% households given work', tm.medPctWork.toFixed(1) + '%'],
             ['Workdays per household', tm.medPersondays.toFixed(1)],
@@ -636,12 +637,17 @@
       }, tm.medPctWork.toFixed(1) + '%'));
 
       svg1.appendChild(U.svgEl('text', {
-        x: bx + bw1 / 2, y: padT1 + plotH1 + 18,
-        fill: 'var(--ink)', 'font-size': '11.5', 'font-weight': '600', 'text-anchor': 'middle'
-      }, lbl));
+        x: bx + bw1 / 2, y: padT1 + plotH1 + 15,
+        fill: 'var(--ink)', 'font-size': '11.2', 'font-weight': '600', 'text-anchor': 'middle'
+      }, shortLbl));
 
       svg1.appendChild(U.svgEl('text', {
-        x: bx + bw1 / 2, y: padT1 + plotH1 + 33,
+        x: bx + bw1 / 2, y: padT1 + plotH1 + 27,
+        fill: 'var(--ink)', 'font-size': '10.2', 'font-weight': '500', 'text-anchor': 'middle'
+      }, 'vulnerability'));
+
+      svg1.appendChild(U.svgEl('text', {
+        x: bx + bw1 / 2, y: padT1 + plotH1 + 42,
         fill: 'var(--muted)', 'font-size': '9.5', 'text-anchor': 'middle', class: 'mono'
       }, U.formatIndianNumber(tm.count) + ' GPs'));
     });
@@ -651,7 +657,7 @@
     U.renderTable(
       document.getElementById('sec12a-table-wrap'),
       [
-        { key: 'tier', label: 'Priority tier' },
+        { key: 'tier', label: 'Vulnerability level', render: function (tm) { return U.tierLabel(tm.tier); } },
         { key: 'count', label: 'Matched GPs', numeric: true, format: function (v) { return U.formatIndianNumber(v); } },
         { key: 'medPctWork', label: '% households given work', numeric: true, format: function (v) { return v.toFixed(1) + '%'; } },
         { key: 'medPersondays', label: 'Workdays per household', numeric: true, format: function (v) { return v.toFixed(1); } },
@@ -948,7 +954,7 @@
         }
       },
       { key: 'med100Days', label: 'Households with full 100 days (per GP)', numeric: true, format: function (v) { return v.toFixed(1) + ' households'; } },
-      { key: 'topGPs', label: 'Top-priority GPs', numeric: true, format: function (v) { return U.formatIndianNumber(v); } },
+      { key: 'topGPs', label: 'High-vulnerability GPs', numeric: true, format: function (v) { return U.formatIndianNumber(v); } },
       {
         key: 'isGap',
         label: 'Gap',
@@ -1024,7 +1030,7 @@
           'Households getting work',
           'Days of work per household (of 100)',
           'Households with full 100 days (per GP)',
-          'Top-priority GPs',
+          'High-vulnerability GPs',
           'Gap'
         ],
         rows.map(function (d) {
@@ -1306,7 +1312,7 @@
       checksNote.innerHTML = '';
       checksNote.appendChild(U.htmlEl('strong', '', 'Checks:'));
       checksNote.appendChild(
-        document.createTextNode(' Top / Middle / Low = 20 / 60 / 20% of GPs within every district. For most GPs, Likely dropout % falls between ')
+        document.createTextNode(' High / Medium / Low = 20 / 60 / 20% of GPs within every district. For most GPs, Likely dropout % falls between ')
       );
       checksNote.appendChild(U.htmlEl('code', '', d.q1.toFixed(1) + '%'));
       checksNote.appendChild(document.createTextNode(' and '));

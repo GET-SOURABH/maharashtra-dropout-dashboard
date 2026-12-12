@@ -216,7 +216,7 @@
       applyZoomScaleStyles(currentTransform.k, true);
 
       const scopeTitle = activeDistrict === 'ALL' ? 'Maharashtra' : U.toTitleCase(activeDistrict);
-      const filterDesc = activeMode === 'top' ? ' (Top priority only)' : '';
+      const filterDesc = activeMode === 'top' ? ' (High vulnerability only)' : '';
       captionEl.textContent = 'FIG. 02 — Spatial distribution of ranked GPs in ' + scopeTitle + filterDesc;
       sourceEl.textContent =
         'Source: dashboard/data/geo.js + dashboard/data/data.js · ' + U.formatIndianNumber(activePts.length) + ' mapped GPs shown';
@@ -267,7 +267,7 @@
       hoverRing.attr('cx', g._px).attr('cy', g._py).attr('visibility', 'visible');
       U.showTooltip(event, g.gpTitle + ' GP', [
         ['Block / District', g.blockTitle + ', ' + g.districtTitle],
-        ['Priority level', g.priorityLevel + ' (#' + U.formatIndianNumber(g.stateRank) + ')'],
+        ['Vulnerability level', U.tierLabel(g.priorityLevel) + ' (#' + U.formatIndianNumber(g.stateRank) + ')'],
         ['Likely dropout %', g.likelyDropout.toFixed(1) + '%'],
         ['Children at risk', U.formatIndianNumber(g.childrenAtRisk)],
         ['Action', 'Click for full working']
@@ -369,7 +369,7 @@
         { key: 'region', label: 'Region' },
         { key: 'gps', label: 'Ranked GPs', numeric: true, format: function (v) { return U.formatIndianNumber(v); } },
         { key: 'mapped', label: 'Mapped GPs', numeric: true, format: function (v) { return U.formatIndianNumber(v); } },
-        { key: 'top', label: 'Top-priority GPs', numeric: true, format: function (v) { return U.formatIndianNumber(v); } },
+        { key: 'top', label: 'High-vulnerability GPs', numeric: true, format: function (v) { return U.formatIndianNumber(v); } },
         { key: 'childrenAtRisk', label: 'Children at risk', numeric: true, format: function (v) { return U.formatIndianNumber(v); } }
       ],
       tableRows,
@@ -413,8 +413,8 @@
         .slice(0, 10);
 
       captionEl.textContent = scope === 'ALL'
-        ? 'FIG. 03 — Top 10 highest-priority Gram Panchayats statewide'
-        : 'FIG. 03 — Top 10 highest-priority Gram Panchayats in ' + U.toTitleCase(scope);
+        ? 'FIG. 03 — Top 10 highest-vulnerability Gram Panchayats statewide'
+        : 'FIG. 03 — Top 10 highest-vulnerability Gram Panchayats in ' + U.toTitleCase(scope);
 
       U.renderTable(
         stage,
@@ -502,7 +502,7 @@
   }
 
   /* ========================================================================
-     SECTION 08B — Blocks With the Most Top-Priority GPs
+     SECTION 06B — Blocks With the Most High-Vulnerability GPs
      ======================================================================== */
   function renderSection08Blocks(store) {
     const stage = document.getElementById('sec08-blocks-stage');
@@ -535,12 +535,12 @@
 
       const top15 = filtered.slice(0, 15);
       const scopeLabel = scope === 'ALL' ? 'Maharashtra' : U.toTitleCase(scope);
-      captionEl.textContent = 'FIG. 06B — Top ' + top15.length + ' blocks by Top-priority GPs (' + scopeLabel + ')';
-      sourceEl.textContent = 'Source: SECC_GP_Ranking.csv · ' + filtered.length + ' blocks with Top-priority GPs';
+      captionEl.textContent = 'FIG. 06B — Top ' + top15.length + ' blocks by High-vulnerability GPs (' + scopeLabel + ')';
+      sourceEl.textContent = 'Source: SECC_GP_Ranking.csv · ' + filtered.length + ' blocks with High-vulnerability GPs';
 
       stage.innerHTML = '';
       if (top15.length === 0) {
-        stage.appendChild(U.htmlEl('p', 'muted-note', 'No Top-priority GPs in this selection.'));
+        stage.appendChild(U.htmlEl('p', 'muted-note', 'No High-vulnerability GPs in this selection.'));
       } else {
         const W = 640;
         const padL = scope === 'ALL' ? 196 : 148;
@@ -551,7 +551,7 @@
         const plotW = W - padL - padR;
         const maxTop = Math.max.apply(null, top15.map(function (b) { return b.topGPs; }));
 
-        const svg = U.svgEl('svg', { viewBox: '0 0 ' + W + ' ' + H, role: 'img', 'aria-label': 'Top 15 blocks by count of Top-priority GPs' });
+        const svg = U.svgEl('svg', { viewBox: '0 0 ' + W + ' ' + H, role: 'img', 'aria-label': 'Top 15 blocks by count of High-vulnerability GPs' });
 
         top15.forEach(function (b, idx) {
           const y = padT + idx * rowH;
@@ -569,9 +569,9 @@
             return {
               title: b.blockTitle + ' block (' + b.districtTitle + ')',
               rows: [
-                ['Top-priority GPs', b.topGPs + ' of ' + b.gps + ' GPs (' + ((b.topGPs / b.gps) * 100).toFixed(1) + '%)'],
+                ['High-vulnerability GPs', b.topGPs + ' of ' + b.gps + ' GPs (' + ((b.topGPs / b.gps) * 100).toFixed(1) + '%)'],
                 ['Children at risk (block total)', U.formatIndianNumber(b.childrenAtRisk)],
-                ['At risk in Top-priority GPs', U.formatIndianNumber(b.topRiskChildren)],
+                ['At risk in High-vulnerability GPs', U.formatIndianNumber(b.topRiskChildren)],
                 ['Children 6–15 in block', U.formatIndianNumber(b.children6_15)]
               ]
             };
@@ -592,10 +592,10 @@
         [
           { key: 'blockTitle', label: 'Block' },
           { key: 'districtTitle', label: 'District' },
-          { key: 'topGPs', label: 'Top-priority GPs', numeric: true, format: function (v) { return U.formatIndianNumber(v); } },
+          { key: 'topGPs', label: 'High-vulnerability GPs', numeric: true, format: function (v) { return U.formatIndianNumber(v); } },
           { key: 'gps', label: 'Total GPs', numeric: true, format: function (v) { return U.formatIndianNumber(v); } },
           { key: 'childrenAtRisk', label: 'Block children at risk', numeric: true, format: function (v) { return U.formatIndianNumber(v); } },
-          { key: 'topRiskChildren', label: 'At risk in Top GPs', numeric: true, format: function (v) { return U.formatIndianNumber(v); } }
+          { key: 'topRiskChildren', label: 'At risk in High GPs', numeric: true, format: function (v) { return U.formatIndianNumber(v); } }
         ],
         filtered,
         { defaultSort: 'topGPs', defaultDir: 'desc' }
@@ -655,9 +655,7 @@
     let acActiveIdx = -1;
 
     function shortTierLabel(level) {
-      if (level === 'Top priority') return 'Top';
-      if (level === 'Middle') return 'Middle';
-      return 'Low';
+      return U.tierShortLabel(level);
     }
 
     function tierClass(level) {
@@ -833,7 +831,7 @@
 
     const tierSortMap = { 'Top priority': 1, 'Middle': 2, 'Low priority': 3 };
     const colPriorityRender = function (g) {
-      return U.htmlEl('span', tierClass(g.priorityLevel), g.priorityLevel);
+      return U.htmlEl('span', tierClass(g.priorityLevel), U.tierLabel(g.priorityLevel));
     };
 
     const COLS_DEFAULT = [
@@ -843,7 +841,7 @@
       { key: 'districtTitle', label: 'District' },
       { key: 'likelyDropout', label: 'Dropout risk %', numeric: true, format: function (v) { return v.toFixed(1) + '%'; } },
       { key: 'hardshipScore', label: 'Hardship score', numeric: true, format: function (v) { return String(Math.round(v)); } },
-      { key: 'priorityLevel', label: 'Priority level', sortValue: function (g) { return tierSortMap[g.priorityLevel] || 9; }, render: colPriorityRender },
+      { key: 'priorityLevel', label: 'Vulnerability level', sortValue: function (g) { return tierSortMap[g.priorityLevel] || 9; }, render: colPriorityRender },
       { key: 'childrenAtRisk', label: 'Children at risk', numeric: true, format: function (v) { return U.formatIndianNumber(v); } }
     ];
 
@@ -858,7 +856,7 @@
       { key: 'hardshipScore', label: 'Hardship score', numeric: true, format: function (v) { return String(Math.round(v)); } },
       { key: 'hardshipRank', label: 'Hardship rank', numeric: true, format: function (v) { return v.toFixed(1); } },
       { key: 'priorityScore', label: 'Priority score', numeric: true, format: function (v) { return v.toFixed(1); } },
-      { key: 'priorityLevel', label: 'Priority level', sortValue: function (g) { return tierSortMap[g.priorityLevel] || 9; }, render: colPriorityRender },
+      { key: 'priorityLevel', label: 'Vulnerability level', sortValue: function (g) { return tierSortMap[g.priorityLevel] || 9; }, render: colPriorityRender },
       { key: 'rankInDistrict', label: 'Rank in district', numeric: true, format: function (v) { return '#' + U.formatIndianNumber(v); } },
       { key: 'children6_15', label: 'Children 6–15', numeric: true, format: function (v) { return U.formatIndianNumber(v); } },
       { key: 'childrenAtRisk', label: 'Children at risk', numeric: true, format: function (v) { return U.formatIndianNumber(v); } }
@@ -1139,7 +1137,7 @@
         const headers = [
           'State rank', 'District', 'Block', 'GP', 'GP code',
           'Dropout risk %', 'Social rank', 'Hardship score', 'Hardship rank',
-          'Priority score', 'Priority level', 'Rank in district',
+          'Priority score', 'Vulnerability level', 'Rank in district',
           'Children 6-15', 'Children at risk'
         ];
         const rows = lastOrdered.map(function (g) {
@@ -1154,7 +1152,7 @@
             Math.round(g.hardshipScore),
             g.hardshipRank.toFixed(1),
             g.priorityScore.toFixed(1),
-            g.priorityLevel,
+            U.tierLabel(g.priorityLevel),
             g.rankInDistrict,
             g.children6_15,
             g.childrenAtRisk

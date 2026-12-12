@@ -1,14 +1,12 @@
 <!DOCTYPE html>
 <html lang="en" data-theme="light">
-
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Try Different Weights — Maharashtra School Dropout Assessment</title>
-  <link rel="stylesheet" href="../css/styles.css?v=20261212b">
-  <link rel="stylesheet" href="../css/weights.css?v=20261212b">
+  <link rel="stylesheet" href="../css/styles.css?v=20261212e">
+  <link rel="stylesheet" href="../css/weights.css?v=20261212e">
 </head>
-
 <body>
   <header class="topbar">
     <div class="topbar-inner">
@@ -28,8 +26,7 @@
 
   <div class="wi-banner" id="w-banner" hidden>
     <div class="wi-banner-inner">
-      <span><strong>Custom weights active.</strong> Comparing live recalculated tiers against the baseline SECC
-        ranking.</span>
+      <span><strong>Custom weights active.</strong> Comparing live recalculated tiers against the baseline SECC ranking.</span>
       <button type="button" class="square-btn" id="w-banner-reset">Reset to baseline</button>
     </div>
   </div>
@@ -39,10 +36,8 @@
       <div class="sec-eyebrow">SENSITIVITY ANALYSIS — TRY DIFFERENT WEIGHTS</div>
       <h1 class="sec-title">What if we change the weights?</h1>
       <p class="sec-lead" style="margin-bottom:0;">
-        Adjust the balance between Social vulnerability and Family hardship, or tune the 7 SECC hardship indicator
-        weights (0–3).
-        Every map point, top-10 GP, mover list, and block count recalculates in real time against the 27,665 baseline
-        GPs.
+        Adjust the balance between Social vulnerability and Family hardship, or tune the 7 SECC hardship indicator weights (0–3).
+        Every map point, top-10 GP, mover list, and block count recalculates in real time against the 27,665 baseline GPs.
       </p>
     </section>
 
@@ -59,8 +54,7 @@
           <div class="wi-q">1. Social vs Hardship balance</div>
           <div class="wi-bal-row">
             <span>Social</span>
-            <input type="range" id="w-bal" min="0" max="100" step="10" value="50"
-              aria-label="Social vs family hardship weight slider">
+            <input type="range" id="w-bal" min="0" max="100" step="10" value="50" aria-label="Social vs family hardship weight slider">
             <span>Hardship</span>
           </div>
           <div class="wi-bal-val" id="w-bal-val">Equal (50% Social · 50% Hardship)</div>
@@ -72,8 +66,7 @@
           <div id="w-signs"></div>
         </div>
 
-        <div
-          style="border-top:1px solid var(--hairline); padding-top:14px; display:flex; flex-direction:column; gap:10px;">
+        <div style="border-top:1px solid var(--hairline); padding-top:14px; display:flex; flex-direction:column; gap:10px;">
           <div class="mono" id="w-result" style="font-size:0.78rem; color:var(--muted);">Showing baseline ranking.</div>
           <button type="button" class="square-btn" id="w-reset" hidden>Reset to baseline</button>
         </div>
@@ -83,22 +76,22 @@
         <div class="kpi-row" id="wi-kpis">
           <div class="kpi-cell">
             <div class="kpi-value" id="k-top">—</div>
-            <div class="kpi-label">Top-priority GPs</div>
+            <div class="kpi-label">High-vulnerability GPs</div>
             <div class="kpi-sub" id="k-top-d">Baseline</div>
           </div>
           <div class="kpi-cell">
             <div class="kpi-value" id="k-kids">—</div>
-            <div class="kpi-label">At-risk children in Top GPs</div>
+            <div class="kpi-label">At-risk children in High GPs</div>
             <div class="kpi-sub" id="k-kids-d">Baseline</div>
           </div>
           <div class="kpi-cell">
             <div class="kpi-value" id="k-in" style="color:var(--tier-top);">0</div>
-            <div class="kpi-label">Moved into Top priority</div>
+            <div class="kpi-label">Moved into High vulnerability</div>
             <div class="kpi-sub">New entrants vs baseline</div>
           </div>
           <div class="kpi-cell">
             <div class="kpi-value" id="k-out" style="color:var(--accent);">0</div>
-            <div class="kpi-label">Moved out of Top priority</div>
+            <div class="kpi-label">Moved out of High vulnerability</div>
             <div class="kpi-sub">Replaced from baseline top 20%</div>
           </div>
         </div>
@@ -107,18 +100,16 @@
           <div class="sec-eyebrow">MAP RECALCULATION</div>
           <h2>Where are the priority GPs now?</h2>
           <div class="legend-inline">
-            <span><i class="swatch dot" style="background: var(--tier-top)"></i> Top priority</span>
-            <span><i class="swatch dot" style="background: var(--tier-mid)"></i> Middle</span>
-            <span><i class="swatch dot" style="background: var(--tier-low)"></i> Low priority</span>
-            <span><i class="swatch dot" style="background: transparent; border:2px solid var(--ink);"></i> Moved into
-              Top</span>
+            <span><i class="swatch dot" style="background: var(--tier-top)"></i> High vulnerability</span>
+            <span><i class="swatch dot" style="background: var(--tier-mid)"></i> Medium vulnerability</span>
+            <span><i class="swatch dot" style="background: var(--tier-low)"></i> Low vulnerability</span>
+            <span><i class="swatch dot" style="background: transparent; border:2px solid var(--ink);"></i> Moved into High</span>
           </div>
           <div class="chart-stage map-stage" id="c-map"></div>
           <div class="fig-footer">
             <div class="fig-meta">
               <span class="fig-caption">FIG. W1 — Live spatial tier shift under custom weights</span>
-              <span class="fig-source mono">Source: dashboard/data/data.js + dashboard/data/factors.js +
-                dashboard/data/geo.js</span>
+              <span class="fig-source mono">Source: dashboard/data/data.js + dashboard/data/factors.js + dashboard/data/geo.js</span>
             </div>
           </div>
         </section>
@@ -132,13 +123,13 @@
 
         <section class="wi-sec">
           <div class="sec-eyebrow">MOVERS</div>
-          <h2>Which GPs moved in or out of Top priority?</h2>
+          <h2>Which GPs moved in or out of High vulnerability?</h2>
           <div class="wi-movers-grid" id="w-movers"></div>
         </section>
 
         <section class="wi-sec">
           <div class="sec-eyebrow">BLOCK IMPACT</div>
-          <h2>Top-priority GPs per block (bar = custom, tick = baseline)</h2>
+          <h2>High-vulnerability GPs per block (bar = custom, tick = baseline)</h2>
           <div class="chart-stage" id="c-blocks"></div>
         </section>
       </div>
@@ -166,8 +157,7 @@
   <script defer src="data.js?v=20261209d"></script>
   <script defer src="factors.js?v=20261209d"></script>
   <script defer src="geo.js?v=20261209d"></script>
-  <script defer src="../js/utils.js?v=20261212b"></script>
-  <script defer src="../js/weights-app.js?v=20261212b"></script>
+  <script defer src="../js/utils.js?v=20261212e"></script>
+  <script defer src="../js/weights-app.js?v=20261212e"></script>
 </body>
-
 </html>

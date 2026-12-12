@@ -22,7 +22,7 @@
           <a href="#sec-01" class="nav-pill is-active" data-sec="01" title="01 · Overview">01</a>
           <a href="#sec-02" class="nav-pill" data-sec="02" title="02 · Priority map">02</a>
           <a href="#sec-03" class="nav-pill" data-sec="03" title="03 · First 10 GPs">03</a>
-          <a href="#sec-04" class="nav-pill" data-sec="04" title="04 · What a Top-priority GP looks like">04</a>
+          <a href="#sec-04" class="nav-pill" data-sec="04" title="04 · What a high-vulnerability GP looks like">04</a>
           <a href="#sec-05" class="nav-pill" data-sec="05" title="05 · Risk profiling">05</a>
           <a href="#sec-06" class="nav-pill" data-sec="06" title="06 · District heatmap">06</a>
           <a href="#sec-07" class="nav-pill" data-sec="07" title="07 · Hardship vs dropout">07</a>
@@ -89,11 +89,11 @@
       </div>
 
       <div class="drawer-block">
-        <h3 class="drawer-heading">Priority &amp; Region Legend</h3>
+        <h3 class="drawer-heading">Vulnerability &amp; Region Legend</h3>
         <div class="legend-grid">
-          <div class="legend-item"><span class="swatch" style="background: var(--tier-top)"></span>Top priority (20%)</div>
-          <div class="legend-item"><span class="swatch" style="background: var(--tier-mid)"></span>Middle (60%)</div>
-          <div class="legend-item"><span class="swatch" style="background: var(--tier-low)"></span>Low priority (20%)</div>
+          <div class="legend-item"><span class="swatch" style="background: var(--tier-top)"></span>High vulnerability (20%)</div>
+          <div class="legend-item"><span class="swatch" style="background: var(--tier-mid)"></span>Medium vulnerability (60%)</div>
+          <div class="legend-item"><span class="swatch" style="background: var(--tier-low)"></span>Low vulnerability (20%)</div>
         </div>
         <div class="legend-grid" style="margin-top: 12px;">
           <div class="legend-item"><span class="swatch" style="background: var(--reg-konkan)"></span>Konkan</div>
@@ -110,7 +110,7 @@
           <li><a href="#sec-01">01 · Overview</a></li>
           <li><a href="#sec-02">02 · Where are the priority GPs?</a></li>
           <li><a href="#sec-03">03 · Start here: the 10 GPs to visit first</a></li>
-          <li><a href="#sec-04">04 · What a Top-priority GP looks like</a></li>
+          <li><a href="#sec-04">04 · What a high-vulnerability GP looks like</a></li>
           <li><a href="#sec-05">05 · Risk profiling across regions</a></li>
           <li><a href="#sec-06">06 · District × driver heatmap &amp; top blocks</a></li>
           <li><a href="#sec-07">07 · Correlating vulnerability with dropout</a></li>
@@ -142,7 +142,7 @@
       <div class="sec-grid">
         <div class="sec-text">
           <h1 class="sec-title">Maharashtra — School Dropout Vulnerability Assessment</h1>
-          <p class="sec-callout-line" id="sec01-top-callout">Focusing on 5,517 Top GPs (20%) reaches 21.3% of at-risk children.</p>
+          <p class="sec-callout-line" id="sec01-top-callout">Focusing on 5,517 High-vulnerability GPs (20%) reaches 21.3% of at-risk children.</p>
           <p class="sec-lead">
             An area-level socioeconomic priority index across 27,665 Gram Panchayats, 351 blocks, and 34 districts,
             combining Census 2011 educational attainment, SC/ST composition, and seven SECC 2011 household hardship signs.
@@ -154,7 +154,7 @@
             </p>
             <p>
               <strong>400-unit matrix.</strong> Each square on the right represents roughly 29,000 children aged 6–15
-              (1.16 crore ÷ 400). Switch views to inspect dropout risk, Top-GP reach, regions, and top 5 districts.
+              (1.16 crore ÷ 400). Switch views to inspect dropout risk, High-GP reach, regions, and top 5 districts.
             </p>
           </div>
         </div>
@@ -164,7 +164,7 @@
             <div class="toggle-group" id="sec01-toggle" role="group" aria-label="Unit matrix grouping">
               <button type="button" class="toggle-btn is-active" data-mode="all">All children</button>
               <button type="button" class="toggle-btn" data-mode="at-risk">At risk</button>
-              <button type="button" class="toggle-btn" data-mode="top-gps">In Top GPs</button>
+              <button type="button" class="toggle-btn" data-mode="top-gps">In High GPs</button>
               <button type="button" class="toggle-btn" data-mode="region">By region</button>
               <button type="button" class="toggle-btn" data-mode="top-districts">Top 5 districts</button>
             </div>
@@ -195,7 +195,7 @@
           <h2 class="sec-title">Where are the priority GPs?</h2>
           <p class="sec-lead">
             Every mapped Gram Panchayat plotted inside Maharashtra's 34 districts and Census 2011 block boundaries,
-            coloured by within-district priority tier.
+            coloured by within-district vulnerability level.
           </p>
           <div class="note-cols">
             <p>
@@ -203,7 +203,7 @@
               at any dot to read its dropout estimate, or click any GP to open its full calculation panel.
             </p>
             <p>
-              <strong>Geographic framing.</strong> Top-priority red GPs cluster strongly in Nandurbar, Palghar,
+              <strong>Geographic framing.</strong> High-vulnerability red GPs cluster strongly in Nandurbar, Palghar,
               Nashik's northern blocks, Melghat (Amravati), and eastern Gadchiroli, alongside pockets in every district.
             </p>
           </div>
@@ -213,7 +213,7 @@
           <div class="chart-controls">
             <div class="toggle-group" id="sec02-mode-toggle" role="group" aria-label="Map filter mode">
               <button type="button" class="toggle-btn is-active" data-mode="all">All</button>
-              <button type="button" class="toggle-btn" data-mode="top">Top priority only</button>
+              <button type="button" class="toggle-btn" data-mode="top">High vulnerability only</button>
               <button type="button" class="toggle-btn" data-mode="district">By district</button>
             </div>
             <div class="panel-controls">
@@ -227,9 +227,9 @@
           </div>
 
           <div class="legend-inline">
-            <span><i class="swatch dot" style="background: var(--tier-top)"></i> Top priority</span>
-            <span><i class="swatch dot" style="background: var(--tier-mid)"></i> Middle</span>
-            <span><i class="swatch dot" style="background: var(--tier-low)"></i> Low priority</span>
+            <span><i class="swatch dot" style="background: var(--tier-top)"></i> High vulnerability</span>
+            <span><i class="swatch dot" style="background: var(--tier-mid)"></i> Medium vulnerability</span>
+            <span><i class="swatch dot" style="background: var(--tier-low)"></i> Low vulnerability</span>
             <span class="mono muted-note" id="sec02-map-status">Click any dot for full score working</span>
           </div>
 
@@ -282,7 +282,7 @@
 
           <div class="fig-footer">
             <div class="fig-meta">
-              <span class="fig-caption" id="sec03-caption">FIG. 03 — Top 10 highest-priority Gram Panchayats statewide</span>
+              <span class="fig-caption" id="sec03-caption">FIG. 03 — Top 10 highest-vulnerability Gram Panchayats statewide</span>
               <span class="fig-source mono">Source: SECC_GP_Ranking.csv · n = 27,665 ranked GPs</span>
             </div>
             <button type="button" class="table-toggle-btn" data-target="sec03-table-wrap">Show data table ↓</button>
@@ -292,27 +292,27 @@
       </div>
     </section>
 
-    <!-- 04 WHAT A TOP-PRIORITY GP LOOKS LIKE -->
-    <section class="folio-section" id="sec-04" data-sec="04" data-sec-name="What a Top-priority GP looks like">
-      <div class="sec-eyebrow">04 — WHAT A TOP-PRIORITY GP LOOKS LIKE</div>
+    <!-- 04 WHAT A HIGH-VULNERABILITY GP LOOKS LIKE -->
+    <section class="folio-section" id="sec-04" data-sec="04" data-sec-name="What a high-vulnerability GP looks like">
+      <div class="sec-eyebrow">04 — WHAT A HIGH-VULNERABILITY GP LOOKS LIKE</div>
       <div class="sec-grid">
         <div class="sec-text">
-          <h2 class="sec-title" id="sec06-headline">In Top GPs, 91.5% of top earners make under ₹5,000/month, vs 59.3% in Low GPs.</h2>
+          <h2 class="sec-title" id="sec06-headline">In high-vulnerability GPs, 91.5% of households earn under ₹5,000/month, vs 59.3% in low-vulnerability GPs.</h2>
           <div class="note-cols">
             <p>
-              <strong>How priority is set:</strong> each GP gets a social rank and a hardship rank. Priority is their
-              average. The top 20% in each district = Top priority.
+              <strong>How levels are set:</strong> each GP gets a social rank and a hardship rank. Priority is their
+              average. The top 20% in each district = High vulnerability.
             </p>
             <p>
-              <strong>How to read this:</strong> these are typical (median) values for each group, so you can see what
-              "high risk" means on the ground.
+              <strong>How to read this:</strong> these show typical values (median; mean for ST share) for each group,
+              so you can see what high vulnerability looks like on the ground.
             </p>
           </div>
         </div>
 
         <div class="sec-visual">
           <div class="chart-controls">
-            <div class="toggle-group" id="sec06-region-toggle" role="group" aria-label="Filter medians by region">
+            <div class="toggle-group" id="sec06-region-toggle" role="group" aria-label="Filter values by region">
               <button type="button" class="toggle-btn is-active" data-region="All">All</button>
               <button type="button" class="toggle-btn" data-region="Vidarbha">Vidarbha</button>
               <button type="button" class="toggle-btn" data-region="Marathwada">Marathwada</button>
@@ -320,20 +320,20 @@
               <button type="button" class="toggle-btn" data-region="North Maharashtra">North</button>
               <button type="button" class="toggle-btn" data-region="Konkan">Konkan</button>
             </div>
-            <button type="button" class="square-btn" id="sec06-show-middle" aria-pressed="false">Show Middle</button>
+            <button type="button" class="square-btn is-active" id="sec06-show-middle" aria-pressed="true">Show Medium</button>
           </div>
 
           <div class="legend-inline" id="sec06-legend">
-            <span><i class="swatch" style="background: var(--tier-top)"></i> Top priority</span>
-            <span id="sec06-mid-legend" hidden><i class="swatch" style="background: var(--tier-mid)"></i> Middle</span>
-            <span><i class="swatch" style="background: var(--tier-low)"></i> Low priority</span>
+            <span><i class="swatch" style="background: var(--tier-top)"></i> High vulnerability</span>
+            <span id="sec06-mid-legend"><i class="swatch" style="background: var(--tier-mid)"></i> Medium vulnerability</span>
+            <span><i class="swatch" style="background: var(--tier-low)"></i> Low vulnerability</span>
           </div>
 
           <div class="chart-stage" id="sec06-stage"></div>
 
           <div class="fig-footer">
             <div class="fig-meta">
-              <span class="fig-caption">FIG. 04 — Median value of each indicator, Top vs Low priority GPs</span>
+              <span class="fig-caption">FIG. 04 — Indicator values by vulnerability level (median; mean for ST share)</span>
               <span class="fig-source mono" id="sec06-source">Source: factors.js, SECC_Calc_GP.csv, SECC_GP_Ranking.csv · n = 27,665</span>
             </div>
             <button type="button" class="table-toggle-btn" data-target="sec06-table-wrap">Show data table ↓</button>
@@ -354,7 +354,7 @@
           </p>
           <div class="note-cols">
             <p>
-              <strong>Why this matters:</strong> "Top priority" = top 20% within each district, so every district gets
+              <strong>Why this matters:</strong> "High vulnerability" = top 20% within each district, so every district gets
               the same share. This chart uses one fixed cut-off for the whole state, so it shows which regions are
               actually worse off.
             </p>
@@ -397,7 +397,7 @@
         <h2 class="sec-title">Vulnerability drivers across all 34 districts</h2>
         <div class="note-cols">
           <p>
-            <strong>Reading the matrix.</strong> Single purple tint encodes intensity within each driver column; % Top
+            <strong>Reading the matrix.</strong> Single purple tint encodes intensity within each driver column; % High
             GPs sits near 20% across every district due to the within-district ranking cap.
           </p>
           <p>
@@ -423,25 +423,25 @@
 
       <div class="fig-footer">
         <div class="fig-meta">
-          <span class="fig-caption">FIG. 06A — District mean driver scores, Top-priority GP share, and population-weighted ST share</span>
+          <span class="fig-caption">FIG. 06A — District mean driver scores, High-vulnerability GP share, and population-weighted ST share</span>
           <span class="fig-source mono">Source: SECC_GP_Ranking.csv + SECC_Calc_GP.csv · n = 34 districts (27,665 GPs)</span>
         </div>
         <button type="button" class="table-toggle-btn" data-target="sec08-table-wrap">Show data table ↓</button>
       </div>
       <div class="data-table-wrap" id="sec08-table-wrap" hidden></div>
 
-      <!-- Sub-section: Blocks with the most Top-priority GPs -->
+      <!-- Sub-section: Blocks with the most High-vulnerability GPs -->
       <div class="subpanel-ruled">
         <div class="sec-grid">
           <div class="sec-text">
-            <h3 class="subsec-title">Blocks with the most Top-priority GPs</h3>
+            <h3 class="subsec-title">Blocks with the most High-vulnerability GPs</h3>
             <div class="note-cols">
               <p>
                 <strong>Block concentration.</strong> Ranks Maharashtra's 351 blocks (or blocks inside a chosen district)
-                by the absolute count of Top-priority Gram Panchayats.
+                by the absolute count of High-vulnerability Gram Panchayats.
               </p>
               <p>
-                <strong>Large vs tribal blocks.</strong> Akole (102 Top GPs), Patan (100), and Jath (82) lead statewide,
+                <strong>Large vs tribal blocks.</strong> Akole (102 High GPs), Patan (100), and Jath (82) lead statewide,
                 while tribal blocks like Chikhaldara (52 of 54 GPs) show near-total concentration.
               </p>
             </div>
@@ -460,7 +460,7 @@
 
             <div class="fig-footer">
               <div class="fig-meta">
-                <span class="fig-caption" id="sec08b-caption">FIG. 06B — Top 15 blocks by count of Top-priority GPs</span>
+                <span class="fig-caption" id="sec08b-caption">FIG. 06B — Top 15 blocks by count of High-vulnerability GPs</span>
                 <span class="fig-source mono" id="sec08b-source">Source: SECC_GP_Ranking.csv · n = 351 blocks</span>
               </div>
               <button type="button" class="table-toggle-btn" data-target="sec08b-table-wrap">Show data table ↓</button>
@@ -601,10 +601,10 @@
             ></ul>
           </div>
           <select id="sec11-district-select" aria-label="Filter All GPs by district"></select>
-          <div class="toggle-group" id="sec11-tier-toggle" role="group" aria-label="Filter All GPs by priority">
+          <div class="toggle-group" id="sec11-tier-toggle" role="group" aria-label="Filter All GPs by vulnerability level">
             <button type="button" class="toggle-btn is-active" data-level="All">All</button>
-            <button type="button" class="toggle-btn" data-level="Top priority">Top</button>
-            <button type="button" class="toggle-btn" data-level="Middle">Middle</button>
+            <button type="button" class="toggle-btn" data-level="Top priority">High</button>
+            <button type="button" class="toggle-btn" data-level="Middle">Medium</button>
             <button type="button" class="toggle-btn" data-level="Low priority">Low</button>
           </div>
           <button type="button" class="toggle-btn" id="sec11-all-cols-btn" aria-pressed="false">All columns</button>
@@ -654,7 +654,7 @@
           <div class="chart-stage" id="sec12-bars-stage"></div>
           <div class="fig-footer">
             <div class="fig-meta">
-              <span class="fig-caption">FIG. 10A — Median % households given MGNREGA work by priority tier</span>
+              <span class="fig-caption">FIG. 10A — Median % households given MGNREGA work by vulnerability level</span>
               <span class="fig-source mono">Source: MGNREGA_by_GP_Maharashtra.csv · n = 27,466 matched GPs</span>
             </div>
             <button type="button" class="table-toggle-btn" data-target="sec12a-table-wrap">Show data table ↓</button>
@@ -817,24 +817,24 @@
         </article>
 
         <article class="method-card">
-          <div class="method-num mono">03 / PRIORITY &amp; ELIGIBILITY</div>
-          <h3>Within-district priority tiers</h3>
+          <div class="method-num mono">03 / VULNERABILITY LEVELS &amp; ELIGIBILITY</div>
+          <h3>Within-district vulnerability levels</h3>
           <p>
             <strong>Priority score:</strong> Equal average of Social rank and Hardship rank:
             <code>(Social rank + Hardship rank) ÷ 2</code>. State rank orders all 27,665 GPs from highest to lowest
-            priority.
+            vulnerability.
           </p>
           <p>
-            <strong>Priority levels:</strong> Within each district, the top <code>20%</code> of GPs are designated
-            <strong>Top priority</strong>, the bottom <code>20%</code> <strong>Low priority</strong>, and the remaining
-            <code>60%</code> <strong>Middle</strong>.
+            <strong>Vulnerability levels:</strong> Within each district, the top <code>20%</code> of GPs are designated
+            <strong>High vulnerability</strong>, the bottom <code>20%</code> <strong>Low vulnerability</strong>, and the remaining
+            <code>60%</code> <strong>Medium vulnerability</strong>.
           </p>
           <p>
             <strong>Exclusions:</strong> <code>55</code> GPs with fewer than <code>100</code> people who ever attended
             school are excluded from ranking in <code>SECC_GP_Ranking.csv</code>.
           </p>
           <p id="sec14-checks-note">
-            <strong>Checks:</strong> Top / Middle / Low = 20 / 60 / 20% of GPs within every district. For most GPs,
+            <strong>Checks:</strong> High / Medium / Low = 20 / 60 / 20% of GPs within every district. For most GPs,
             Likely dropout % falls between 38.3% and 45.7% (middle value 41.6%).
           </p>
         </article>
@@ -865,12 +865,12 @@
   <script defer src="data/geo.js?v=20261210f"></script>
   <script defer src="data/data.js?v=20261210f"></script>
   <script defer src="data/factors.js?v=20261210f"></script>
-  <script defer src="js/utils.js?v=20261212b"></script>
-  <script defer src="js/data.js?v=20261210g"></script>
-  <script defer src="js/gp-panel.js?v=20261212b"></script>
-  <script defer src="js/charts-geo.js?v=20261212d"></script>
-  <script defer src="js/charts-overview.js?v=20261212d"></script>
-  <script defer src="js/charts-deep.js?v=20261212d"></script>
+  <script defer src="js/utils.js?v=20261212e"></script>
+  <script defer src="js/data.js?v=20261212e"></script>
+  <script defer src="js/gp-panel.js?v=20261212e"></script>
+  <script defer src="js/charts-geo.js?v=20261212e"></script>
+  <script defer src="js/charts-overview.js?v=20261212e"></script>
+  <script defer src="js/charts-deep.js?v=20261212e"></script>
   <script defer src="js/app.js?v=20261210g"></script>
 </body>
 </html>

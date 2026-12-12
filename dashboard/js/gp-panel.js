@@ -190,14 +190,14 @@
     const topCut = distInfo && distInfo.topCutoffScore !== null ? distInfo.topCutoffScore : null;
     const lowCut = distInfo && distInfo.lowCutoffScore !== null ? distInfo.lowCutoffScore : null;
     const tierExplain = gp.priorityLevel === 'Top priority'
-      ? 'Falls in the <b>top 20%</b> of ' + esc(gp.districtTitle) + ' (at or above the 80th-percentile cutoff).'
+      ? 'Designated <b>High vulnerability</b> (top 20% in ' + esc(gp.districtTitle) + ', at or above the 80th-percentile cutoff).'
       : gp.priorityLevel === 'Low priority'
-        ? 'Falls in the <b>bottom 20%</b> of ' + esc(gp.districtTitle) + ' (at or below the 20th-percentile cutoff).'
-        : 'Falls in the <b>middle 60%</b> of ' + esc(gp.districtTitle) + ' (between the 20th and 80th percentile cutoffs).';
+        ? 'Designated <b>Low vulnerability</b> (bottom 20% in ' + esc(gp.districtTitle) + ', at or below the 20th-percentile cutoff).'
+        : 'Designated <b>Medium vulnerability</b> (60% band in ' + esc(gp.districtTitle) + ', between the 20th and 80th percentile cutoffs).';
 
     const prioHtml =
       '<div class="gp-sec-block">' +
-        '<h3>3. Priority score &amp; district tier rule</h3>' +
+        '<h3>3. Priority score &amp; district vulnerability rule</h3>' +
         '<div class="gp-formula-box">' +
           '<div><strong>Priority score:</strong> (Social rank ' + gp.socialRank.toFixed(1) + ' + Hardship rank ' + gp.hardshipRank.toFixed(1) + ') ÷ 2 = ' +
             '<b>' + gp.priorityScore.toFixed(1) + '</b></div>' +
@@ -205,8 +205,8 @@
         '</div>' +
         (topCut !== null && lowCut !== null
           ? '<div class="gp-cutoff-grid">' +
-              '<div class="gp-cutoff-pill"><span class="muted-note">80th pct cutoff (Top 20%)</span><br><b class="mono">≥ ' + topCut.toFixed(1) + '</b> · ranks 1–' + distInfo.top + '</div>' +
-              '<div class="gp-cutoff-pill"><span class="muted-note">20th pct cutoff (Low 20%)</span><br><b class="mono">≤ ' + lowCut.toFixed(1) + '</b> · ranks ' + (distInfo.gps - distInfo.low + 1) + '–' + distInfo.gps + '</div>' +
+              '<div class="gp-cutoff-pill"><span class="muted-note">80th pct cutoff (High, top 20%)</span><br><b class="mono">≥ ' + topCut.toFixed(1) + '</b> · ranks 1–' + distInfo.top + '</div>' +
+              '<div class="gp-cutoff-pill"><span class="muted-note">20th pct cutoff (Low, bottom 20%)</span><br><b class="mono">≤ ' + lowCut.toFixed(1) + '</b> · ranks ' + (distInfo.gps - distInfo.low + 1) + '–' + distInfo.gps + '</div>' +
             '</div>'
           : '') +
       '</div>';
@@ -221,7 +221,7 @@
       '<div class="gp-head-card">' +
         '<div class="gp-head-title-row">' +
           '<h2 tabindex="-1">' + esc(gp.gpTitle) + ' GP</h2>' +
-          '<span class="' + tierTagClass(gp.priorityLevel) + '">' + esc(gp.priorityLevel) + '</span>' +
+          '<span class="' + tierTagClass(gp.priorityLevel) + '">' + esc(U.tierLabel(gp.priorityLevel)) + '</span>' +
         '</div>' +
         '<div class="gp-meta-line">' + esc(gp.blockTitle) + ' block, ' + esc(gp.districtTitle) + ' · ' + esc(gp.region) + '</div>' +
         '<div class="gp-rank-strip">' +
@@ -290,7 +290,7 @@
           '<div class="gp-rank-cell"><b class="mono">' + U.formatIndianNumber(distObj.gps) + '</b><span>GPs ranked</span></div>' +
           '<div class="gp-rank-cell"><b class="mono">' + U.formatIndianNumber(distObj.children6_15) + '</b><span>Children 6–15</span></div>' +
           '<div class="gp-rank-cell"><b class="mono">' + U.formatIndianNumber(distObj.childrenAtRisk) + '</b><span>Children at risk (<strong class="mono">' + distObj.riskRate.toFixed(1) + '%</strong>)</span></div>' +
-          '<div class="gp-rank-cell"><b class="mono">' + U.formatIndianNumber(distObj.top) + '</b><span>Top-priority GPs</span></div>' +
+          '<div class="gp-rank-cell"><b class="mono">' + U.formatIndianNumber(distObj.top) + '</b><span>High-vulnerability GPs</span></div>' +
         '</div>' +
       '</div>';
 
@@ -350,10 +350,10 @@
         '</div>' +
         '<div class="dist-gp-controls">' +
           '<input type="search" id="dist-gp-search" class="text-input" placeholder="Search GP or block…" aria-label="Search Gram Panchayats in ' + esc(distObj.districtTitle) + '">' +
-          '<div class="toggle-group" id="dist-gp-tier-toggle" role="group" aria-label="Filter GPs by priority level">' +
+          '<div class="toggle-group" id="dist-gp-tier-toggle" role="group" aria-label="Filter GPs by vulnerability level">' +
             '<button type="button" class="toggle-btn is-active" data-level="All">All</button>' +
-            '<button type="button" class="toggle-btn" data-level="Top priority">Top</button>' +
-            '<button type="button" class="toggle-btn" data-level="Middle">Middle</button>' +
+            '<button type="button" class="toggle-btn" data-level="Top priority">High</button>' +
+            '<button type="button" class="toggle-btn" data-level="Middle">Medium</button>' +
             '<button type="button" class="toggle-btn" data-level="Low priority">Low</button>' +
           '</div>' +
         '</div>' +
@@ -498,7 +498,7 @@
           const tdDrop = U.htmlEl('td', 'num-col mono', g.likelyDropout.toFixed(1) + '%');
           const tdHard = U.htmlEl('td', 'num-col mono', String(Math.round(g.hardshipScore)));
           const tdTier = document.createElement('td');
-          tdTier.appendChild(U.htmlEl('span', tierTagClass(g.priorityLevel), g.priorityLevel));
+          tdTier.appendChild(U.htmlEl('span', tierTagClass(g.priorityLevel), U.tierLabel(g.priorityLevel)));
           const tdRisk = U.htmlEl('td', 'num-col mono', U.formatIndianNumber(g.childrenAtRisk));
 
           tr.appendChild(tdRank);

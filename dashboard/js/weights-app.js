@@ -203,8 +203,8 @@
 
       gpBody.innerHTML =
         '<div class="gp-head-card">' +
-          '<div class="gp-head-title-row"><h2>' + r.gp + ' GP</h2><span class="' + tagCls + '">' + r.level + '</span></div>' +
-          '<div class="gp-meta-line">' + r.block + ' block, ' + r.district + (wt.custom ? ' · Custom weights (Baseline rank #' + U.formatIndianNumber(r._off.rank) + ', ' + r._off.level + ')' : '') + '</div>' +
+          '<div class="gp-head-title-row"><h2>' + r.gp + ' GP</h2><span class="' + tagCls + '">' + U.tierLabel(r.level) + '</span></div>' +
+          '<div class="gp-meta-line">' + r.block + ' block, ' + r.district + (wt.custom ? ' · Custom weights (Baseline rank #' + U.formatIndianNumber(r._off.rank) + ', ' + U.tierLabel(r._off.level) + ')' : '') + '</div>' +
           '<div class="gp-rank-strip">' +
             '<div class="gp-rank-cell"><b class="mono">' + U.formatIndianNumber(r.rank) + '</b><span>Rank of ' + U.formatIndianNumber(ranked.length) + '</span></div>' +
             '<div class="gp-rank-cell"><b class="mono">' + U.formatIndianNumber(r.rank_in_district) + '</b><span>In ' + r.district + ' (of ' + U.formatIndianNumber(dN) + ')</span></div>' +
@@ -369,8 +369,8 @@
           const r = pts[i];
           U.showTooltip(ev, r.gp + ' GP', [
             ['Block / District', r.block + ', ' + r.district],
-            ['Current tier', r.level + ' (#' + U.formatIndianNumber(r.rank) + ')'],
-            ['Baseline tier', r._off.level + ' (#' + U.formatIndianNumber(r._off.rank) + ')'],
+            ['Current level', U.tierLabel(r.level) + ' (#' + U.formatIndianNumber(r.rank) + ')'],
+            ['Baseline level', U.tierLabel(r._off.level) + ' (#' + U.formatIndianNumber(r._off.rank) + ')'],
             ['Score', r.score.toFixed(1)]
           ]);
         }).on('mouseleave', U.hideTooltip).on('click', function (ev) {
@@ -442,8 +442,8 @@
         box.appendChild(wrap);
         return box;
       };
-      host.appendChild(buildBox('Moved into Top priority', into));
-      host.appendChild(buildBox('Moved out of Top priority', out));
+      host.appendChild(buildBox('Moved into High vulnerability', into));
+      host.appendChild(buildBox('Moved out of High vulnerability', out));
     }
 
     function drawBlocks() {
@@ -464,7 +464,7 @@
         .slice(0, 12);
 
       if (!rows.length) {
-        el.appendChild(U.htmlEl('p', 'muted-note', 'No Top-priority GPs in this scope.'));
+        el.appendChild(U.htmlEl('p', 'muted-note', 'No High-vulnerability GPs in this scope.'));
         return;
       }
 
@@ -511,7 +511,7 @@
       const out = scope.filter(function (r) { return r.level !== 'Top priority' && r._off.level === 'Top priority'; }).length;
       document.getElementById('w-result').textContent = !wt.custom
         ? 'Showing baseline ranking.'
-        : (into ? U.formatIndianNumber(into) + ' moved into Top, ' + U.formatIndianNumber(out) + ' moved out.' : 'No GPs switched Top tier yet.');
+        : (into ? U.formatIndianNumber(into) + ' moved into High, ' + U.formatIndianNumber(out) + ' moved out.' : 'No GPs switched High vulnerability yet.');
     }
 
     function redrawAll() {

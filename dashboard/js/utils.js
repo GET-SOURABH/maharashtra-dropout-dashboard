@@ -68,6 +68,26 @@
 
   const TIER_ORDER = ['Top priority', 'Middle', 'Low priority'];
 
+  const TIER_LABELS = {
+    'Top priority': 'High vulnerability',
+    'Middle': 'Medium vulnerability',
+    'Low priority': 'Low vulnerability'
+  };
+
+  const TIER_SHORT_LABELS = {
+    'Top priority': 'High',
+    'Middle': 'Medium',
+    'Low priority': 'Low'
+  };
+
+  function tierLabel(level) {
+    return TIER_LABELS[level] || String(level || '');
+  }
+
+  function tierShortLabel(level) {
+    return TIER_SHORT_LABELS[level] || tierLabel(level);
+  }
+
   const TIER_COLORS = {
     'Top priority': '#D64545',
     'Middle': '#E8B931',
@@ -603,6 +623,10 @@
     REGION_SHORT: REGION_SHORT,
     REGION_COLORS: REGION_COLORS,
     TIER_ORDER: TIER_ORDER,
+    TIER_LABELS: TIER_LABELS,
+    TIER_SHORT_LABELS: TIER_SHORT_LABELS,
+    tierLabel: tierLabel,
+    tierShortLabel: tierShortLabel,
     TIER_COLORS: TIER_COLORS,
     CROP_SERIES: CROP_SERIES,
     toTitleCase: toTitleCase,
