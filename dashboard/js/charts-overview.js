@@ -829,8 +829,9 @@
                 const n = U.htmlEl('div', 'muted-note', r.note);
                 n.style.fontSize = '0.73rem';
                 n.style.fontWeight = '400';
+                n.style.lineHeight = '1.38';
+                n.style.marginTop = '4px';
                 n.style.whiteSpace = 'normal';
-                n.style.maxWidth = '245px';
                 wrap.appendChild(n);
               }
               return wrap;
