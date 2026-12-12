@@ -739,6 +739,24 @@ code {
   font-weight: 700;
 }
 
+.sec04-group-table th,
+.sec04-group-table td {
+  vertical-align: top;
+}
+
+.sec04-cell-pct {
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.sec04-cell-sub {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  color: var(--muted);
+  margin-top: 2px;
+  white-space: nowrap;
+}
+
 .folio-table {
   width: 100%;
   border-collapse: collapse;

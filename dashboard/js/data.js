@@ -7,6 +7,8 @@
     { key: 'ranking', file: 'data/SECC_GP_Ranking.csv', required: true },
     { key: 'districtSummary', file: 'data/SECC_District_Summary.csv', required: true },
     { key: 'calcGp', file: 'data/SECC_Calc_GP.csv', required: false },
+    { key: 'inputGp', file: 'data/SECC_Input_GP.csv', required: false },
+    { key: 'inputVillage', file: 'data/SECC_Input_Village.csv', required: false },
     { key: 'mgnrega', file: 'data/MGNREGA_by_GP_Maharashtra.csv', required: false },
     { key: 'crops', file: 'data/Crops_by_District_Maharashtra.csv', required: false },
     { key: 'method', file: 'data/SECC_Method.csv', required: false },
@@ -112,6 +114,7 @@
       districtAggs: null,
       districtRegression: null,
       calcAvailable: false,
+      rawCountsAvailable: false,
       mgnrega: null,
       crops: null,
       methodRows: parsed.method ? parsed.method.rows : null,
@@ -449,7 +452,9 @@
             scShare: Number(r['sc_share']),
             guessA: Number(r['guess_A']),
             guessB: Number(r['guess_B']),
-            stoppedPct: Number(r['stopped_pct'])
+            stoppedPct: Number(r['stopped_pct']),
+            wentToSchool: Number(r['went_to_school']),
+            stoppedBefore10: Number(r['stopped_before_10'])
           });
         });
 
@@ -464,9 +469,79 @@
             g.guessA = c.guessA;
             g.guessB = c.guessB;
             g.stoppedPct = c.stoppedPct;
+            g.wentToSchool = c.wentToSchool;
+            g.stoppedBefore10 = c.stoppedBefore10;
           }
         });
         store.calcAvailable = calcMap.size > 0;
+      }
+
+      // 4a. Join SECC_Input_GP.csv and SECC_Input_Village.csv raw counts (grouped by gp_code + district + block)
+      const gpKey3 = function (code, dist, blk) {
+        return U.normCode(code) + '|' + String(dist || '').trim().toUpperCase() + '|' + String(blk || '').trim().toUpperCase();
+      };
+
+      if (parsed.inputGp && parsed.inputGp.rows && parsed.inputVillage && parsed.inputVillage.rows) {
+        const inGpMap = new Map();
+        parsed.inputGp.rows.forEach(function (r) {
+          const k3 = gpKey3(r['gp_code'], r['site_district'], r['site_block']);
+          inGpMap.set(k3, {
+            popTotal: Number(r['pop_total']) || 0,
+            popSt: Number(r['pop_st']) || 0
+          });
+        });
+
+        const villageSumMap = new Map();
+        parsed.inputVillage.rows.forEach(function (r) {
+          const k3 = gpKey3(r['gp_code'], r['site_district'], r['site_block']);
+          let acc = villageSumMap.get(k3);
+          if (!acc) {
+            acc = {
+              totalHh: 0,
+              nolitHh: 0,
+              landlessHh: 0,
+              inc5Hh: 0,
+              kuchaHh: 0,
+              femaleHh: 0,
+              rainfedArea: 0,
+              totalFarmArea: 0,
+              outlierLandVillages: 0
+            };
+            villageSumMap.set(k3, acc);
+          }
+          acc.totalHh += Number(r['total_hh']) || 0;
+          acc.nolitHh += Number(r['depr_d6_no_literate_adult_25plus']) || 0;
+          acc.landlessHh += Number(r['depr_d7_landless_manual_casual_labour']) || 0;
+          acc.inc5Hh += Number(r['income_below_5000']) || 0;
+          acc.kuchaHh += Number(r['depr_d1_one_kucha_room']) || 0;
+          acc.femaleHh += Number(r['depr_d3_female_headed_no_adult_male']) || 0;
+
+          const unirr = Number(r['land_unirrigated_ha']) || 0;
+          const irr = Number(r['land_irrigated_ha']) || 0;
+          // Exclude >1M ha typo outliers (2 Junnar villages with millions of irrigated ha) so farmland totals remain physically meaningful
+          if (irr >= 1e6 || unirr >= 1e6) {
+            acc.outlierLandVillages++;
+          } else {
+            acc.rainfedArea += unirr;
+            acc.totalFarmArea += unirr + irr;
+          }
+        });
+
+        let matchedRaw = 0;
+        gps.forEach(function (g) {
+          const k3 = gpKey3(g.gpCode, g.district, g.block);
+          const ig = inGpMap.get(k3);
+          const vs = villageSumMap.get(k3);
+          if (ig) {
+            g.popTotal = ig.popTotal;
+            g.popSt = ig.popSt;
+          }
+          if (vs) {
+            g.raw = vs;
+          }
+          if (ig && vs) matchedRaw++;
+        });
+        store.rawCountsAvailable = matchedRaw > 0 && store.calcAvailable;
       }
 
       // 4b. Join window.GP_DATA (data/data.js) for map coordinates (lon/lat), villages, population, guess_a/b

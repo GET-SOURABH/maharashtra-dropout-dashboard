@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Maharashtra — School Dropout Vulnerability Assessment</title>
-  <link rel="stylesheet" href="css/styles.css?v=20261212d">
+  <link rel="stylesheet" href="css/styles.css?v=20261212f">
 </head>
 <body>
   <!-- Sticky Top Bar -->
@@ -297,22 +297,22 @@
       <div class="sec-eyebrow">04 — WHAT A HIGH-VULNERABILITY GP LOOKS LIKE</div>
       <div class="sec-grid">
         <div class="sec-text">
-          <h2 class="sec-title" id="sec06-headline">In high-vulnerability GPs, 91.5% of households earn under ₹5,000/month, vs 59.3% in low-vulnerability GPs.</h2>
+          <h2 class="sec-title" id="sec06-headline">87.1% of households in high-vulnerability GPs earn under ₹5,000/month, vs 56.3% in low-vulnerability GPs.</h2>
           <div class="note-cols">
             <p>
               <strong>How levels are set:</strong> each GP gets a social rank and a hardship rank. The vulnerability level is their
               average. The top 20% in each district = High vulnerability.
             </p>
             <p>
-              <strong>How to read this:</strong> these show typical values (median; mean for ST share) for each group,
-              so you can see what high vulnerability looks like on the ground.
+              <strong>How to read this:</strong> every bar adds up all households, people, farmland, or children across
+              all GPs in that group, showing the combined share affected.
             </p>
           </div>
         </div>
 
         <div class="sec-visual">
           <div class="chart-controls">
-            <div class="toggle-group" id="sec06-region-toggle" role="group" aria-label="Filter values by region">
+            <div class="toggle-group" id="sec06-region-toggle" role="group" aria-label="Filter group shares by region">
               <button type="button" class="toggle-btn is-active" data-region="All">All</button>
               <button type="button" class="toggle-btn" data-region="Vidarbha">Vidarbha</button>
               <button type="button" class="toggle-btn" data-region="Marathwada">Marathwada</button>
@@ -322,6 +322,8 @@
             </div>
             <button type="button" class="square-btn is-active" id="sec06-show-middle" aria-pressed="true">Show Medium</button>
           </div>
+
+          <h3 class="panel-title" style="margin: 0 0 8px;">Share of all households / people in each group</h3>
 
           <div class="legend-inline" id="sec06-legend">
             <span><i class="swatch" style="background: var(--tier-top)"></i> High vulnerability</span>
@@ -333,8 +335,8 @@
 
           <div class="fig-footer">
             <div class="fig-meta">
-              <span class="fig-caption">FIG. 04 — Indicator values by vulnerability level (median; mean for ST share)</span>
-              <span class="fig-source mono" id="sec06-source">Source: factors.js, SECC_Calc_GP.csv, SECC_GP_Ranking.csv · n = 27,665</span>
+              <span class="fig-caption">FIG. 04 — Aggregate share of households, people, farmland and children across vulnerability groups</span>
+              <span class="fig-source mono" id="sec06-source">Source: SECC_Input_Village.csv, SECC_Input_GP.csv, SECC_Calc_GP.csv, SECC_GP_Ranking.csv · n = 27,665</span>
             </div>
             <button type="button" class="table-toggle-btn" data-target="sec06-table-wrap">Show data table ↓</button>
           </div>
@@ -865,12 +867,12 @@
   <script defer src="data/geo.js?v=20261210f"></script>
   <script defer src="data/data.js?v=20261210f"></script>
   <script defer src="data/factors.js?v=20261210f"></script>
-  <script defer src="js/utils.js?v=20261212e"></script>
-  <script defer src="js/data.js?v=20261212e"></script>
-  <script defer src="js/gp-panel.js?v=20261212e"></script>
-  <script defer src="js/charts-geo.js?v=20261212e"></script>
-  <script defer src="js/charts-overview.js?v=20261212e"></script>
-  <script defer src="js/charts-deep.js?v=20261212e"></script>
+  <script defer src="js/utils.js?v=20261212f"></script>
+  <script defer src="js/data.js?v=20261212f"></script>
+  <script defer src="js/gp-panel.js?v=20261212f"></script>
+  <script defer src="js/charts-geo.js?v=20261212f"></script>
+  <script defer src="js/charts-overview.js?v=20261212f"></script>
+  <script defer src="js/charts-deep.js?v=20261212f"></script>
   <script defer src="js/app.js?v=20261210g"></script>
 </body>
 </html>

@@ -446,7 +446,7 @@
   }
 
   /* ========================================================================
-     SECTION 04 — What a High-Vulnerability GP Looks Like (Paired Horizontal Bars)
+     SECTION 04 — What a High-Vulnerability GP Looks Like (Group Totals)
      ======================================================================== */
   function renderSection06(store) {
     const stage = document.getElementById('sec06-stage');
@@ -456,7 +456,16 @@
     const showMidBtn = document.getElementById('sec06-show-middle');
     const midLegend = document.getElementById('sec06-mid-legend');
 
-    const fxMap = global.GP_FACTORS || {};
+    if (!store.rawCountsAvailable) {
+      U.renderSectionError(
+        stage,
+        'Raw GP input counts unavailable',
+        store.errors.inputVillage || store.errors.inputGp || store.errors.calcGp ||
+          'SECC_Input_Village.csv / SECC_Input_GP.csv / SECC_Calc_GP.csv failed to load.'
+      );
+      return;
+    }
+
     let activeRegion = 'All';
     let showMiddle = true;
 
@@ -470,109 +479,116 @@
 
     const INDICATORS = [
       {
-        key: 'v_nolit',
-        lines: ['Families with no literate', 'adult (25+)'],
-        label: 'Families with no literate adult (25+)',
-        stat: 'median',
-        getVal: function (g, fx) { return fx && fx.v_nolit !== undefined ? Number(fx.v_nolit) : null; },
-        headline: function (scope, topS, lowS) {
-          return scope + 'high-vulnerability GPs, ' + topS + ' of families have no literate adult, vs ' + lowS + ' in low-vulnerability GPs.';
-        }
-      },
-      {
-        key: 'v_landless',
-        lines: ['Landless, casual-labour', 'families'],
-        label: 'Landless, casual-labour families',
-        stat: 'median',
-        getVal: function (g, fx) { return fx && fx.v_landless !== undefined ? Number(fx.v_landless) : null; },
-        headline: function (scope, topS, lowS) {
-          return scope + 'high-vulnerability GPs, ' + topS + ' of families are landless casual labourers, vs ' + lowS + ' in low-vulnerability GPs.';
-        }
-      },
-      {
         key: 'v_inc5',
-        lines: ['Top earner earns under', '₹5,000/month'],
-        label: 'Top earner earns under ₹5,000/month',
-        stat: 'median',
-        getVal: function (g, fx) { return fx && fx.v_inc5 !== undefined ? Number(fx.v_inc5) : null; },
+        lines: ['Households earning under', '₹5,000/month'],
+        label: 'Households earning under ₹5,000/month',
+        unit: 'households',
+        getCounts: function (g) {
+          return g.raw ? { num: g.raw.inc5Hh, den: g.raw.totalHh } : null;
+        },
         headline: function (scope, topS, lowS) {
-          return scope + 'high-vulnerability GPs, ' + topS + ' of households earn under ₹5,000/month, vs ' + lowS + ' in low-vulnerability GPs.';
-        }
-      },
-      {
-        key: 'v_kucha',
-        lines: ['One kucha room'],
-        label: 'One kucha room',
-        stat: 'median',
-        getVal: function (g, fx) { return fx && fx.v_kucha !== undefined ? Number(fx.v_kucha) : null; },
-        headline: function (scope, topS, lowS) {
-          return scope + 'high-vulnerability GPs, ' + topS + ' of families live in one kucha room, vs ' + lowS + ' in low-vulnerability GPs.';
-        }
-      },
-      {
-        key: 'v_female',
-        lines: ['Female-headed', 'households'],
-        label: 'Female-headed households',
-        stat: 'median',
-        getVal: function (g, fx) { return fx && fx.v_female !== undefined ? Number(fx.v_female) : null; },
-        headline: function (scope, topS, lowS) {
-          return scope + 'high-vulnerability GPs, ' + topS + ' of households are female-headed, vs ' + lowS + ' in low-vulnerability GPs.';
-        }
-      },
-      {
-        key: 'v_rainfed',
-        lines: ['Rainfed farm land'],
-        label: 'Rainfed farm land',
-        stat: 'median',
-        getVal: function (g, fx) { return fx && fx.v_rainfed !== undefined ? Number(fx.v_rainfed) : null; },
-        headline: function (scope, topS, lowS) {
-          return scope + 'high-vulnerability GPs, ' + topS + ' of farm land is rainfed, vs ' + lowS + ' in low-vulnerability GPs.';
+          return topS + ' of households in ' + scope + 'high-vulnerability GPs earn under ₹5,000/month, vs ' + lowS + ' in low-vulnerability GPs.';
         }
       },
       {
         key: 'st_share',
-        lines: ['ST population share'],
-        label: 'ST population share',
-        stat: 'mean',
-        note: 'Average. Many tribal GPs are 80–100% ST.',
-        noteLines: ['Average. Many tribal GPs', 'are 80–100% ST.'],
-        getVal: function (g, fx) {
-          if (g.stShare !== undefined && !Number.isNaN(g.stShare)) return g.stShare * 100;
-          return fx && fx.v_st !== undefined ? Number(fx.v_st) : null;
+        lines: ['People who are ST'],
+        label: 'People who are ST',
+        unit: 'people',
+        getCounts: function (g) {
+          return g.popTotal > 0 ? { num: g.popSt || 0, den: g.popTotal } : null;
         },
         headline: function (scope, topS, lowS) {
-          return scope + 'high-vulnerability GPs, on average ' + topS + ' of the population is ST, vs ' + lowS + ' in low-vulnerability GPs.';
+          return topS + ' of people in ' + scope + 'high-vulnerability GPs are ST, vs ' + lowS + ' in low-vulnerability GPs.';
         }
       },
       {
         key: 'stopped',
         lines: ['People who stopped', 'school before Class 10'],
         label: 'People who stopped school before Class 10',
-        stat: 'median',
-        getVal: function (g, fx) { return fx && fx.stopped !== undefined ? Number(fx.stopped) : null; },
+        unit: 'school-goers',
+        getCounts: function (g) {
+          return g.wentToSchool > 0 ? { num: g.stoppedBefore10 || 0, den: g.wentToSchool } : null;
+        },
         headline: function (scope, topS, lowS) {
-          return scope + 'high-vulnerability GPs, ' + topS + ' of school-goers stopped before Class 10, vs ' + lowS + ' in low-vulnerability GPs.';
+          return topS + ' of school-goers in ' + scope + 'high-vulnerability GPs stopped before Class 10, vs ' + lowS + ' in low-vulnerability GPs.';
+        }
+      },
+      {
+        key: 'v_rainfed',
+        lines: ['Farmland that is rainfed'],
+        label: 'Farmland that is rainfed',
+        unit: 'ha',
+        trackOutliers: true,
+        getCounts: function (g) {
+          return g.raw ? { num: g.raw.rainfedArea, den: g.raw.totalFarmArea, outliers: g.raw.outlierLandVillages || 0 } : null;
+        },
+        headline: function (scope, topS, lowS) {
+          return topS + ' of farmland in ' + scope + 'high-vulnerability GPs is rainfed, vs ' + lowS + ' in low-vulnerability GPs.';
+        }
+      },
+      {
+        key: 'v_landless',
+        lines: ['Landless, casual-labour', 'households'],
+        label: 'Landless, casual-labour households',
+        unit: 'households',
+        getCounts: function (g) {
+          return g.raw ? { num: g.raw.landlessHh, den: g.raw.totalHh } : null;
+        },
+        headline: function (scope, topS, lowS) {
+          return topS + ' of households in ' + scope + 'high-vulnerability GPs are landless casual labourers, vs ' + lowS + ' in low-vulnerability GPs.';
+        }
+      },
+      {
+        key: 'v_nolit',
+        lines: ['Households with no literate', 'adult (25+)'],
+        label: 'Households with no literate adult (25+)',
+        unit: 'households',
+        getCounts: function (g) {
+          return g.raw ? { num: g.raw.nolitHh, den: g.raw.totalHh } : null;
+        },
+        headline: function (scope, topS, lowS) {
+          return topS + ' of households in ' + scope + 'high-vulnerability GPs have no literate adult (25+), vs ' + lowS + ' in low-vulnerability GPs.';
+        }
+      },
+      {
+        key: 'v_kucha',
+        lines: ['Households living in', 'one kucha room'],
+        label: 'Households living in one kucha room',
+        unit: 'households',
+        getCounts: function (g) {
+          return g.raw ? { num: g.raw.kuchaHh, den: g.raw.totalHh } : null;
+        },
+        headline: function (scope, topS, lowS) {
+          return topS + ' of households in ' + scope + 'high-vulnerability GPs live in one kucha room, vs ' + lowS + ' in low-vulnerability GPs.';
+        }
+      },
+      {
+        key: 'v_female',
+        lines: ['Households headed', 'by a woman'],
+        label: 'Households headed by a woman',
+        unit: 'households',
+        getCounts: function (g) {
+          return g.raw ? { num: g.raw.femaleHh, den: g.raw.totalHh } : null;
+        },
+        headline: function (scope, topS, lowS) {
+          return topS + ' of households in ' + scope + 'high-vulnerability GPs are headed by a woman, vs ' + lowS + ' in low-vulnerability GPs.';
         }
       },
       {
         key: 'likely_dropout',
-        lines: ['Dropout risk %'],
-        label: 'Dropout risk %',
-        stat: 'median',
+        lines: ['Children likely to drop out'],
+        label: 'Children likely to drop out',
+        unit: 'children 6–15',
         isLast: true,
-        getVal: function (g) { return g.likelyDropout; },
+        getCounts: function (g) {
+          return g.children6_15 > 0 ? { num: g.childrenAtRisk || 0, den: g.children6_15 } : null;
+        },
         headline: function (scope, topS, lowS) {
-          return scope + 'high-vulnerability GPs, median dropout risk reaches ' + topS + ', vs ' + lowS + ' in low-vulnerability GPs.';
+          return topS + ' of children aged 6–15 in ' + scope + 'high-vulnerability GPs are likely to drop out, vs ' + lowS + ' in low-vulnerability GPs.';
         }
       }
     ];
-
-    function calcMean(arr) {
-      if (!arr || !arr.length) return 0;
-      let sum = 0;
-      for (let i = 0; i < arr.length; i++) sum += arr[i];
-      return sum / arr.length;
-    }
 
     function computeRows(region) {
       const subset = region === 'All'
@@ -589,30 +605,51 @@
       });
 
       const rawRows = INDICATORS.map(function (ind) {
-        const statFor = function (tierName) {
-          const vals = [];
+        const sumFor = function (tierName) {
+          let num = 0;
+          let den = 0;
+          let outliers = 0;
           const list = byTier[tierName];
           for (let i = 0; i < list.length; i++) {
-            const g = list[i];
-            const v = ind.getVal(g, fxMap[g.gpCode]);
-            if (v !== null && !Number.isNaN(v)) vals.push(v);
+            const c = ind.getCounts(list[i]);
+            if (c) {
+              num += c.num;
+              den += c.den;
+              outliers += c.outliers || 0;
+            }
           }
-          return ind.stat === 'mean' ? calcMean(vals) : U.median(vals);
+          return {
+            pct: den > 0 ? (num / den) * 100 : 0,
+            num: num,
+            den: den,
+            outliers: outliers
+          };
         };
-        const top = statFor('Top priority');
-        const mid = statFor('Middle');
-        const low = statFor('Low priority');
+
+        const hi = sumFor('Top priority');
+        const md = sumFor('Middle');
+        const lo = sumFor('Low priority');
+        const totalOutliers = hi.outliers + md.outliers + lo.outliers;
+        const note = ind.trackOutliers && totalOutliers > 0
+          ? 'Excludes ' + totalOutliers + ' Junnar villages (>1M ha irrigated typo; raw High share 28.3%).'
+          : null;
+
         return {
           ind: ind,
           label: ind.label,
           lines: ind.lines,
-          note: ind.note || null,
-          noteLines: ind.noteLines || null,
-          stat: ind.stat,
-          top: top,
-          mid: mid,
-          low: low,
-          gap: top - low,
+          unit: ind.unit,
+          note: note,
+          top: hi.pct,
+          topNum: hi.num,
+          topDen: hi.den,
+          mid: md.pct,
+          midNum: md.num,
+          midDen: md.den,
+          low: lo.pct,
+          lowNum: lo.num,
+          lowDen: lo.den,
+          gap: hi.pct - lo.pct,
           topN: byTier['Top priority'].length,
           midN: byTier['Middle'].length,
           lowN: byTier['Low priority'].length
@@ -626,6 +663,21 @@
       return { rows: drivers.concat(lastRows), totalN: subset.length };
     }
 
+    function formatBarLabel(val) {
+      const pctTxt = val.toFixed(1) + '%';
+      if (val >= 10) {
+        const xIn10 = Math.min(10, Math.max(1, Math.round(val / 10)));
+        return pctTxt + ' (' + xIn10 + ' in 10)';
+      }
+      return pctTxt;
+    }
+
+    function formatRatio(num, den, unit) {
+      const nTxt = U.formatIndianNumber(Math.round(num));
+      const dTxt = U.formatIndianNumber(Math.round(den));
+      return nTxt + ' / ' + dTxt + (unit === 'ha' ? ' ha' : '');
+    }
+
     function draw() {
       const res = computeRows(activeRegion);
       const rows = res.rows;
@@ -635,24 +687,24 @@
       rows.forEach(function (r) {
         if (r.gap > best.gap) best = r;
       });
-      const scopePrefix = activeRegion === 'All' ? 'In ' : ('In ' + activeRegion + ' ');
+      const scopeTag = activeRegion === 'All' ? '' : (activeRegion + ' ');
       if (headlineEl && best) {
-        headlineEl.textContent = best.ind.headline(scopePrefix, best.top.toFixed(1) + '%', best.low.toFixed(1) + '%');
+        headlineEl.textContent = best.ind.headline(scopeTag, best.top.toFixed(1) + '%', best.low.toFixed(1) + '%');
       }
       if (sourceEl) {
-        sourceEl.textContent = activeRegion === 'All'
-          ? 'Source: factors.js, SECC_Calc_GP.csv, SECC_GP_Ranking.csv · n = ' + U.formatIndianNumber(res.totalN)
-          : 'Source: factors.js, SECC_Calc_GP.csv, SECC_GP_Ranking.csv · n = ' + U.formatIndianNumber(res.totalN) + ' (' + activeRegion + ')';
+        const baseSrc = 'Source: SECC_Input_Village.csv, SECC_Input_GP.csv, SECC_Calc_GP.csv, SECC_GP_Ranking.csv · n = ' +
+          U.formatIndianNumber(res.totalN);
+        sourceEl.textContent = activeRegion === 'All' ? baseSrc : baseSrc + ' (' + activeRegion + ')';
       }
 
       const W = 640;
-      const padL = 184;
-      const padR = 54;
+      const padL = 178;
+      const padR = 104;
       const padT = 12;
-      const padB = 34;
+      const padB = 42;
       const barH = 12;
       const barGap = 3;
-      const rowH = showMiddle ? 58 : 48;
+      const rowH = showMiddle ? 58 : 44;
       const H = padT + rows.length * rowH + padB;
       const chartW = W - padL - padR;
       const xScale = function (v) { return padL + (Math.max(0, Math.min(100, v)) / 100) * chartW; };
@@ -661,10 +713,10 @@
       const svg = U.svgEl('svg', {
         viewBox: '0 0 ' + W + ' ' + H,
         role: 'img',
-        'aria-label': 'Paired horizontal bar chart comparing indicator values across High, Medium, and Low vulnerability GPs'
+        'aria-label': 'Share of all households, people, farmland and children across High, Medium, and Low vulnerability GPs'
       });
 
-      // X-axis gridlines & 0–100% ticks
+      // X-axis gridlines, 0–100% ticks, and axis title
       [0, 25, 50, 75, 100].forEach(function (tick) {
         const x = xScale(tick);
         svg.appendChild(U.svgEl('line', {
@@ -678,55 +730,49 @@
         }, tick + '%'));
       });
 
+      svg.appendChild(U.svgEl('text', {
+        x: padL + chartW / 2,
+        y: padT + rows.length * rowH + 31,
+        fill: 'var(--muted)',
+        'font-size': '10.8',
+        'text-anchor': 'middle'
+      }, '% of all households / people in the group'));
+
       rows.forEach(function (r, idx) {
         const y0 = padT + idx * rowH;
 
-        // Subtle row separator hairline
         if (idx > 0) {
           svg.appendChild(U.svgEl('line', {
-            x1: 0, y1: y0 - 4, x2: W - padR + 40, y2: y0 - 4,
+            x1: 0, y1: y0 - 4, x2: W - 12, y2: y0 - 4,
             stroke: 'var(--hairline)', 'stroke-width': '0.7', opacity: '0.6'
           }));
         }
 
-        // Row label (with optional ST average note below)
         const blockH = showMiddle ? (barH * 3 + barGap * 2) : (barH * 2 + barGap);
         const centerY = y0 + blockH / 2 + 2;
-        if (r.noteLines) {
-          const baseY = y0 + (showMiddle ? 13 : 9);
-          svg.appendChild(U.svgEl('text', {
-            x: padL - 10, y: baseY,
-            fill: 'var(--ink)', 'font-size': '11.3', 'font-weight': '500', 'text-anchor': 'end'
-          }, r.lines[0]));
-          r.noteLines.forEach(function (nl, nIdx) {
-            svg.appendChild(U.svgEl('text', {
-              x: padL - 10, y: baseY + 11.5 + nIdx * 10.5,
-              fill: 'var(--muted)', 'font-size': '8.8', 'font-weight': '400', 'text-anchor': 'end'
-            }, nl));
-          });
-        } else if (r.lines.length === 1) {
+        if (r.lines.length === 1) {
           svg.appendChild(U.svgEl('text', {
             x: padL - 10, y: centerY + 3,
-            fill: 'var(--ink)', 'font-size': '11.5', 'font-weight': '500', 'text-anchor': 'end'
+            fill: 'var(--ink)', 'font-size': '11.4', 'font-weight': '500', 'text-anchor': 'end'
           }, r.lines[0]));
         } else {
           svg.appendChild(U.svgEl('text', {
             x: padL - 10, y: centerY - 3,
-            fill: 'var(--ink)', 'font-size': '11.3', 'font-weight': '500', 'text-anchor': 'end'
+            fill: 'var(--ink)', 'font-size': '11.2', 'font-weight': '500', 'text-anchor': 'end'
           }, r.lines[0]));
           svg.appendChild(U.svgEl('text', {
             x: padL - 10, y: centerY + 11,
-            fill: 'var(--ink)', 'font-size': '11.3', 'font-weight': '500', 'text-anchor': 'end'
+            fill: 'var(--ink)', 'font-size': '11.2', 'font-weight': '500', 'text-anchor': 'end'
           }, r.lines[1]));
         }
 
         const bars = [
-          { tier: 'Top priority', val: r.top, n: r.topN, color: U.TIER_COLORS['Top priority'] }
+          { tier: 'Top priority', val: r.top, num: r.topNum, den: r.topDen, n: r.topN, color: U.TIER_COLORS['Top priority'] }
         ];
         if (showMiddle) {
-          bars.push({ tier: 'Middle', val: r.mid, n: r.midN, color: U.TIER_COLORS['Middle'] });
+          bars.push({ tier: 'Middle', val: r.mid, num: r.midNum, den: r.midDen, n: r.midN, color: U.TIER_COLORS['Middle'] });
         }
-        bars.push({ tier: 'Low priority', val: r.low, n: r.lowN, color: U.TIER_COLORS['Low priority'] });
+        bars.push({ tier: 'Low priority', val: r.low, num: r.lowNum, den: r.lowDen, n: r.lowN, color: U.TIER_COLORS['Low priority'] });
 
         bars.forEach(function (b, bIdx) {
           const by = y0 + bIdx * (barH + barGap);
@@ -737,7 +783,8 @@
           U.bindTooltip(rect, function () {
             const tipRows = [
               ['Scope', activeRegion === 'All' ? 'Maharashtra (All)' : activeRegion],
-              [r.stat === 'mean' ? 'Average value' : 'Median value', b.val.toFixed(1) + '%'],
+              ['Group share', formatBarLabel(b.val)],
+              ['Counts (' + r.unit + ')', U.formatIndianNumber(Math.round(b.num)) + ' / ' + U.formatIndianNumber(Math.round(b.den))],
               ['GPs in level', U.formatIndianNumber(b.n)],
               ['High − Low gap', (r.gap >= 0 ? '+' : '') + r.gap.toFixed(1) + ' pp']
             ];
@@ -753,14 +800,21 @@
             x: padL + bw + 6,
             y: by + barH - 2,
             fill: 'var(--ink)',
-            'font-size': '10.2',
+            'font-size': '9.7',
             'font-weight': b.tier === 'Top priority' ? '600' : '500',
             class: 'mono'
-          }, b.val.toFixed(1) + '%'));
+          }, formatBarLabel(b.val)));
         });
       });
 
       stage.appendChild(svg);
+
+      const renderTierCell = function (pct, num, den, unit) {
+        const wrap = document.createElement('div');
+        wrap.appendChild(U.htmlEl('div', 'sec04-cell-pct mono', pct.toFixed(1) + '%'));
+        wrap.appendChild(U.htmlEl('div', 'sec04-cell-sub', formatRatio(num, den, unit)));
+        return wrap;
+      };
 
       U.renderTable(
         tableWrap,
@@ -773,7 +827,7 @@
               wrap.appendChild(U.htmlEl('div', '', r.label));
               if (r.note) {
                 const n = U.htmlEl('div', 'muted-note', r.note);
-                n.style.fontSize = '0.74rem';
+                n.style.fontSize = '0.73rem';
                 n.style.fontWeight = '400';
                 n.style.whiteSpace = 'normal';
                 wrap.appendChild(n);
@@ -781,9 +835,24 @@
               return wrap;
             }
           },
-          { key: 'top', label: 'High vulnerability (%)', numeric: true, format: function (v) { return v.toFixed(1) + '%'; } },
-          { key: 'mid', label: 'Medium vulnerability (%)', numeric: true, format: function (v) { return v.toFixed(1) + '%'; } },
-          { key: 'low', label: 'Low vulnerability (%)', numeric: true, format: function (v) { return v.toFixed(1) + '%'; } },
+          {
+            key: 'top',
+            label: 'High vulnerability',
+            numeric: true,
+            render: function (r) { return renderTierCell(r.top, r.topNum, r.topDen, r.unit); }
+          },
+          {
+            key: 'mid',
+            label: 'Medium vulnerability',
+            numeric: true,
+            render: function (r) { return renderTierCell(r.mid, r.midNum, r.midDen, r.unit); }
+          },
+          {
+            key: 'low',
+            label: 'Low vulnerability',
+            numeric: true,
+            render: function (r) { return renderTierCell(r.low, r.lowNum, r.lowDen, r.unit); }
+          },
           {
             key: 'gap',
             label: 'High–Low gap (pp)',
@@ -792,7 +861,7 @@
           }
         ],
         rows,
-        { defaultSort: null }
+        { tableClass: 'sec04-group-table', defaultSort: null }
       );
     }
 
