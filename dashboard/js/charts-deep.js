@@ -377,6 +377,9 @@
           sortDir = dir;
         },
         onRowClick: function (d) {
+          if (d && d.district && global.FolioGeo && typeof global.FolioGeo.setBlocksDistrict === 'function') {
+            global.FolioGeo.setBlocksDistrict(d.district);
+          }
           if (d && global.FolioGPPanel && typeof global.FolioGPPanel.openDistrict === 'function') {
             global.FolioGPPanel.openDistrict(d, store);
           }
@@ -797,7 +800,7 @@
       .map(function (d) { return d.districtTitle; });
 
     if (caption12b) {
-      caption12b.textContent = 'FIG. 10B — District Risk rate % vs median % households given MGNREGA work';
+      caption12b.textContent = 'FIG. 09B — District Risk rate % vs median % households given MGNREGA work';
     }
     if (source12b) {
       source12b.textContent =
@@ -1001,7 +1004,7 @@
       const reg = U.linearRegression(xs, ys);
 
       caption13a.textContent =
-        'FIG. 11A — ' + series.label + ' share vs Risk rate % (Spearman ρ = ' + rho.toFixed(3) + ')';
+        'FIG. 10A — ' + series.label + ' share vs Risk rate % (Spearman ρ = ' + rho.toFixed(3) + ')';
 
       const W = 580;
       const H = 410;

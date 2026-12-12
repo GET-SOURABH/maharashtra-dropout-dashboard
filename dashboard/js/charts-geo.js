@@ -2,6 +2,7 @@
   'use strict';
 
   const U = global.FolioUtils;
+  let setBlocksDistrictFn = null;
 
   function renderGeoAndInteractiveSections(store) {
     if (!store.rankedGPs || !store.districtAggs) {
@@ -485,7 +486,7 @@
 
     if (seeAllLink) {
       seeAllLink.addEventListener('click', function (e) {
-        const target = document.getElementById('sec-09');
+        const target = document.getElementById('sec-08');
         if (target && typeof target.scrollIntoView === 'function') {
           e.preventDefault();
           try {
@@ -494,7 +495,7 @@
             target.scrollIntoView();
           }
           if (global.history && typeof global.history.replaceState === 'function') {
-            global.history.replaceState(null, '', '#sec-09');
+            global.history.replaceState(null, '', '#sec-08');
           }
         }
       });
@@ -502,14 +503,16 @@
   }
 
   /* ========================================================================
-     SECTION 06 — Blocks With the Most High-Vulnerability GPs
+     SECTION 07B — Blocks With the Most High-Vulnerability GPs
      ======================================================================== */
   function renderSection08Blocks(store) {
     const stage = document.getElementById('sec08-blocks-stage');
     const distSelect = document.getElementById('sec08-blocks-district');
+    const hintEl = document.getElementById('sec08-blocks-hint');
     const captionEl = document.getElementById('sec08b-caption');
     const sourceEl = document.getElementById('sec08b-source');
     const tableWrap = document.getElementById('sec08b-table-wrap');
+    let activeMode = 'count';
 
     distSelect.innerHTML = '';
     const optAll = document.createElement('option');
@@ -526,32 +529,60 @@
 
     function draw() {
       const scope = distSelect.value || 'ALL';
+      const isShare = activeMode === 'share';
       const filtered = store.blockAggs
-        .filter(function (b) { return (scope === 'ALL' || b.district === scope) && b.topGPs > 0; })
+        .filter(function (b) {
+          if (!(scope === 'ALL' || b.district === scope)) return false;
+          if (!(b.topGPs > 0)) return false;
+          if (isShare && b.gps < 20) return false;
+          return true;
+        })
+        .map(function (b) {
+          return Object.assign({}, b, {
+            sharePct: b.gps > 0 ? (b.topGPs / b.gps) * 100 : 0
+          });
+        })
         .sort(function (a, b) {
-          if (b.topGPs !== a.topGPs) return b.topGPs - a.topGPs;
+          if (isShare) {
+            if (b.sharePct !== a.sharePct) return b.sharePct - a.sharePct;
+            if (b.topGPs !== a.topGPs) return b.topGPs - a.topGPs;
+          } else {
+            if (b.topGPs !== a.topGPs) return b.topGPs - a.topGPs;
+            if (b.sharePct !== a.sharePct) return b.sharePct - a.sharePct;
+          }
           return b.topRiskChildren - a.topRiskChildren;
         });
 
       const top15 = filtered.slice(0, 15);
       const scopeLabel = scope === 'ALL' ? 'Maharashtra' : U.toTitleCase(scope);
-      captionEl.textContent = 'FIG. 06 — Top ' + top15.length + ' blocks by High-vulnerability GPs (' + scopeLabel + ')';
-      sourceEl.textContent = 'Source: SECC_GP_Ranking.csv · ' + filtered.length + ' blocks with High-vulnerability GPs';
+      if (isShare) {
+        captionEl.textContent = 'FIG. 07B — Top ' + top15.length + ' blocks by % High-vulnerability GPs (' + scopeLabel + ' · ≥20 GPs)';
+        sourceEl.textContent = 'Source: SECC_GP_Ranking.csv · ' + filtered.length + ' blocks (≥20 GPs with High-vulnerability GPs)';
+        if (hintEl) hintEl.textContent = 'Blocks with ≥20 GPs · hover bars for children at risk';
+      } else {
+        captionEl.textContent = 'FIG. 07B — Top ' + top15.length + ' blocks by High-vulnerability GPs (' + scopeLabel + ')';
+        sourceEl.textContent = 'Source: SECC_GP_Ranking.csv · ' + filtered.length + ' blocks with High-vulnerability GPs';
+        if (hintEl) hintEl.textContent = 'Top 15 blocks · hover bars for children at risk';
+      }
 
       stage.innerHTML = '';
       if (top15.length === 0) {
-        stage.appendChild(U.htmlEl('p', 'muted-note', 'No High-vulnerability GPs in this selection.'));
+        stage.appendChild(U.htmlEl('p', 'muted-note', isShare ? 'No blocks with ≥20 GPs and High-vulnerability GPs in this selection.' : 'No High-vulnerability GPs in this selection.'));
       } else {
-        const W = 640;
-        const padL = scope === 'ALL' ? 196 : 148;
-        const padR = 92;
+        const W = 650;
+        const padL = scope === 'ALL' ? 186 : 142;
+        const padR = isShare ? 148 : 92;
         const padT = 14;
         const rowH = 26;
         const H = padT + top15.length * rowH + 14;
         const plotW = W - padL - padR;
         const maxTop = Math.max.apply(null, top15.map(function (b) { return b.topGPs; }));
 
-        const svg = U.svgEl('svg', { viewBox: '0 0 ' + W + ' ' + H, role: 'img', 'aria-label': 'Top 15 blocks by count of High-vulnerability GPs' });
+        const svg = U.svgEl('svg', {
+          viewBox: '0 0 ' + W + ' ' + H,
+          role: 'img',
+          'aria-label': isShare ? 'Top 15 blocks by share of High-vulnerability GPs' : 'Top 15 blocks by count of High-vulnerability GPs'
+        });
 
         top15.forEach(function (b, idx) {
           const y = padT + idx * rowH;
@@ -561,7 +592,9 @@
             fill: 'var(--ink)', 'font-size': '11.5', 'font-weight': '500', 'text-anchor': 'end'
           }, lbl));
 
-          const w = Math.max(3, (b.topGPs / maxTop) * plotW);
+          const w = isShare
+            ? Math.max(3, (b.sharePct / 100) * plotW)
+            : Math.max(3, (b.topGPs / maxTop) * plotW);
           const rect = U.svgEl('rect', {
             x: padL, y: y + 4, width: w, height: 17, fill: U.TIER_COLORS['Top priority']
           });
@@ -569,7 +602,7 @@
             return {
               title: b.blockTitle + ' block (' + b.districtTitle + ')',
               rows: [
-                ['High-vulnerability GPs', b.topGPs + ' of ' + b.gps + ' GPs (' + ((b.topGPs / b.gps) * 100).toFixed(1) + '%)'],
+                ['High-vulnerability GPs', b.topGPs + ' of ' + b.gps + ' GPs (' + b.sharePct.toFixed(1) + '%)'],
                 ['Children at risk (block total)', U.formatIndianNumber(b.childrenAtRisk)],
                 ['At risk in High-vulnerability GPs', U.formatIndianNumber(b.topRiskChildren)],
                 ['Children 6–15 in block', U.formatIndianNumber(b.children6_15)]
@@ -578,10 +611,13 @@
           });
           svg.appendChild(rect);
 
+          const valText = isShare
+            ? (b.topGPs + ' / ' + b.gps + ' GPs (' + b.sharePct.toFixed(1) + '%)')
+            : (b.topGPs + ' / ' + b.gps + ' GPs');
           svg.appendChild(U.svgEl('text', {
             x: padL + w + 8, y: y + 16,
             fill: 'var(--muted)', 'font-size': '11', class: 'mono'
-          }, b.topGPs + ' / ' + b.gps + ' GPs'));
+          }, valText));
         });
 
         stage.appendChild(svg);
@@ -594,16 +630,26 @@
           { key: 'districtTitle', label: 'District' },
           { key: 'topGPs', label: 'High-vulnerability GPs', numeric: true, format: function (v) { return U.formatIndianNumber(v); } },
           { key: 'gps', label: 'Total GPs', numeric: true, format: function (v) { return U.formatIndianNumber(v); } },
+          { key: 'sharePct', label: '% High GPs', numeric: true, format: function (v) { return v.toFixed(1) + '%'; } },
           { key: 'childrenAtRisk', label: 'Block children at risk', numeric: true, format: function (v) { return U.formatIndianNumber(v); } },
           { key: 'topRiskChildren', label: 'At risk in High GPs', numeric: true, format: function (v) { return U.formatIndianNumber(v); } }
         ],
         filtered,
-        { defaultSort: 'topGPs', defaultDir: 'desc' }
+        { defaultSort: isShare ? 'sharePct' : 'topGPs', defaultDir: 'desc' }
       );
     }
 
     draw();
     distSelect.addEventListener('change', draw);
+    U.initToggleGroup('sec08-blocks-mode-toggle', function (btn) {
+      activeMode = btn.getAttribute('data-mode') || 'count';
+      draw();
+    });
+    setBlocksDistrictFn = function (districtCode) {
+      if (!distSelect) return;
+      distSelect.value = districtCode || 'ALL';
+      draw();
+    };
   }
 
   /* ========================================================================
@@ -1165,6 +1211,9 @@
   }
 
   global.FolioGeo = {
-    render: renderGeoAndInteractiveSections
+    render: renderGeoAndInteractiveSections,
+    setBlocksDistrict: function (districtCode) {
+      if (setBlocksDistrictFn) setBlocksDistrictFn(districtCode);
+    }
   };
 })(window);
