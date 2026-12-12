@@ -707,10 +707,36 @@ code {
   margin-bottom: 6px;
 }
 
-.sec01-table-subhead {
-  padding: 10px 10px 6px;
-  margin-bottom: 0;
-  border-top: 1px solid var(--hairline);
+.sec01-summary-table th,
+.sec01-summary-table td {
+  padding: 7px 5px;
+  font-size: 0.77rem;
+}
+
+.sec01-summary-table th:first-child,
+.sec01-summary-table td:first-child {
+  padding-left: 10px;
+}
+
+.sec01-summary-table th:last-child,
+.sec01-summary-table td:last-child {
+  padding-right: 10px;
+}
+
+.sec01-summary-table thead th {
+  white-space: normal;
+  line-height: 1.2;
+  vertical-align: bottom;
+  font-size: 0.68rem;
+  letter-spacing: 0.02em;
+}
+
+.sec01-summary-table thead th .sort-ind {
+  margin-left: 3px;
+}
+
+.sec01-summary-table tfoot td {
+  font-weight: 700;
 }
 
 .folio-table {

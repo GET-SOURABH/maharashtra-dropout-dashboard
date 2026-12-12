@@ -5,7 +5,7 @@
 
   function renderOverviewSections(store) {
     if (!store.rankedGPs || !store.headlineKPIs) {
-      ['sec01-stage', 'sec01-kpis', 'sec05-stage', 'sec06-stage', 'sec07-stage'].forEach(
+      ['sec01-stage', 'sec01-kpis', 'sec06-stage', 'sec07-stage'].forEach(
         function (id) {
           U.renderSectionError(id, 'Primary dataset failed to load', store.errors.ranking || 'SECC_GP_Ranking.csv unavailable.');
         }
@@ -14,7 +14,6 @@
     }
 
     renderSection01(store);
-    renderSection05(store);
     renderSection06(store);
     renderSection07(store);
   }
@@ -324,78 +323,80 @@
         });
       }
 
-      // Render data table behind current view
-      if (mode === 'region') {
-        U.renderTable(
-          unitTableHost,
-          [
-            { key: 'name', label: 'Region' },
-            { key: 'count', label: 'Children at risk', numeric: true, format: function (v) { return U.formatIndianNumber(v); } },
-            { key: 'topRiskChildren', label: 'in Top-priority GPs', numeric: true, format: function (v) { return U.formatIndianNumber(v); } },
-            { key: 'otherRiskChildren', label: 'in other GPs', numeric: true, format: function (v) { return U.formatIndianNumber(v); } },
-            { key: 'pctInTopGPs', label: '% in Top GPs', numeric: true, format: function (v) { return U.formatPct(v, 1); } },
-            {
-              key: 'pct',
-              label: 'Share of state %',
-              numeric: true,
-              format: function (_, r) { return U.formatPct(r.pct, 1); }
-            },
-            { key: 'squares', label: 'Unit squares (of 400)', numeric: true }
-          ],
-          groups,
-          {
-            defaultSort: null,
-            footerRow: {
-              name: 'All Maharashtra',
-              count: totalAtRisk,
-              topRiskChildren: topGpRisk,
-              otherRiskChildren: otherGpRisk,
-              pctInTopGPs: topOfRiskPct,
-              pct: 100,
-              squares: 400
-            }
-          }
-        );
+      // Render unified sortable summary table behind current view
+      const isDistrictMode = mode === 'top-districts';
+      let tableRows;
+      if (isDistrictMode) {
+        const sortedD = districts.slice().sort(function (a, b) { return b.childrenAtRisk - a.childrenAtRisk; });
+        const top5 = sortedD.slice(0, 5);
+        const rest = sortedD.slice(5);
+        const restGps = rest.reduce(function (acc, d) { return acc + d.gps; }, 0);
+        const restRisk = rest.reduce(function (acc, d) { return acc + d.childrenAtRisk; }, 0);
+        const restTopRisk = rest.reduce(function (acc, d) { return acc + d.topRiskChildren; }, 0);
+
+        tableRows = top5.map(function (d) {
+          return {
+            name: d.districtTitle,
+            gps: d.gps,
+            childrenAtRisk: d.childrenAtRisk,
+            sharePct: (d.childrenAtRisk / totalAtRisk) * 100,
+            topRiskChildren: d.topRiskChildren,
+            pctInTopGPs: d.childrenAtRisk > 0 ? (d.topRiskChildren / d.childrenAtRisk) * 100 : 0
+          };
+        });
+        tableRows.push({
+          name: 'Other ' + rest.length + ' districts',
+          gps: restGps,
+          childrenAtRisk: restRisk,
+          sharePct: (restRisk / totalAtRisk) * 100,
+          topRiskChildren: restTopRisk,
+          pctInTopGPs: restRisk > 0 ? (restTopRisk / restRisk) * 100 : 0
+        });
       } else {
-        U.renderTable(
-          unitTableHost,
-          [
-            {
-              key: 'name',
-              label: 'Group',
-              render: function (r) {
-                const span = U.htmlEl('span', 'district-tag');
-                const dot = U.htmlEl('span', 'reg-dot');
-                dot.style.background = r.color;
-                if (r.color === U.TIER_COLORS['Middle']) {
-                  dot.style.border = '1px solid rgba(22, 22, 29, 0.45)';
-                }
-                span.appendChild(dot);
-                span.appendChild(document.createTextNode(r.name));
-                return span;
-              }
-            },
-            { key: 'count', label: 'Children', numeric: true, format: function (v) { return U.formatIndianNumber(v); } },
-            {
-              key: 'countShort',
-              label: 'Lakh / Crore',
-              numeric: true,
-              sortValue: function (r) { return r.count; },
-              render: function (r) { return U.formatIndianShort(r.count); }
-            },
-            {
-              key: 'pct',
-              label: 'Share %',
-              numeric: true,
-              sortValue: function (r) { return r.displayPct !== undefined ? r.displayPct : r.pct; },
-              format: function (_, r) { return U.formatPct(r.displayPct !== undefined ? r.displayPct : r.pct, 1); }
-            },
-            { key: 'squares', label: 'Unit squares (of 400)', numeric: true }
-          ],
-          groups,
-          { defaultSort: null }
-        );
+        const sortedR = regions.slice().sort(function (a, b) { return b.childrenAtRisk - a.childrenAtRisk; });
+        tableRows = sortedR.map(function (r) {
+          return {
+            name: r.region,
+            gps: r.gps,
+            childrenAtRisk: r.childrenAtRisk,
+            sharePct: (r.childrenAtRisk / totalAtRisk) * 100,
+            topRiskChildren: r.topRiskChildren,
+            pctInTopGPs: r.childrenAtRisk > 0 ? (r.topRiskChildren / r.childrenAtRisk) * 100 : 0
+          };
+        });
       }
+
+      U.renderTable(
+        tableWrap,
+        [
+          { key: 'name', label: isDistrictMode ? 'District' : 'Region' },
+          { key: 'gps', label: 'GPs', numeric: true, format: function (v) { return U.formatIndianNumber(v); } },
+          { key: 'childrenAtRisk', label: 'Children at risk', numeric: true, format: function (v) { return U.formatIndianNumber(v); } },
+          {
+            key: 'sharePct',
+            label: 'Share of state %',
+            numeric: true,
+            format: function (v, r) { return r && r._isTotal ? '100%' : U.formatPct(v, 1); }
+          },
+          { key: 'topRiskChildren', label: 'In Top-priority GPs', numeric: true, format: function (v) { return U.formatIndianNumber(v); } },
+          { key: 'pctInTopGPs', label: '% in Top GPs', numeric: true, format: function (v) { return U.formatPct(v, 1); } }
+        ],
+        tableRows,
+        {
+          tableClass: 'sec01-summary-table',
+          defaultSort: isDistrictMode ? null : 'childrenAtRisk',
+          defaultDir: 'desc',
+          footerRow: {
+            _isTotal: true,
+            name: 'All Maharashtra',
+            gps: kpi.gpCount,
+            childrenAtRisk: totalAtRisk,
+            sharePct: 100,
+            topRiskChildren: topGpRisk,
+            pctInTopGPs: topOfRiskPct
+          }
+        }
+      );
     }
 
     const kpiContainer = document.getElementById('sec01-kpis');
@@ -438,33 +439,6 @@
       });
     }
 
-    tableWrap.innerHTML = '';
-    const unitTableHost = document.createElement('div');
-    const kpiSubhead = U.htmlEl('div', 'subtable-label mono sec01-table-subhead', 'Statewide control totals (SECC_GP_Ranking.csv)');
-    const kpiTableHost = document.createElement('div');
-    tableWrap.appendChild(unitTableHost);
-    tableWrap.appendChild(kpiSubhead);
-    tableWrap.appendChild(kpiTableHost);
-
-    const controlRows = [
-      { metric: 'Ranked Gram Panchayats', value: U.formatIndianNumber(kpi.gpCount), detail: kpi.districtCount + ' districts, ' + kpi.blockCount + ' blocks' },
-      { metric: 'Children aged 6–15', value: U.formatIndianNumber(kpi.childrenTotal), detail: U.formatIndianShort(kpi.childrenTotal) },
-      { metric: 'Estimated children at risk', value: U.formatIndianNumber(kpi.childrenAtRisk), detail: kpi.riskRate.toFixed(1) + '% of children 6–15' },
-      { metric: 'Top priority GPs', value: U.formatIndianNumber(kpi.topGPs), detail: U.formatIndianNumber(kpi.topRiskChildren) + ' children at risk' },
-      { metric: 'Middle priority GPs', value: U.formatIndianNumber(kpi.midGPs), detail: ((kpi.midGPs / kpi.gpCount) * 100).toFixed(1) + '% of GPs' },
-      { metric: 'Low priority GPs', value: U.formatIndianNumber(kpi.lowGPs), detail: ((kpi.lowGPs / kpi.gpCount) * 100).toFixed(1) + '% of GPs' }
-    ];
-
-    U.renderTable(
-      kpiTableHost,
-      [
-        { key: 'metric', label: 'Control metric', sortable: false },
-        { key: 'value', label: 'Exact total', numeric: true, sortable: false },
-        { key: 'detail', label: 'Note', sortable: false }
-      ],
-      controlRows
-    );
-
     layout('all');
     U.initToggleGroup('sec01-toggle', function (btn) {
       layout(btn.getAttribute('data-mode'));
@@ -472,141 +446,7 @@
   }
 
   /* ========================================================================
-     SECTION 04 — Geographic Distribution of Tiers
-     ======================================================================== */
-  function renderSection05(store) {
-    const stage = document.getElementById('sec05-stage');
-    const sortableHost = document.getElementById('sec05-sortable-table');
-    const tableWrap = document.getElementById('sec05-table-wrap');
-    const regions = store.regionAggs.slice().sort(function (a, b) { return b.gps - a.gps; });
-
-    const W = 640;
-    const padL = 168;
-    const padR = 72;
-    const barH = 30;
-    const rowGap = 16;
-    const topY = 16;
-    const H = topY + regions.length * (barH + rowGap) + 18;
-    const barMaxW = W - padL - padR;
-
-    stage.innerHTML = '';
-    const svg = U.svgEl('svg', { viewBox: '0 0 ' + W + ' ' + H, role: 'img', 'aria-label': '100% stacked priority tier shares by region' });
-
-    regions.forEach(function (r, i) {
-      const y = topY + i * (barH + rowGap);
-
-      // Region name + swatch dot
-      const dot = U.svgEl('circle', { cx: 7, cy: y + barH / 2, r: 4.5, fill: U.REGION_COLORS[r.region] });
-      svg.appendChild(dot);
-      svg.appendChild(U.svgEl('text', {
-        x: 18,
-        y: y + barH / 2 + 4,
-        fill: 'var(--ink)',
-        'font-size': '12.5',
-        'font-weight': '600'
-      }, r.region));
-
-      const segs = [
-        { label: 'Top priority', pct: r.pctTop, count: r.top, color: U.TIER_COLORS['Top priority'], textColor: '#FFFFFF' },
-        { label: 'Middle', pct: r.pctMid, count: r.mid, color: U.TIER_COLORS['Middle'], textColor: '#16161D' },
-        { label: 'Low priority', pct: r.pctLow, count: r.low, color: U.TIER_COLORS['Low priority'], textColor: '#16161D' }
-      ];
-
-      let curX = padL;
-      segs.forEach(function (seg) {
-        const w = (seg.pct / 100) * barMaxW;
-        const rect = U.svgEl('rect', {
-          x: curX,
-          y: y,
-          width: w,
-          height: barH,
-          fill: seg.color,
-          stroke: 'var(--surface)',
-          'stroke-width': '1'
-        });
-        U.bindTooltip(rect, function () {
-          return {
-            title: r.region + ' — ' + seg.label,
-            rows: [
-              ['GPs in tier', U.formatIndianNumber(seg.count) + ' of ' + U.formatIndianNumber(r.gps)],
-              ['Share', seg.pct.toFixed(1) + '%'],
-              ['Children at risk (region)', U.formatIndianNumber(r.childrenAtRisk)]
-            ]
-          };
-        });
-        svg.appendChild(rect);
-
-        if (w > 46) {
-          svg.appendChild(U.svgEl('text', {
-            x: curX + w / 2,
-            y: y + barH / 2 + 4,
-            fill: seg.textColor,
-            'font-size': '11',
-            'font-weight': '600',
-            'text-anchor': 'middle',
-            class: 'mono'
-          }, seg.pct.toFixed(1) + '%'));
-        }
-        curX += w;
-      });
-
-      svg.appendChild(U.svgEl('text', {
-        x: padL + barMaxW + 8,
-        y: y + barH / 2 + 4,
-        fill: 'var(--muted)',
-        'font-size': '11',
-        class: 'mono'
-      }, U.formatIndianNumber(r.gps) + ' GPs'));
-    });
-
-    stage.appendChild(svg);
-
-    // Visible sortable table as specified in Section 03
-    U.renderTable(
-      sortableHost,
-      [
-        {
-          key: 'region',
-          label: 'Region',
-          render: function (r) {
-            const span = U.htmlEl('span', 'district-tag');
-            const dot = U.htmlEl('span', 'reg-dot');
-            dot.style.background = U.REGION_COLORS[r.region];
-            span.appendChild(dot);
-            span.appendChild(document.createTextNode(r.region));
-            return span;
-          }
-        },
-        { key: 'gps', label: 'GPs', numeric: true, format: function (v) { return U.formatIndianNumber(v); } },
-        { key: 'pctTop', label: '% Top', numeric: true, format: function (v) { return U.formatPct(v, 1); } },
-        { key: 'pctMid', label: '% Middle', numeric: true, format: function (v) { return U.formatPct(v, 1); } },
-        { key: 'pctLow', label: '% Low', numeric: true, format: function (v) { return U.formatPct(v, 1); } },
-        { key: 'childrenAtRisk', label: 'Children at risk', numeric: true, format: function (v) { return U.formatIndianNumber(v); } }
-      ],
-      regions,
-      { defaultSort: 'childrenAtRisk', defaultDir: 'desc' }
-    );
-
-    // Full underlying counts table for Show data table toggle
-    U.renderTable(
-      tableWrap,
-      [
-        { key: 'region', label: 'Region' },
-        { key: 'gps', label: 'Total GPs', numeric: true, format: function (v) { return U.formatIndianNumber(v); } },
-        { key: 'top', label: 'Top GPs', numeric: true, format: function (v) { return U.formatIndianNumber(v); } },
-        { key: 'mid', label: 'Middle GPs', numeric: true, format: function (v) { return U.formatIndianNumber(v); } },
-        { key: 'low', label: 'Low GPs', numeric: true, format: function (v) { return U.formatIndianNumber(v); } },
-        { key: 'children6_15', label: 'Children 6–15', numeric: true, format: function (v) { return U.formatIndianNumber(v); } },
-        { key: 'childrenAtRisk', label: 'Children at risk', numeric: true, format: function (v) { return U.formatIndianNumber(v); } },
-        { key: 'riskRate', label: 'Risk rate %', numeric: true, format: function (v) { return U.formatPct(v, 1); } }
-      ],
-      regions,
-      { defaultSort: 'childrenAtRisk', defaultDir: 'desc' }
-    );
-  }
-
-  /* ========================================================================
-     SECTION 06 — What a Top-Priority GP Looks Like (Paired Horizontal Bars)
+     SECTION 04 — What a Top-Priority GP Looks Like (Paired Horizontal Bars)
      ======================================================================== */
   function renderSection06(store) {
     const stage = document.getElementById('sec06-stage');
