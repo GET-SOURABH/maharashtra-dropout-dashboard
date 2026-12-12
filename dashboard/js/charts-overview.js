@@ -504,8 +504,8 @@
       },
       {
         key: 'stopped',
-        lines: ['People who stopped', 'school before Class 10'],
-        label: 'People who stopped school before Class 10',
+        lines: ['Of people who went to school,', '% who stopped before Class 10'],
+        label: 'Of people who went to school, % who stopped before Class 10',
         unit: 'school-goers',
         getCounts: function (g) {
           return g.wentToSchool > 0 ? { num: g.stoppedBefore10 || 0, den: g.wentToSchool } : null;
@@ -631,7 +631,7 @@
         const lo = sumFor('Low priority');
         const totalOutliers = hi.outliers + md.outliers + lo.outliers;
         const note = ind.trackOutliers && totalOutliers > 0
-          ? 'Excludes ' + totalOutliers + ' Junnar villages (>1M ha irrigated typo; raw High share 28.3%).'
+          ? '2 villages in Junnar (Pune), Ajanawale and Ghatghar, are excluded from this row because of clearly wrong land figures in SECC.'
           : null;
 
         return {
@@ -698,7 +698,7 @@
       }
 
       const W = 640;
-      const padL = 178;
+      const padL = 188;
       const padR = 104;
       const padT = 12;
       const padB = 42;
@@ -758,11 +758,11 @@
         } else {
           svg.appendChild(U.svgEl('text', {
             x: padL - 10, y: centerY - 3,
-            fill: 'var(--ink)', 'font-size': '11.2', 'font-weight': '500', 'text-anchor': 'end'
+            fill: 'var(--ink)', 'font-size': '10.6', 'font-weight': '500', 'text-anchor': 'end'
           }, r.lines[0]));
           svg.appendChild(U.svgEl('text', {
             x: padL - 10, y: centerY + 11,
-            fill: 'var(--ink)', 'font-size': '11.2', 'font-weight': '500', 'text-anchor': 'end'
+            fill: 'var(--ink)', 'font-size': '10.6', 'font-weight': '500', 'text-anchor': 'end'
           }, r.lines[1]));
         }
 
@@ -830,6 +830,7 @@
                 n.style.fontSize = '0.73rem';
                 n.style.fontWeight = '400';
                 n.style.whiteSpace = 'normal';
+                n.style.maxWidth = '245px';
                 wrap.appendChild(n);
               }
               return wrap;
