@@ -28,6 +28,8 @@
     const tableWrap = document.getElementById('sec01-table-wrap');
     const topCallout = document.getElementById('sec01-top-callout');
     const unitLabel = document.getElementById('sec01-unit-label');
+    const captionEl = document.getElementById('sec01-caption');
+    const sourceEl = document.getElementById('sec01-source');
     const kpi = store.headlineKPIs;
     const regions = store.regionAggs;
     const districts = store.districtAggs;
@@ -38,9 +40,22 @@
     const topGpRisk = kpi.topRiskChildren;
     const otherGpRisk = kpi.otherRiskChildren;
     const topOfRiskPct = (topGpRisk / totalAtRisk) * 100;
+    const totalSquares = 400;
+    const perSquareRaw = totalChildren / totalSquares;
+    const perSquareApprox = perSquareRaw >= 1000 ? Math.round(perSquareRaw / 1000) * 1000 : Math.round(perSquareRaw);
+    const totalShort = U.formatIndianShort(totalChildren);
+    const perSquareText = U.formatIndianNumber(perSquareApprox);
 
     if (unitLabel) {
-      unitLabel.textContent = '1 square ≈ 29,000 children';
+      unitLabel.textContent = '1 square ≈ ' + perSquareText + ' children';
+    }
+    if (captionEl) {
+      captionEl.textContent =
+        'FIG. 01 — ' + totalShort + ' children aged 6–15 (' + totalSquares + ' squares, 1 square ≈ ' + perSquareText + ' children)';
+    }
+    if (sourceEl) {
+      sourceEl.textContent =
+        'Source: SECC_GP_Ranking.csv · n = ' + U.formatIndianNumber(kpi.gpCount) + ' GPs';
     }
     if (topCallout) {
       topCallout.textContent =
