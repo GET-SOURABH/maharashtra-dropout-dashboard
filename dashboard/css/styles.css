@@ -957,13 +957,29 @@ code {
   color: var(--muted);
 }
 
-/* Section 08 Heatmap Cells */
+/* Section 08 District Index Heatmap Cells */
 .heatmap-table td.heat-cell {
   text-align: right;
   font-family: var(--font-mono);
   font-size: 0.79rem;
   font-weight: 500;
   border-left: 1px solid var(--hairline);
+}
+
+.sec10-index-table th {
+  white-space: normal;
+  line-height: 1.25;
+  font-size: 0.72rem;
+  padding: 8px 8px;
+  vertical-align: bottom;
+}
+
+.sec10-index-table td {
+  padding: 7px 8px;
+}
+
+.folio-table tbody tr.clickable-row:hover td.heat-cell {
+  filter: brightness(0.95);
 }
 
 .district-tag {
@@ -1035,6 +1051,12 @@ code {
   background: var(--hairline);
   position: relative;
   flex-shrink: 0;
+}
+
+.heatmap-table td.heat-cell .mini-bar-track {
+  height: 8px;
+  background: rgba(255, 255, 255, 0.9);
+  border: 1px solid rgba(22, 22, 29, 0.28);
 }
 
 .mini-bar-fill {

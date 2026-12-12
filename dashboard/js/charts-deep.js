@@ -5,11 +5,10 @@
 
   function renderDeepSections(store) {
     if (store.districtAggs && store.rankedGPs) {
-      renderSection08(store);
       renderSection09(store);
       renderSection10(store);
     } else {
-      ['sec08-stage', 'sec09-stage', 'sec10-stage'].forEach(function (id) {
+      ['sec09-stage', 'sec10-stage'].forEach(function (id) {
         U.renderSectionError(id, 'District data unavailable', store.errors.ranking || 'SECC_GP_Ranking.csv failed to load.');
       });
     }
@@ -17,156 +16,6 @@
     renderSection12(store);
     renderSection13(store);
     renderSection14(store);
-  }
-
-  /* ========================================================================
-     SECTION 08 — District × Driver Heatmap (Single Purple Scale)
-     ======================================================================== */
-  function renderSection08(store) {
-    const stage = document.getElementById('sec08-stage');
-    const tableWrap = document.getElementById('sec08-table-wrap');
-    let activeRegion = 'All';
-    let sortCol = 'avgDropout';
-    let sortDir = 'desc';
-
-    const cols = [
-      { key: 'districtTitle', label: 'District', numeric: false },
-      { key: 'region', label: 'Region', numeric: false },
-      { key: 'avgDropout', label: 'Likely dropout %', numeric: true, min: 35, max: 56, fmt: function (v) { return v.toFixed(1) + '%'; } },
-      { key: 'avgHardship', label: 'Hardship score', numeric: true, min: 0, max: 100, fmt: function (v) { return v.toFixed(1); } },
-      { key: 'avgSocialRank', label: 'Social rank', numeric: true, min: 0, max: 100, fmt: function (v) { return v.toFixed(1); } },
-      { key: 'pctTop', label: '% High-vulnerability GPs', numeric: true, min: 0, max: 100, fmt: function (v) { return v.toFixed(1) + '%'; } },
-      {
-        key: 'stSharePct',
-        label: '% ST share',
-        numeric: true,
-        min: 0,
-        max: 80,
-        fmt: function (v) { return v === null ? 'N/A' : v.toFixed(1) + '%'; }
-      }
-    ];
-
-    function purpleColor(val, min, max) {
-      if (val === null || val === undefined || Number.isNaN(val)) {
-        return { bg: 'transparent', fg: 'var(--muted)' };
-      }
-      const t = Math.max(0.04, Math.min(1, (val - min) / (max - min)));
-      const alpha = (0.06 + t * 0.86).toFixed(3);
-      return {
-        bg: 'rgba(91, 75, 224, ' + alpha + ')',
-        fg: t > 0.52 ? '#FFFFFF' : 'var(--ink)'
-      };
-    }
-
-    function draw() {
-      const rows = store.districtAggs.filter(function (d) {
-        return activeRegion === 'All' || d.region === activeRegion;
-      });
-      rows.sort(function (a, b) {
-        const va = a[sortCol];
-        const vb = b[sortCol];
-        if (va === null) return 1;
-        if (vb === null) return -1;
-        if (typeof va === 'number' && typeof vb === 'number') {
-          return sortDir === 'asc' ? va - vb : vb - va;
-        }
-        return sortDir === 'asc'
-          ? String(va).localeCompare(String(vb))
-          : String(vb).localeCompare(String(va));
-      });
-
-      stage.innerHTML = '';
-      const table = U.htmlEl('table', 'folio-table heatmap-table');
-      const thead = document.createElement('thead');
-      const trH = document.createElement('tr');
-
-      cols.forEach(function (c) {
-        const th = U.htmlEl('th', (c.numeric ? 'num-col ' : '') + 'is-sortable');
-        th.textContent = c.label;
-        const ind = U.htmlEl('span', 'sort-ind', sortCol === c.key ? (sortDir === 'asc' ? '▲' : '▼') : '↕');
-        th.appendChild(ind);
-        th.addEventListener('click', function () {
-          if (sortCol === c.key) {
-            sortDir = sortDir === 'asc' ? 'desc' : 'asc';
-          } else {
-            sortCol = c.key;
-            sortDir = c.numeric ? 'desc' : 'asc';
-          }
-          draw();
-        });
-        trH.appendChild(th);
-      });
-      thead.appendChild(trH);
-      table.appendChild(thead);
-
-      const tbody = document.createElement('tbody');
-      rows.forEach(function (d) {
-        const tr = document.createElement('tr');
-
-        // District cell
-        const tdDist = document.createElement('td');
-        const tag = U.htmlEl('span', 'district-tag');
-        const dot = U.htmlEl('span', 'reg-dot');
-        dot.style.background = U.REGION_COLORS[d.region];
-        tag.appendChild(dot);
-        tag.appendChild(document.createTextNode(d.districtTitle));
-        tdDist.appendChild(tag);
-        tr.appendChild(tdDist);
-
-        // Region cell
-        const tdReg = U.htmlEl('td', '', U.REGION_SHORT[d.region] || d.region);
-        tdReg.style.color = 'var(--muted)';
-        tr.appendChild(tdReg);
-
-        // 5 heatmap numeric driver cells
-        cols.slice(2).forEach(function (c) {
-          const val = d[c.key];
-          const td = U.htmlEl('td', 'heat-cell', c.fmt(val));
-          const shade = purpleColor(val, c.min, c.max);
-          td.style.backgroundColor = shade.bg;
-          td.style.color = shade.fg;
-          U.bindTooltip(td, function () {
-            return {
-              title: d.districtTitle + ' (' + d.region + ')',
-              rows: [
-                [c.label, c.fmt(val)],
-                ['Ranked GPs', U.formatIndianNumber(d.gps)],
-                ['Children at risk', U.formatIndianNumber(d.childrenAtRisk) + ' (' + d.riskRate.toFixed(1) + '%)'],
-                ['ST share (pop-wtd)', d.stSharePct !== null ? d.stSharePct.toFixed(1) + '%' : 'SECC_Calc_GP unavailable']
-              ]
-            };
-          });
-          tr.appendChild(td);
-        });
-
-        tbody.appendChild(tr);
-      });
-
-      table.appendChild(tbody);
-      stage.appendChild(table);
-    }
-
-    draw();
-
-    U.initToggleGroup('sec08-region-toggle', function (btn) {
-      activeRegion = btn.getAttribute('data-region');
-      draw();
-    });
-
-    U.renderTable(
-      tableWrap,
-      [
-        { key: 'districtTitle', label: 'District' },
-        { key: 'region', label: 'Region' },
-        { key: 'avgDropout', label: 'Likely dropout %', numeric: true, format: function (v) { return v.toFixed(2) + '%'; } },
-        { key: 'avgHardship', label: 'Hardship score', numeric: true, format: function (v) { return v.toFixed(2); } },
-        { key: 'avgSocialRank', label: 'Social rank', numeric: true, format: function (v) { return v.toFixed(2); } },
-        { key: 'pctTop', label: '% High GPs', numeric: true, format: function (v) { return v.toFixed(2) + '%'; } },
-        { key: 'stSharePct', label: '% ST share', numeric: true, format: function (v) { return v === null ? 'N/A' : v.toFixed(2) + '%'; } }
-      ],
-      store.districtAggs,
-      { defaultSort: 'avgDropout', defaultDir: 'desc' }
-    );
   }
 
   /* ========================================================================
@@ -419,7 +268,7 @@
   }
 
   /* ========================================================================
-     SECTION 10 — District Index Table (Search + Region + Mini Bars + CSV)
+     SECTION 08 — District Index Table (Merged Heatmap + Search + Bars + CSV)
      ======================================================================== */
   function renderSection10(store) {
     const stage = document.getElementById('sec10-stage');
@@ -430,6 +279,41 @@
     let query = '';
     let sortCol = 'riskRate';
     let sortDir = 'desc';
+
+    function purpleColor(val, min, max) {
+      if (val === null || val === undefined || Number.isNaN(val)) {
+        return { bg: 'transparent', fg: 'var(--muted)' };
+      }
+      const t = Math.max(0.04, Math.min(1, (val - min) / (max - min)));
+      const alpha = (0.06 + t * 0.86).toFixed(3);
+      return {
+        bg: 'rgba(91, 75, 224, ' + alpha + ')',
+        fg: t > 0.85 ? '#FFFFFF' : 'var(--ink)'
+      };
+    }
+
+    function applyHeatCell(td, val, min, max) {
+      const shade = purpleColor(val, min, max);
+      td.classList.add('heat-cell');
+      td.style.backgroundColor = shade.bg;
+      td.style.color = shade.fg;
+    }
+
+    function makeHeatCol(key, label, min, max, fmt) {
+      return {
+        key: key,
+        label: label,
+        numeric: true,
+        sortValue: function (d) {
+          return d[key] === null || d[key] === undefined ? -Infinity : d[key];
+        },
+        render: function (d, td) {
+          const val = d[key];
+          applyHeatCell(td, val, min, max);
+          return fmt(val);
+        }
+      };
+    }
 
     const columns = [
       {
@@ -452,11 +336,12 @@
         key: 'riskRate',
         label: 'Risk rate %',
         numeric: true,
-        render: function (d) {
+        render: function (d, td) {
+          applyHeatCell(td, d.riskRate, 35, 57);
           const wrap = U.htmlEl('span', 'mini-bar-cell');
           const track = U.htmlEl('span', 'mini-bar-track');
           const fill = U.htmlEl('span', 'mini-bar-fill');
-          fill.style.width = Math.min(100, (d.riskRate / 60) * 100).toFixed(1) + '%';
+          fill.style.width = Math.max(0, Math.min(100, d.riskRate)).toFixed(1) + '%';
           fill.style.background = U.REGION_COLORS[d.region];
           track.appendChild(fill);
           const txt = U.htmlEl('span', 'mono', d.riskRate.toFixed(1) + '%');
@@ -465,9 +350,11 @@
           return wrap;
         }
       },
+      makeHeatCol('avgHardship', 'Avg hardship', 0, 100, function (v) { return v.toFixed(1); }),
+      makeHeatCol('avgSocialRank', 'Social rank', 0, 100, function (v) { return v.toFixed(1); }),
+      makeHeatCol('stSharePct', '% ST share', 0, 80, function (v) { return v === null ? 'N/A' : v.toFixed(1) + '%'; }),
       { key: 'top', label: 'High-vulnerability GPs', numeric: true, format: function (v) { return U.formatIndianNumber(v); } },
-      { key: 'topRiskChildren', label: 'At risk in High GPs', numeric: true, format: function (v) { return U.formatIndianNumber(v); } },
-      { key: 'avgHardship', label: 'Avg hardship', numeric: true, format: function (v) { return v.toFixed(1); } }
+      { key: 'topRiskChildren', label: 'At risk in High GPs', numeric: true, format: function (v) { return U.formatIndianNumber(v); } }
     ];
 
     function getFiltered() {
@@ -482,8 +369,13 @@
     function draw() {
       const filtered = getFiltered();
       U.renderTable(stage, columns, filtered, {
+        tableClass: 'heatmap-table sec10-index-table',
         defaultSort: sortCol,
         defaultDir: sortDir,
+        onSort: function (col, dir) {
+          sortCol = col;
+          sortDir = dir;
+        },
         onRowClick: function (d) {
           if (d && global.FolioGPPanel && typeof global.FolioGPPanel.openDistrict === 'function') {
             global.FolioGPPanel.openDistrict(d, store);
@@ -503,10 +395,44 @@
       draw();
     });
     csvBtn.addEventListener('click', function () {
-      const rows = getFiltered();
-      const headers = ['District', 'Region', 'GPs', 'Children 6-15', 'Children at risk', 'Risk rate %', 'High-vulnerability GPs', 'Children at risk in High GPs', 'Avg hardship'];
+      const colDef = columns.find(function (c) { return c.key === sortCol; });
+      const rows = getFiltered().slice().sort(function (a, b) {
+        const va = colDef && colDef.sortValue ? colDef.sortValue(a) : a[sortCol];
+        const vb = colDef && colDef.sortValue ? colDef.sortValue(b) : b[sortCol];
+        if (typeof va === 'number' && typeof vb === 'number') {
+          return sortDir === 'asc' ? va - vb : vb - va;
+        }
+        return sortDir === 'asc'
+          ? String(va).localeCompare(String(vb))
+          : String(vb).localeCompare(String(va));
+      });
+      const headers = [
+        'District',
+        'Region',
+        'GPs',
+        'Children 6-15',
+        'Children at risk',
+        'Risk rate %',
+        'Avg hardship',
+        'Social rank',
+        '% ST share',
+        'High-vulnerability GPs',
+        'Children at risk in High GPs'
+      ];
       const arr = rows.map(function (d) {
-        return [d.districtTitle, d.region, d.gps, d.children6_15, d.childrenAtRisk, d.riskRate.toFixed(2), d.top, d.topRiskChildren, d.avgHardship.toFixed(2)];
+        return [
+          d.districtTitle,
+          d.region,
+          d.gps,
+          d.children6_15,
+          d.childrenAtRisk,
+          d.riskRate.toFixed(2),
+          d.avgHardship.toFixed(2),
+          d.avgSocialRank.toFixed(2),
+          d.stSharePct === null ? '' : d.stSharePct.toFixed(2),
+          d.top,
+          d.topRiskChildren
+        ];
       });
       U.downloadCSV('maharashtra_district_index.csv', headers, arr);
     });

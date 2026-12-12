@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Maharashtra — School Dropout Vulnerability Assessment</title>
-  <link rel="stylesheet" href="css/styles.css?v=20261212i">
+  <link rel="stylesheet" href="css/styles.css?v=20261213a">
 </head>
 <body>
   <!-- Sticky Top Bar -->
@@ -24,7 +24,7 @@
           <a href="#sec-03" class="nav-pill" data-sec="03" title="03 · First 10 GPs">03</a>
           <a href="#sec-04" class="nav-pill" data-sec="04" title="04 · What a high-vulnerability GP looks like">04</a>
           <a href="#sec-05" class="nav-pill" data-sec="05" title="05 · Risk profiling">05</a>
-          <a href="#sec-06" class="nav-pill" data-sec="06" title="06 · District heatmap">06</a>
+          <a href="#sec-06" class="nav-pill" data-sec="06" title="06 · Blocks with the most high-vulnerability GPs">06</a>
           <a href="#sec-07" class="nav-pill" data-sec="07" title="07 · Hardship vs dropout">07</a>
           <a href="#sec-08" class="nav-pill" data-sec="08" title="08 · District index">08</a>
           <a href="#sec-09" class="nav-pill" data-sec="09" title="09 · All GPs">09</a>
@@ -112,7 +112,7 @@
           <li><a href="#sec-03">03 · Start here: the 10 GPs to visit first</a></li>
           <li><a href="#sec-04">04 · What a high-vulnerability GP looks like</a></li>
           <li><a href="#sec-05">05 · Risk profiling across regions</a></li>
-          <li><a href="#sec-06">06 · District × driver heatmap &amp; top blocks</a></li>
+          <li><a href="#sec-06">06 · Blocks with the most high-vulnerability GPs</a></li>
           <li><a href="#sec-07">07 · Correlating vulnerability with dropout</a></li>
           <li><a href="#sec-08">08 · District index</a></li>
           <li><a href="#sec-09">09 · All GPs</a></li>
@@ -393,83 +393,43 @@
       </div>
     </section>
 
-    <!-- 06 DISTRICT x DRIVER HEATMAP + TOP BLOCKS -->
-    <section class="folio-section" id="sec-06" data-sec="06" data-sec-name="District heatmap">
-      <div class="sec-eyebrow">06 — DISTRICT × DRIVER HEATMAP</div>
-      <div class="sec-header-wide">
-        <h2 class="sec-title">Vulnerability drivers across all 34 districts</h2>
-        <div class="note-cols">
-          <p>
-            <strong>Reading the matrix.</strong> Single purple tint encodes intensity within each driver column; % High
-            GPs sits near 20% across every district due to the within-district ranking cap.
-          </p>
-          <p>
-            <strong>High-burden cluster.</strong> Nandurbar, Palghar, Gadchiroli, Nashik, and Dhule combine high ST
-            population shares with elevated hardship scores and 46–55% mean dropout estimates.
-          </p>
+    <!-- 06 BLOCKS WITH THE MOST HIGH-VULNERABILITY GPS -->
+    <section class="folio-section" id="sec-06" data-sec="06" data-sec-name="Blocks with the most high-vulnerability GPs">
+      <div class="sec-eyebrow">06 — BLOCKS WITH THE MOST HIGH-VULNERABILITY GPS</div>
+      <div class="sec-grid">
+        <div class="sec-text">
+          <h2 class="sec-title">Blocks with the most high-vulnerability GPs</h2>
+          <div class="note-cols">
+            <p>
+              <strong>Block concentration.</strong> Ranks Maharashtra's 351 blocks (or blocks inside a chosen district)
+              by the absolute count of High-vulnerability Gram Panchayats.
+            </p>
+            <p>
+              <strong>Large vs tribal blocks.</strong> Akole (102 High GPs), Patan (100), and Jath (82) lead statewide,
+              while tribal blocks like Chikhaldara (52 of 54 GPs) show near-total concentration.
+            </p>
+          </div>
         </div>
-      </div>
 
-      <div class="chart-controls">
-        <div class="toggle-group" id="sec08-region-toggle" role="group" aria-label="Filter heatmap by region">
-          <button type="button" class="toggle-btn is-active" data-region="All">All (34)</button>
-          <button type="button" class="toggle-btn" data-region="Konkan">Konkan</button>
-          <button type="button" class="toggle-btn" data-region="North Maharashtra">North</button>
-          <button type="button" class="toggle-btn" data-region="Western Maharashtra">Western</button>
-          <button type="button" class="toggle-btn" data-region="Marathwada">Marathwada</button>
-          <button type="button" class="toggle-btn" data-region="Vidarbha">Vidarbha</button>
-        </div>
-        <span class="mono control-hint">Click any column header to sort</span>
-      </div>
-
-      <div class="table-scroll" id="sec08-stage"></div>
-
-      <div class="fig-footer">
-        <div class="fig-meta">
-          <span class="fig-caption">FIG. 06A — District mean driver scores, High-vulnerability GP share, and population-weighted ST share</span>
-          <span class="fig-source mono">Source: SECC_GP_Ranking.csv + SECC_Calc_GP.csv · n = 34 districts (27,665 GPs)</span>
-        </div>
-        <button type="button" class="table-toggle-btn" data-target="sec08-table-wrap">Show data table ↓</button>
-      </div>
-      <div class="data-table-wrap" id="sec08-table-wrap" hidden></div>
-
-      <!-- Sub-section: Blocks with the most High-vulnerability GPs -->
-      <div class="subpanel-ruled">
-        <div class="sec-grid">
-          <div class="sec-text">
-            <h3 class="subsec-title">Blocks with the most High-vulnerability GPs</h3>
-            <div class="note-cols">
-              <p>
-                <strong>Block concentration.</strong> Ranks Maharashtra's 351 blocks (or blocks inside a chosen district)
-                by the absolute count of High-vulnerability Gram Panchayats.
-              </p>
-              <p>
-                <strong>Large vs tribal blocks.</strong> Akole (102 High GPs), Patan (100), and Jath (82) lead statewide,
-                while tribal blocks like Chikhaldara (52 of 54 GPs) show near-total concentration.
-              </p>
-            </div>
+        <div class="sec-visual">
+          <div class="chart-controls">
+            <label class="select-wrap">
+              <span class="mono">Filter district:</span>
+              <select id="sec08-blocks-district" aria-label="Filter top blocks by district"></select>
+            </label>
+            <span class="mono control-hint">Top 15 blocks · hover bars for children at risk</span>
           </div>
 
-          <div class="sec-visual">
-            <div class="chart-controls">
-              <label class="select-wrap">
-                <span class="mono">Filter district:</span>
-                <select id="sec08-blocks-district" aria-label="Filter top blocks by district"></select>
-              </label>
-              <span class="mono control-hint">Top 15 blocks · hover bars for children at risk</span>
-            </div>
+          <div class="chart-stage" id="sec08-blocks-stage"></div>
 
-            <div class="chart-stage" id="sec08-blocks-stage"></div>
-
-            <div class="fig-footer">
-              <div class="fig-meta">
-                <span class="fig-caption" id="sec08b-caption">FIG. 06B — Top 15 blocks by count of High-vulnerability GPs</span>
-                <span class="fig-source mono" id="sec08b-source">Source: SECC_GP_Ranking.csv · n = 351 blocks</span>
-              </div>
-              <button type="button" class="table-toggle-btn" data-target="sec08b-table-wrap">Show data table ↓</button>
+          <div class="fig-footer">
+            <div class="fig-meta">
+              <span class="fig-caption" id="sec08b-caption">FIG. 06 — Top 15 blocks by count of High-vulnerability GPs</span>
+              <span class="fig-source mono" id="sec08b-source">Source: SECC_GP_Ranking.csv · n = 351 blocks</span>
             </div>
-            <div class="data-table-wrap" id="sec08b-table-wrap" hidden></div>
+            <button type="button" class="table-toggle-btn" data-target="sec08b-table-wrap">Show data table ↓</button>
           </div>
+          <div class="data-table-wrap" id="sec08b-table-wrap" hidden></div>
         </div>
       </div>
     </section>
@@ -508,7 +468,7 @@
           <div class="fig-footer">
             <div class="fig-meta">
               <span class="fig-caption">FIG. 07 — District hardship vs share of children at risk</span>
-              <span class="fig-source mono">Source: SECC_District_Summary.csv + SECC_GP_Ranking.csv · n = 34 districts</span>
+              <span class="fig-source mono">Source: SECC_District_Summary.csv + SECC_GP_Ranking.csv + SECC_Calc_GP.csv · n = 34 districts</span>
             </div>
             <button type="button" class="table-toggle-btn" data-target="sec09-table-wrap">Show data table ↓</button>
           </div>
@@ -524,12 +484,14 @@
         <h2 class="sec-title">Complete 34-district reference index</h2>
         <div class="note-cols">
           <p>
-            <strong>Search, filter, and inspect.</strong> Click any district row below to open its summary, top
-            hardship drivers, and full GP list in the side panel, or browse all 27,665 GPs in Section 09 below.
+            <strong>Reading the index &amp; heatmap.</strong> Purple cell shading highlights higher values across Risk rate %,
+            Avg hardship, Social rank, and population-weighted % ST share (darker = higher). Click any district row to
+            inspect its drivers and full GP list, or browse all 27,665 GPs in Section 09 below.
           </p>
           <p>
-            <strong>Indian numbering &amp; validation.</strong> Totals match <code>SECC_District_Summary.csv</code>
-            row-for-row with zero cross-table discrepancies.
+            <strong>High-burden cluster &amp; totals.</strong> Nandurbar, Palghar, Gadchiroli, Nashik, and Dhule pair high
+            ST population shares with elevated hardship scores and risk rates; district totals match
+            <code>SECC_District_Summary.csv</code> row-for-row.
           </p>
         </div>
       </div>
@@ -554,7 +516,7 @@
       <div class="fig-footer">
         <div class="fig-meta">
           <span class="fig-caption">FIG. 08 — Interactive 34-district summary index (click any row to see all GPs in this district)</span>
-          <span class="fig-source mono">Source: SECC_District_Summary.csv + SECC_GP_Ranking.csv · n = 34 districts</span>
+          <span class="fig-source mono">Source: SECC_District_Summary.csv + SECC_GP_Ranking.csv + SECC_Calc_GP.csv · n = 34 districts</span>
         </div>
         <button type="button" class="table-toggle-btn" data-target="sec10-table-wrap">Show regional totals ↓</button>
       </div>
@@ -871,9 +833,9 @@
   <script defer src="js/utils.js?v=20261212f"></script>
   <script defer src="js/data.js?v=20261212f"></script>
   <script defer src="js/gp-panel.js?v=20261212f"></script>
-  <script defer src="js/charts-geo.js?v=20261212f"></script>
+  <script defer src="js/charts-geo.js?v=20261213a"></script>
   <script defer src="js/charts-overview.js?v=20261212i"></script>
-  <script defer src="js/charts-deep.js?v=20261212f"></script>
+  <script defer src="js/charts-deep.js?v=20261213a"></script>
   <script defer src="js/app.js?v=20261210g"></script>
 </body>
 </html>

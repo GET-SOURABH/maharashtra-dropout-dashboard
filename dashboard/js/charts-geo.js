@@ -502,7 +502,7 @@
   }
 
   /* ========================================================================
-     SECTION 06B — Blocks With the Most High-Vulnerability GPs
+     SECTION 06 — Blocks With the Most High-Vulnerability GPs
      ======================================================================== */
   function renderSection08Blocks(store) {
     const stage = document.getElementById('sec08-blocks-stage');
@@ -535,7 +535,7 @@
 
       const top15 = filtered.slice(0, 15);
       const scopeLabel = scope === 'ALL' ? 'Maharashtra' : U.toTitleCase(scope);
-      captionEl.textContent = 'FIG. 06B — Top ' + top15.length + ' blocks by High-vulnerability GPs (' + scopeLabel + ')';
+      captionEl.textContent = 'FIG. 06 — Top ' + top15.length + ' blocks by High-vulnerability GPs (' + scopeLabel + ')';
       sourceEl.textContent = 'Source: SECC_GP_Ranking.csv · ' + filtered.length + ' blocks with High-vulnerability GPs';
 
       stage.innerHTML = '';
