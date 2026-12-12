@@ -895,6 +895,11 @@
     const topHost = document.getElementById('sec07-top-districts');
     const sourceEl = document.getElementById('sec07-source');
     const tableWrap = document.getElementById('sec07-table-wrap');
+    const BAND_COLORS = {
+      high: '#8B1E1E',
+      moderate: '#E08A3C',
+      low: '#8A8F98'
+    };
 
     const regionRows = store.regionAggs
       .map(function (r) {
@@ -993,9 +998,9 @@
 
       const barGroup = U.svgEl('g', { style: 'cursor: pointer;' });
       const segs = [
-        { label: 'High (>50%)', pct: r.highPct, count: r.high, color: U.TIER_COLORS['Top priority'], textColor: '#FFFFFF' },
-        { label: 'Moderate (35–50%)', pct: r.modPct, count: r.moderate, color: U.TIER_COLORS['Middle'], textColor: '#16161D' },
-        { label: 'Low (<35%)', pct: r.lowPct, count: r.low, color: U.TIER_COLORS['Low priority'], textColor: '#16161D' }
+        { label: 'High (>50%)', pct: r.highPct, count: r.high, color: BAND_COLORS.high, textColor: '#FFFFFF' },
+        { label: 'Moderate (35–50%)', pct: r.modPct, count: r.moderate, color: BAND_COLORS.moderate, textColor: '#16161D' },
+        { label: 'Low (<35%)', pct: r.lowPct, count: r.low, color: BAND_COLORS.low, textColor: '#16161D' }
       ];
 
       let curX = padL;
@@ -1095,6 +1100,7 @@
         const track = U.htmlEl('div', 'sec07-top-track');
         const fill = U.htmlEl('div', 'sec07-top-fill');
         fill.style.width = Math.min(100, d.highBandPct).toFixed(1) + '%';
+        fill.style.background = BAND_COLORS.high;
         track.appendChild(fill);
         row.appendChild(track);
 
@@ -1103,7 +1109,11 @@
         pctB.textContent = d.highBandPct.toFixed(1) + '%';
         stat.appendChild(pctB);
         stat.appendChild(document.createTextNode(' '));
-        const cntSpan = U.htmlEl('span', 'sec07-top-count', '(' + U.formatIndianNumber(d.bands.high) + ' GPs)');
+        const cntSpan = U.htmlEl(
+          'span',
+          'sec07-top-count',
+          U.formatIndianNumber(d.bands.high) + ' of ' + U.formatIndianNumber(d.gps) + ' GPs'
+        );
         stat.appendChild(cntSpan);
         row.appendChild(stat);
 
@@ -1127,17 +1137,53 @@
     // Show data table: Regions (sum = 27,665) + Top/Bottom 10% rows + All 34 Districts (sum = 27,665)
     tableWrap.innerHTML = '';
 
+    const tableLegend = U.htmlEl('div', 'legend-inline sec07-table-legend');
+    tableLegend.setAttribute('aria-label', 'Dropout risk band colour key');
+    tableLegend.appendChild(U.htmlEl('span', 'sec07-legend-label', 'Dropout risk:'));
+    [
+      { label: 'High (>50%)', color: BAND_COLORS.high },
+      { label: 'Moderate (35–50%)', color: BAND_COLORS.moderate },
+      { label: 'Low (<35%)', color: BAND_COLORS.low }
+    ].forEach(function (item) {
+      const sp = document.createElement('span');
+      const sw = U.htmlEl('i', 'swatch');
+      sw.style.background = item.color;
+      sp.appendChild(sw);
+      sp.appendChild(document.createTextNode(item.label));
+      tableLegend.appendChild(sp);
+    });
+    tableWrap.appendChild(tableLegend);
+
     const regBlock = U.htmlEl('div', 'sec07-table-block');
     regBlock.appendChild(U.htmlEl('div', 'subtable-label mono', 'By region (sum = ' + U.formatIndianNumber(stateRow.total) + ' GPs)'));
     const regTableHost = document.createElement('div');
     regBlock.appendChild(regTableHost);
     tableWrap.appendChild(regBlock);
 
+    function makeBandCol(key, label, countKey, color) {
+      return {
+        key: key,
+        label: label,
+        numeric: true,
+        render: function (r) {
+          const wrap = U.htmlEl('span', 'sec07-band-cell');
+          const dot = U.htmlEl('i', 'sec07-band-dot');
+          dot.style.background = color;
+          dot.setAttribute('aria-hidden', 'true');
+          wrap.appendChild(dot);
+          wrap.appendChild(
+            document.createTextNode(U.formatIndianNumber(r[countKey]) + ' (' + r[key].toFixed(1) + '%)')
+          );
+          return wrap;
+        }
+      };
+    }
+
     const bandMetricCols = [
       { key: 'total', label: 'Total GPs', numeric: true, format: function (v) { return U.formatIndianNumber(v); } },
-      { key: 'highPct', label: 'High (>50%)', numeric: true, format: function (v, r) { return U.formatIndianNumber(r.high) + ' (' + v.toFixed(1) + '%)'; } },
-      { key: 'modPct', label: 'Moderate (35–50%)', numeric: true, format: function (v, r) { return U.formatIndianNumber(r.moderate) + ' (' + v.toFixed(1) + '%)'; } },
-      { key: 'lowPct', label: 'Low (<35%)', numeric: true, format: function (v, r) { return U.formatIndianNumber(r.low) + ' (' + v.toFixed(1) + '%)'; } }
+      makeBandCol('highPct', 'High (>50%)', 'high', BAND_COLORS.high),
+      makeBandCol('modPct', 'Moderate (35–50%)', 'moderate', BAND_COLORS.moderate),
+      makeBandCol('lowPct', 'Low (<35%)', 'low', BAND_COLORS.low)
     ];
 
     U.renderTable(

@@ -1084,7 +1084,7 @@ code {
 
 .sec07-top-fill {
   height: 100%;
-  background: var(--tier-top);
+  background: #8B1E1E;
 }
 
 .sec07-top-stat {
@@ -1101,6 +1101,29 @@ code {
 
 .sec07-table-block + .sec07-table-block {
   margin-top: 16px;
+}
+
+.sec07-legend-label {
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.sec07-table-legend {
+  margin-bottom: 10px;
+}
+
+.sec07-band-cell {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+}
+
+.sec07-band-dot {
+  width: 8px;
+  height: 8px;
+  display: inline-block;
+  flex-shrink: 0;
 }
 
 .folio-table tfoot td {
