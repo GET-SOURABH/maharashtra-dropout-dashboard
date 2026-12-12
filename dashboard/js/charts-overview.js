@@ -238,6 +238,8 @@
         r.setAttribute('width', cfg.size);
         r.setAttribute('height', cfg.size);
         r.setAttribute('fill', g.color);
+        r.setAttribute('stroke', g.color === U.TIER_COLORS['Middle'] ? 'rgba(22, 22, 29, 0.25)' : 'none');
+        r.setAttribute('stroke-width', g.color === U.TIER_COLORS['Middle'] ? '0.6' : '0');
         r.style.transform = 'translate(' + (cfg.x + col * cfg.pitch) + 'px, ' + (cfg.y + row * cfg.pitch) + 'px)';
         r._meta = {
           title: g.label,
@@ -359,7 +361,21 @@
         U.renderTable(
           tableWrap,
           [
-            { key: 'name', label: 'Group' },
+            {
+              key: 'name',
+              label: 'Group',
+              render: function (r) {
+                const span = U.htmlEl('span', 'district-tag');
+                const dot = U.htmlEl('span', 'reg-dot');
+                dot.style.background = r.color;
+                if (r.color === U.TIER_COLORS['Middle']) {
+                  dot.style.border = '1px solid rgba(22, 22, 29, 0.45)';
+                }
+                span.appendChild(dot);
+                span.appendChild(document.createTextNode(r.name));
+                return span;
+              }
+            },
             { key: 'count', label: 'Children', numeric: true, format: function (v) { return U.formatIndianNumber(v); } },
             {
               key: 'countShort',
@@ -491,7 +507,7 @@
 
       const segs = [
         { label: 'Top priority', pct: r.pctTop, count: r.top, color: U.TIER_COLORS['Top priority'], textColor: '#FFFFFF' },
-        { label: 'Middle', pct: r.pctMid, count: r.mid, color: U.TIER_COLORS['Middle'], textColor: '#FFFFFF' },
+        { label: 'Middle', pct: r.pctMid, count: r.mid, color: U.TIER_COLORS['Middle'], textColor: '#16161D' },
         { label: 'Low priority', pct: r.pctLow, count: r.low, color: U.TIER_COLORS['Low priority'], textColor: '#16161D' }
       ];
 
@@ -1003,7 +1019,7 @@
       const barGroup = U.svgEl('g', { style: 'cursor: pointer;' });
       const segs = [
         { label: 'High (>50%)', pct: r.highPct, count: r.high, color: U.TIER_COLORS['Top priority'], textColor: '#FFFFFF' },
-        { label: 'Moderate (35–50%)', pct: r.modPct, count: r.moderate, color: U.TIER_COLORS['Middle'], textColor: '#FFFFFF' },
+        { label: 'Moderate (35–50%)', pct: r.modPct, count: r.moderate, color: U.TIER_COLORS['Middle'], textColor: '#16161D' },
         { label: 'Low (<35%)', pct: r.lowPct, count: r.low, color: U.TIER_COLORS['Low priority'], textColor: '#16161D' }
       ];
 

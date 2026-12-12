@@ -188,7 +188,7 @@
           const z = Number(fx['z_' + s.key]);
           const wtVal = W[s.key];
           const wPct = Math.min(50, (Math.abs(z) / 3.5) * 50);
-          const col = z > 0 ? 'var(--tier-top)' : 'var(--tier-mid)';
+          const col = z > 0 ? '#E5553A' : '#5B4BE0';
           const st = z >= 0 ? 'left:50%;width:' + wPct.toFixed(1) + '%;background:' + col : 'right:50%;width:' + wPct.toFixed(1) + '%;background:' + col;
           return '<tr><td>' + s.label + '</td><td class="num-col mono">' + v.toFixed(1) + '%</td>' +
             '<td class="num-col mono"><span class="gp-z-track"><span class="gp-z-mid"></span><span class="gp-z-bar" style="' + st + '"></span></span>' +
@@ -325,7 +325,14 @@
         .attr('cy', function (_, i) { return xy[i][1]; })
         .attr('r', function (d) { return (d.level === 'Top priority' ? 3.2 : 2.3) * dotScale; })
         .attr('fill', function (d) { return U.TIER_COLORS[d.level]; })
-        .attr('fill-opacity', function (d) { return d.level === 'Top priority' ? 0.92 : 0.7; });
+        .attr('fill-opacity', function (d) {
+          if (d.level === 'Top priority') return 0.92;
+          if (d.level === 'Middle') return 0.90;
+          return 0.84;
+        })
+        .attr('stroke', function (d) { return d.level === 'Middle' ? '#16161D' : 'none'; })
+        .attr('stroke-width', function (d) { return d.level === 'Middle' ? 0.55 : 0; })
+        .attr('stroke-opacity', function (d) { return d.level === 'Middle' ? 0.55 : 0; });
 
       if (wt.custom) {
         const movedIn = pts.filter(function (p) { return p.level === 'Top priority' && p._off.level !== 'Top priority'; });

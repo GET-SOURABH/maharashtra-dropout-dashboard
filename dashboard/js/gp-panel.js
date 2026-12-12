@@ -149,7 +149,7 @@
         const wz = s.weight * z;
         weightedSum += wz;
         const barPct = Math.min(50, (Math.abs(z) / 3.5) * 50);
-        const barColor = z > 0 ? 'var(--tier-top)' : 'var(--tier-mid)';
+        const barColor = z > 0 ? '#E5553A' : '#5B4BE0';
         const barStyle = z >= 0
           ? 'left:50%;width:' + barPct.toFixed(1) + '%;background:' + barColor
           : 'right:50%;width:' + barPct.toFixed(1) + '%;background:' + barColor;
@@ -323,7 +323,7 @@
     topSigns.forEach(function (s) {
       const z = s.avgZ;
       const pct = z === 0 ? 0 : Math.max(2, Math.min(50, (Math.abs(z) / 1.8) * 50));
-      const barColor = z > 0 ? 'var(--tier-top)' : 'var(--tier-mid)';
+      const barColor = z > 0 ? '#E5553A' : '#5B4BE0';
       const barStyle = z >= 0
         ? 'left:50%;width:' + pct.toFixed(1) + '%;background:' + barColor
         : 'right:50%;width:' + pct.toFixed(1) + '%;background:' + barColor;

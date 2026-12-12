@@ -145,7 +145,8 @@
       const dotScale = activeDistrict === 'ALL' ? (activeMode === 'top' ? 0.85 : 0.55) : 1.15;
       const rFactor = dotScale / Math.pow(k, 0.55);
       dotsGroup.selectAll('circle')
-        .attr('r', function (d) { return (d.priorityLevel === 'Top priority' ? 3.2 : 2.3) * rFactor; });
+        .attr('r', function (d) { return (d.priorityLevel === 'Top priority' ? 3.2 : 2.3) * rFactor; })
+        .attr('stroke-width', function (d) { return d.priorityLevel === 'Middle' ? 0.55 / Math.pow(k, 0.65) : 0; });
       blockPaths.attr('stroke-width', 0.6 / Math.pow(k, 0.65));
       distPaths.attr('stroke-width', function (f) {
         const isSel = activeDistrict !== 'ALL' && String(f.properties.district).toUpperCase() === activeDistrict;
@@ -199,7 +200,13 @@
         .attr('cx', function (d) { return d._px; })
         .attr('cy', function (d) { return d._py; })
         .attr('fill', function (d) { return dotColor(d.priorityLevel); })
-        .attr('fill-opacity', function (d) { return d.priorityLevel === 'Top priority' ? 0.92 : 0.72; });
+        .attr('fill-opacity', function (d) {
+          if (d.priorityLevel === 'Top priority') return 0.92;
+          if (d.priorityLevel === 'Middle') return 0.90;
+          return 0.84;
+        })
+        .attr('stroke', function (d) { return d.priorityLevel === 'Middle' ? '#16161D' : 'none'; })
+        .attr('stroke-opacity', function (d) { return d.priorityLevel === 'Middle' ? 0.55 : 0; });
 
       distPaths.attr('stroke', function (f) {
         const isSel = activeDistrict !== 'ALL' && String(f.properties.district).toUpperCase() === activeDistrict;
@@ -425,6 +432,9 @@
               const span = U.htmlEl('span', 'district-tag');
               const dot = U.htmlEl('span', 'reg-dot');
               dot.style.background = U.TIER_COLORS[g.priorityLevel];
+              if (g.priorityLevel === 'Middle') {
+                dot.style.border = '1px solid rgba(22, 22, 29, 0.45)';
+              }
               span.appendChild(dot);
               span.appendChild(document.createTextNode(g.gpTitle));
               return span;

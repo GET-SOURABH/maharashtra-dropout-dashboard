@@ -69,9 +69,9 @@
   const TIER_ORDER = ['Top priority', 'Middle', 'Low priority'];
 
   const TIER_COLORS = {
-    'Top priority': '#E5553A',
-    'Middle': '#6A57E8',
-    'Low priority': '#B9A8F0'
+    'Top priority': '#D64545',
+    'Middle': '#E8B931',
+    'Low priority': '#3BA272'
   };
 
   const CROP_SERIES = [

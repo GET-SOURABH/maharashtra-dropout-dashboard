@@ -14,9 +14,9 @@
   --accent-ink: #FFFFFF;
 
   /* Priority Tiers */
-  --tier-top: #E5553A;
-  --tier-mid: #6A57E8;
-  --tier-low: #B9A8F0;
+  --tier-top: #D64545;
+  --tier-mid: #E8B931;
+  --tier-low: #3BA272;
   --unit-neutral: #9895B4;
 
   /* 5 Fixed Regional Hues */
@@ -592,6 +592,14 @@ code {
   border-radius: 50%;
 }
 
+.swatch[style*="--tier-mid"] {
+  border: 1px solid rgba(22, 22, 29, 0.45);
+}
+
+[data-theme="dark"] .swatch[style*="--tier-mid"] {
+  border-color: rgba(242, 241, 248, 0.4);
+}
+
 .muted-note {
   font-size: 0.74rem;
   color: var(--muted);
@@ -899,7 +907,7 @@ code {
   font-weight: 600;
   letter-spacing: -0.025em;
   line-height: 1.18;
-  color: var(--tier-top);
+  color: #E5553A;
 }
 
 .stat-card {
@@ -1508,8 +1516,8 @@ code {
 
 .tier-tag-mid {
   background: var(--tier-mid);
-  color: #FFFFFF;
-  border-color: var(--tier-mid);
+  color: #16161D;
+  border-color: rgba(22, 22, 29, 0.35);
 }
 
 .tier-tag-low {

@@ -706,7 +706,7 @@
     }));
     svg2.appendChild(U.svgEl('rect', {
       x: xAvg, y: yAvg, width: (W2 - padR2) - xAvg, height: (padT2 + plotH2) - yAvg,
-      fill: 'var(--tier-top)', 'fill-opacity': '0.14'
+      fill: '#E5553A', 'fill-opacity': '0.14'
     }));
 
     // Grid lines & ticks
@@ -768,7 +768,7 @@
 
     svg2.appendChild(U.svgEl('text', {
       x: W2 - padR2 - 8, y: 406,
-      fill: 'var(--tier-top)', 'font-size': '10.5', 'font-weight': '700', 'text-anchor': 'end'
+      fill: '#E5553A', 'font-size': '10.5', 'font-weight': '700', 'text-anchor': 'end'
     }, 'Need more work here'));
 
     svg2.appendChild(U.svgEl('text', {
@@ -804,7 +804,7 @@
         cx: cx, cy: cy, r: r,
         fill: U.REGION_COLORS[d.region],
         'fill-opacity': d.isGap ? '0.92' : '0.78',
-        stroke: d.isGap ? 'var(--tier-top)' : 'var(--ink)',
+        stroke: d.isGap ? '#E5553A' : 'var(--ink)',
         'stroke-width': d.isGap ? '1.6' : '1'
       });
 
