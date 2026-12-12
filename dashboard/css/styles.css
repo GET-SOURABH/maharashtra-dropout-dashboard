@@ -707,6 +707,12 @@ code {
   margin-bottom: 6px;
 }
 
+.sec01-table-subhead {
+  padding: 10px 10px 6px;
+  margin-bottom: 0;
+  border-top: 1px solid var(--hairline);
+}
+
 .folio-table {
   width: 100%;
   border-collapse: collapse;
@@ -814,6 +820,10 @@ code {
 .kpi-row-3 {
   grid-template-columns: repeat(3, minmax(0, 1fr));
   margin-bottom: 26px;
+}
+
+.sec01-kpi-row {
+  margin-top: 32px;
 }
 
 .kpi-cell {

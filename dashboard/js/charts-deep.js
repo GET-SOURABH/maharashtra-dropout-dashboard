@@ -865,7 +865,7 @@
       .map(function (d) { return d.districtTitle; });
 
     if (caption12b) {
-      caption12b.textContent = 'FIG. 12B — District Risk rate % vs median % households given MGNREGA work';
+      caption12b.textContent = 'FIG. 11B — District Risk rate % vs median % households given MGNREGA work';
     }
     if (source12b) {
       source12b.textContent =
@@ -1069,7 +1069,7 @@
       const reg = U.linearRegression(xs, ys);
 
       caption13a.textContent =
-        'FIG. 13A — ' + series.label + ' share vs Risk rate % (Spearman ρ = ' + rho.toFixed(3) + ')';
+        'FIG. 12A — ' + series.label + ' share vs Risk rate % (Spearman ρ = ' + rho.toFixed(3) + ')';
 
       const W = 580;
       const H = 410;

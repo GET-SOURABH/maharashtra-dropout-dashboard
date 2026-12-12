@@ -5,7 +5,7 @@
 
   function renderOverviewSections(store) {
     if (!store.rankedGPs || !store.headlineKPIs) {
-      ['sec01-stage', 'sec04-kpis', 'sec05-stage', 'sec06-stage', 'sec07-stage'].forEach(
+      ['sec01-stage', 'sec01-kpis', 'sec05-stage', 'sec06-stage', 'sec07-stage'].forEach(
         function (id) {
           U.renderSectionError(id, 'Primary dataset failed to load', store.errors.ranking || 'SECC_GP_Ranking.csv unavailable.');
         }
@@ -14,7 +14,6 @@
     }
 
     renderSection01(store);
-    renderSection04(store);
     renderSection05(store);
     renderSection06(store);
     renderSection07(store);
@@ -328,7 +327,7 @@
       // Render data table behind current view
       if (mode === 'region') {
         U.renderTable(
-          tableWrap,
+          unitTableHost,
           [
             { key: 'name', label: 'Region' },
             { key: 'count', label: 'Children at risk', numeric: true, format: function (v) { return U.formatIndianNumber(v); } },
@@ -359,7 +358,7 @@
         );
       } else {
         U.renderTable(
-          tableWrap,
+          unitTableHost,
           [
             {
               key: 'name',
@@ -399,20 +398,7 @@
       }
     }
 
-    layout('all');
-    U.initToggleGroup('sec01-toggle', function (btn) {
-      layout(btn.getAttribute('data-mode'));
-    });
-  }
-
-  /* ========================================================================
-     SECTION 04 — Key Numbers (was 02)
-     ======================================================================== */
-  function renderSection04(store) {
-    const kpi = store.headlineKPIs;
-    const container = document.getElementById('sec04-kpis');
-    const tableWrap = document.getElementById('sec04-table-wrap');
-
+    const kpiContainer = document.getElementById('sec01-kpis');
     const cards = [
       {
         val: U.formatIndianNumber(kpi.gpCount),
@@ -440,17 +426,27 @@
       }
     ];
 
-    container.innerHTML = '';
-    cards.forEach(function (c) {
-      const cell = U.htmlEl('div', 'kpi-cell');
-      cell.appendChild(U.htmlEl('div', 'kpi-value', c.val));
-      cell.appendChild(U.htmlEl('div', 'kpi-label', c.label));
-      cell.appendChild(U.htmlEl('div', 'kpi-sub', c.sub));
-      cell.appendChild(U.htmlEl('div', 'kpi-src', 'Source: ' + c.src));
-      container.appendChild(cell);
-    });
+    if (kpiContainer) {
+      kpiContainer.innerHTML = '';
+      cards.forEach(function (c) {
+        const cell = U.htmlEl('div', 'kpi-cell');
+        cell.appendChild(U.htmlEl('div', 'kpi-value', c.val));
+        cell.appendChild(U.htmlEl('div', 'kpi-label', c.label));
+        cell.appendChild(U.htmlEl('div', 'kpi-sub', c.sub));
+        cell.appendChild(U.htmlEl('div', 'kpi-src', 'Source: ' + c.src));
+        kpiContainer.appendChild(cell);
+      });
+    }
 
-    const tableRows = [
+    tableWrap.innerHTML = '';
+    const unitTableHost = document.createElement('div');
+    const kpiSubhead = U.htmlEl('div', 'subtable-label mono sec01-table-subhead', 'Statewide control totals (SECC_GP_Ranking.csv)');
+    const kpiTableHost = document.createElement('div');
+    tableWrap.appendChild(unitTableHost);
+    tableWrap.appendChild(kpiSubhead);
+    tableWrap.appendChild(kpiTableHost);
+
+    const controlRows = [
       { metric: 'Ranked Gram Panchayats', value: U.formatIndianNumber(kpi.gpCount), detail: kpi.districtCount + ' districts, ' + kpi.blockCount + ' blocks' },
       { metric: 'Children aged 6–15', value: U.formatIndianNumber(kpi.childrenTotal), detail: U.formatIndianShort(kpi.childrenTotal) },
       { metric: 'Estimated children at risk', value: U.formatIndianNumber(kpi.childrenAtRisk), detail: kpi.riskRate.toFixed(1) + '% of children 6–15' },
@@ -460,18 +456,23 @@
     ];
 
     U.renderTable(
-      tableWrap,
+      kpiTableHost,
       [
         { key: 'metric', label: 'Control metric', sortable: false },
         { key: 'value', label: 'Exact total', numeric: true, sortable: false },
         { key: 'detail', label: 'Note', sortable: false }
       ],
-      tableRows
+      controlRows
     );
+
+    layout('all');
+    U.initToggleGroup('sec01-toggle', function (btn) {
+      layout(btn.getAttribute('data-mode'));
+    });
   }
 
   /* ========================================================================
-     SECTION 05 — Geographic Distribution of Tiers (was 03)
+     SECTION 04 — Geographic Distribution of Tiers
      ======================================================================== */
   function renderSection05(store) {
     const stage = document.getElementById('sec05-stage');

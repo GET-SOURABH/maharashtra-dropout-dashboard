@@ -485,7 +485,7 @@
 
     if (seeAllLink) {
       seeAllLink.addEventListener('click', function (e) {
-        const target = document.getElementById('sec-11');
+        const target = document.getElementById('sec-10');
         if (target && typeof target.scrollIntoView === 'function') {
           e.preventDefault();
           try {
@@ -494,7 +494,7 @@
             target.scrollIntoView();
           }
           if (global.history && typeof global.history.replaceState === 'function') {
-            global.history.replaceState(null, '', '#sec-11');
+            global.history.replaceState(null, '', '#sec-10');
           }
         }
       });
@@ -535,7 +535,7 @@
 
       const top15 = filtered.slice(0, 15);
       const scopeLabel = scope === 'ALL' ? 'Maharashtra' : U.toTitleCase(scope);
-      captionEl.textContent = 'FIG. 08B — Top ' + top15.length + ' blocks by Top-priority GPs (' + scopeLabel + ')';
+      captionEl.textContent = 'FIG. 07B — Top ' + top15.length + ' blocks by Top-priority GPs (' + scopeLabel + ')';
       sourceEl.textContent = 'Source: SECC_GP_Ranking.csv · ' + filtered.length + ' blocks with Top-priority GPs';
 
       stage.innerHTML = '';
