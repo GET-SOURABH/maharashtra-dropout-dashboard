@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Maharashtra — School Dropout Vulnerability Assessment</title>
-  <link rel="stylesheet" href="css/styles.css?v=20261213e">
+  <link rel="stylesheet" href="css/styles.css?v=20261213f">
 </head>
 <body>
   <!-- Sticky Top Bar -->
@@ -608,7 +608,7 @@
         <div class="note-cols">
           <p>
             <strong>What this shows:</strong> MGNREGA is demand-based. Poorer GPs usually get more work, and they do
-            here too, but some high-risk districts (e.g. Nandurbar, Palghar) get much less than others.
+            here too, but some high-risk districts (e.g. Nashik, Thane) get much less than others.
           </p>
           <p>
             <strong>Data:</strong> yearly averages, 2014-15 to 2024-25, matched for 27,466 of 27,665 GPs. A link, not a
@@ -685,15 +685,16 @@
     <section class="folio-section" id="sec-10" data-sec="10" data-sec-name="Cropping pattern">
       <div class="sec-eyebrow">10 — CROPPING PATTERN VS DROPOUT RISK</div>
       <div class="sec-header-wide">
-        <h2 class="sec-title">Cash-crop belts align with lower dropout risk rates</h2>
+        <h2 class="sec-title">Sugarcane belts align with lower dropout risk; cotton districts sit slightly higher</h2>
         <div class="note-cols">
           <p>
             <strong>District level only (34 districts), average of 2020-23.</strong> A link, not a cause. Irrigated
-            sugarcane belts in Western Maharashtra correlate negatively with dropout risk (Spearman ρ = −0.49).
+            sugarcane districts in Western Maharashtra align with lower dropout risk (ρ = −0.49, moderate opposite link;
+            0 = none, 1 = perfect).
           </p>
           <p>
-            <strong>Rainfed &amp; cereal contrasts.</strong> High-cereal Konkan rice belts and rainfed fiber-crop
-            pockets in Vidarbha and North Maharashtra exhibit distinct socioeconomic risk profiles.
+            <strong>Cotton &amp; cereals.</strong> Districts with more cotton have slightly higher risk (ρ = +0.35,
+            weak link). Cereal share shows no link (ρ = +0.04).
           </p>
         </div>
       </div>
@@ -703,18 +704,18 @@
           <div class="panel-header">
             <h3 class="panel-title">Crop share vs Risk rate %</h3>
             <select id="sec13-crop-select" aria-label="Select crop share metric">
-              <option value="cash" selected>% area Cash (cotton/sugarcane)</option>
+              <option value="cash" selected>Sugarcane</option>
               <option value="cereals">% area Cereals</option>
               <option value="pulses">% area Pulses</option>
               <option value="oilseeds">% area Oilseeds</option>
-              <option value="fiber">% area Fiber Crops</option>
+              <option value="fiber">Cotton (fibre crops)</option>
               <option value="drugs">% area Drugs And Narcotics</option>
             </select>
           </div>
           <div class="chart-stage" id="sec13-scatter-stage"></div>
           <div class="fig-footer">
             <div class="fig-meta">
-              <span class="fig-caption" id="sec13a-caption">FIG. 10A — District crop share vs Risk rate % with OLS trend &amp; Spearman ρ</span>
+              <span class="fig-caption" id="sec13a-caption">FIG. 10A — Sugarcane vs Risk rate % (ρ = −0.49; moderate opposite link; 0 = none, 1 = perfect)</span>
               <span class="fig-source mono">Source: Crops_by_District_Maharashtra.csv · n = 34 districts (avg 2020–23)</span>
             </div>
             <button type="button" class="table-toggle-btn" data-target="sec13a-table-wrap">Show data table ↓</button>
@@ -1009,13 +1010,13 @@
   <script defer src="data/geo.js?v=20261210f"></script>
   <script defer src="data/data.js?v=20261210f"></script>
   <script defer src="data/factors.js?v=20261210f"></script>
-  <script defer src="js/utils.js?v=20261212f"></script>
-  <script defer src="js/data.js?v=20261213c"></script>
+  <script defer src="js/utils.js?v=20261213f"></script>
+  <script defer src="js/data.js?v=20261213f"></script>
   <script defer src="js/gp-panel.js?v=20261212f"></script>
   <script defer src="js/charts-geo.js?v=20261213b"></script>
   <script defer src="js/charts-overview.js?v=20261212i"></script>
-  <script defer src="js/charts-deep.js?v=20261213b"></script>
-  <script defer src="js/charts-trends.js?v=20261213e"></script>
-  <script defer src="js/app.js?v=20261213e"></script>
+  <script defer src="js/charts-deep.js?v=20261213f"></script>
+  <script defer src="js/charts-trends.js?v=20261213f"></script>
+  <script defer src="js/app.js?v=20261213f"></script>
 </body>
 </html>

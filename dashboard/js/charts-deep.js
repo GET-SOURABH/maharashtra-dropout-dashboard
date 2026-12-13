@@ -1003,8 +1003,12 @@
       const rho = U.spearmanRho(xs, ys);
       const reg = U.linearRegression(xs, ys);
 
+      const absRho = Math.abs(rho);
+      const band = absRho < 0.2 ? 'very weak' : (absRho < 0.4 ? 'weak' : (absRho <= 0.6 ? 'moderate' : 'strong'));
+      const linkDesc = rho < 0 ? band + ' opposite link' : band + ' link';
+
       caption13a.textContent =
-        'FIG. 10A — ' + series.label + ' share vs Risk rate % (Spearman ρ = ' + rho.toFixed(3) + ')';
+        'FIG. 10A — ' + series.label + ' vs Risk rate % (ρ = ' + rho.toFixed(2) + '; ' + linkDesc + '; 0 = none, 1 = perfect)';
 
       const W = 580;
       const H = 410;
@@ -1065,8 +1069,8 @@
       // Spearman badge
       svg.appendChild(U.svgEl('text', {
         x: W - padR - 4, y: padT + 14,
-        fill: 'var(--ink)', 'font-size': '12', 'font-weight': '700', 'text-anchor': 'end', class: 'mono'
-      }, 'Spearman ρ = ' + rho.toFixed(3)));
+        fill: 'var(--ink)', 'font-size': '11.5', 'font-weight': '700', 'text-anchor': 'end', class: 'mono'
+      }, 'ρ = ' + rho.toFixed(2) + ' (' + linkDesc + ')'));
 
       // Label top-x, top-y, bottom-y districts cleanly + keep all 34 interactive
       const byX = crops.slice().sort(function (a, b) { return b[cropKey] - a[cropKey]; }).slice(0, 5).map(function (d) { return d.district; });
@@ -1196,7 +1200,7 @@
               ['Share of crop area', val.toFixed(1) + '%'],
               ['Risk rate %', d.riskRate.toFixed(1) + '%'],
               ['Cereals / Pulses / Oilseeds', d.cereals.toFixed(0) + '% / ' + d.pulses.toFixed(0) + '% / ' + d.oilseeds.toFixed(0) + '%'],
-              ['Cash / Fiber', d.cash.toFixed(0) + '% / ' + d.fiber.toFixed(0) + '%']
+              ['Sugarcane / Cotton (fibre)', d.cash.toFixed(0) + '% / ' + d.fiber.toFixed(0) + '%']
             ]
           };
         });
@@ -1220,8 +1224,8 @@
         { key: 'cereals', label: 'Cereals %', numeric: true, format: function (v) { return v.toFixed(1) + '%'; } },
         { key: 'pulses', label: 'Pulses %', numeric: true, format: function (v) { return v.toFixed(1) + '%'; } },
         { key: 'oilseeds', label: 'Oilseeds %', numeric: true, format: function (v) { return v.toFixed(1) + '%'; } },
-        { key: 'cash', label: 'Cash %', numeric: true, format: function (v) { return v.toFixed(1) + '%'; } },
-        { key: 'fiber', label: 'Fiber %', numeric: true, format: function (v) { return v.toFixed(1) + '%'; } }
+        { key: 'cash', label: 'Sugarcane %', numeric: true, format: function (v) { return v.toFixed(1) + '%'; } },
+        { key: 'fiber', label: 'Cotton (fibre) %', numeric: true, format: function (v) { return v.toFixed(1) + '%'; } }
       ],
       sortedCrops,
       { defaultSort: 'riskRate', defaultDir: 'desc' }

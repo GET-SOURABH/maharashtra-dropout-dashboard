@@ -2143,6 +2143,10 @@ code {
   overflow-x: auto;
 }
 
+.trend-summary-table-host thead th:nth-child(2) {
+  text-transform: none;
+}
+
 .trend-summary-table-host tr.is-selected-factor td {
   background: rgba(91, 75, 224, 0.08);
   font-weight: 600;

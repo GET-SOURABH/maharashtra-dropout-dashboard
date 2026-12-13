@@ -69,6 +69,16 @@
     return dObj ? dObj.districtTitle : U.toTitleCase(distKey);
   }
 
+  function appendLegendSwatch(container, bg, label, isDot, borderStyle) {
+    const span = document.createElement('span');
+    const sw = U.htmlEl('i', isDot ? 'swatch dot' : 'swatch');
+    sw.style.background = bg;
+    if (borderStyle) sw.style.border = borderStyle;
+    span.appendChild(sw);
+    span.appendChild(document.createTextNode(label));
+    container.appendChild(span);
+  }
+
   function niceBounds(values, options) {
     const opts = options || {};
     const valid = values.filter(function (v) { return v !== null && v !== undefined && Number.isFinite(v); });
@@ -660,10 +670,10 @@
 
         legendEl.innerHTML = '';
         if (distSeries) {
-          legendEl.appendChild(U.htmlEl('span', '', '<span class="swatch" style="background:#5B4BE0"></span>' + distTitle));
-          legendEl.appendChild(U.htmlEl('span', '', '<span class="swatch" style="background:#8A8899;border:1px dashed var(--ink)"></span>Maharashtra average'));
+          appendLegendSwatch(legendEl, '#5B4BE0', distTitle, false);
+          appendLegendSwatch(legendEl, '#8A8899', 'Maharashtra average', false, '1px dashed var(--ink)');
         } else {
-          legendEl.appendChild(U.htmlEl('span', '', '<span class="swatch" style="background:#5B4BE0"></span>Maharashtra (34 rural districts)'));
+          appendLegendSwatch(legendEl, '#5B4BE0', 'Maharashtra (34 rural districts)', false);
         }
 
         const seriesList = [];
@@ -762,7 +772,7 @@
         }
 
         legendEl.innerHTML = '';
-        legendEl.appendChild(U.htmlEl('span', '', '<span class="swatch" style="background:#5B4BE0"></span>' + distTitle + ' Classes 1–10 enrolment (lakh)'));
+        appendLegendSwatch(legendEl, '#5B4BE0', distTitle + ' Classes 1–10 enrolment (lakh)', false);
 
         stageEl.innerHTML = '';
         const svg = U.svgEl('svg', { role: 'img', 'aria-label': 'Rural Classes 1 to 10 enrolment in lakh 2018-19 to 2025-26' });
@@ -1213,7 +1223,7 @@
     if (legendEl) {
       legendEl.innerHTML = '';
       U.REGION_ORDER.forEach(function (reg) {
-        legendEl.appendChild(U.htmlEl('span', '', '<span class="swatch dot" style="background:' + U.REGION_COLORS[reg] + '"></span>' + U.REGION_SHORT[reg]));
+        appendLegendSwatch(legendEl, U.REGION_COLORS[reg], U.REGION_SHORT[reg], true);
       });
     }
 
@@ -1252,7 +1262,7 @@
       const tblHost = U.htmlEl('div', 'trend-summary-table-host');
       U.renderTable(tblHost, [
         { key: 'factor', label: 'Factor' },
-        { key: 'rho', label: 'ρ', align: 'right', render: function (r) { return r.rho.toFixed(2); } },
+        { key: 'rho', label: 'ρ', numeric: true, render: function (r) { return r.rho.toFixed(2); } },
         { key: 'strength', label: 'Strength' }
       ], factorSummaryRows, {
         onRowClick: function (r) {

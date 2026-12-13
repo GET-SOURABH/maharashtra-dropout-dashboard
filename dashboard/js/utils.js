@@ -98,8 +98,8 @@
     { key: 'cereals', label: 'Cereals', col: '% area Cereals', color: '#D97706' },
     { key: 'pulses', label: 'Pulses', col: '% area Pulses', color: '#2A7B4C' },
     { key: 'oilseeds', label: 'Oilseeds', col: '% area Oilseeds', color: '#0891B2' },
-    { key: 'cash', label: 'Cash (cotton/sugarcane)', col: '% area Cash (cotton/sugarcane)', color: '#5B4BE0' },
-    { key: 'fiber', label: 'Fiber Crops', col: '% area Fiber Crops', color: '#E5553A' },
+    { key: 'cash', label: 'Sugarcane', col: '% area Cash (cotton/sugarcane)', color: '#5B4BE0' },
+    { key: 'fiber', label: 'Cotton (fibre crops)', col: '% area Fiber Crops', color: '#E5553A' },
     { key: 'drugs', label: 'Drugs & Narcotics', col: '% area Drugs And Narcotics', color: '#8B5CF6' }
   ];
 
