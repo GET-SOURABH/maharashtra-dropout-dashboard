@@ -1230,7 +1230,7 @@
     if (T.class10Estimates) {
       const class10ByYear = {};
       T.class10Estimates.forEach(function (row) { class10ByYear[row.year] = row; });
-      const baselineRow = { year: '2011 (SECC estimate)', is2011: true, isBreak: false };
+      const baselineRow = { year: '2011 (SECC estimate)', is2011: true, isBreak: false, All: store.headlineKPIs ? store.headlineKPIs.riskRate : null };
       tierEstimates.forEach(function (tier) { baselineRow[tier.level] = tier.risk2011; });
       const class10Rows = [baselineRow].concat(years.map(function (year) {
         const record = class10ByYear[year];
@@ -1239,14 +1239,15 @@
           isBreak: year === '2021-22',
           High: record ? record.High : null,
           Medium: record ? record.Medium : null,
-          Low: record ? record.Low : null
+          Low: record ? record.Low : null,
+          All: record ? record.All : null
         };
       }));
       function renderClass10Value(tier) {
         return function (row, td) {
           if (row.isBreak) {
             if (tier === 'High') {
-              td.colSpan = 3;
+              td.colSpan = 4;
               return 'Not comparable';
             }
             td.hidden = true;
@@ -1260,7 +1261,8 @@
         { key: 'year', label: 'Year', sortable: false },
         { key: 'High', label: 'High', sortable: false, render: renderClass10Value('High') },
         { key: 'Medium', label: 'Medium', sortable: false, render: renderClass10Value('Medium') },
-        { key: 'Low', label: 'Low', sortable: false, render: renderClass10Value('Low') }
+        { key: 'Low', label: 'Low', sortable: false, render: renderClass10Value('Low') },
+        { key: 'All', label: 'All', sortable: false, render: renderClass10Value('All') }
       ], class10Rows, { tableClass: 'trend12-simple-table' });
     } else {
       U.renderSectionError('trend12-simple-class10-table', 'Class 10 estimates unavailable', store.errors.udiseClass10 || 'UDISE_Tier_Class10_Estimate.csv failed to load.');

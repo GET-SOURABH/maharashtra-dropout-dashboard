@@ -1153,7 +1153,7 @@
         udiseByDist: udiseByDist,
         udiseTiers: udiseTiers,
         class10Estimates: parsed.udiseClass10 ? parsed.udiseClass10.rows.map(function (r) {
-          return { year: r.year.trim(), High: numOrNull(r.High), Medium: numOrNull(r.Medium), Low: numOrNull(r.Low) };
+          return { year: r.year.trim(), High: numOrNull(r.High), Medium: numOrNull(r.Medium), Low: numOrNull(r.Low), All: numOrNull(r.All) };
         }) : null,
         districtClass10Estimates: parsed.udiseDistrictClass10 ? parsed.udiseDistrictClass10.rows.map(function (r) {
           const values = {};
