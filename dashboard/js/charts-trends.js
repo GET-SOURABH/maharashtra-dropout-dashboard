@@ -3,12 +3,13 @@
 
   const U = global.FolioUtils;
 
-  const CROP_META = [
-    { key: 'pct_cotton', label: 'Cotton', color: '#5B4BE0' },
-    { key: 'pct_sugarcane', label: 'Sugarcane', color: '#E5553A' },
-    { key: 'pct_cereals', label: 'Cereals', color: '#D97706' },
-    { key: 'pct_pulses', label: 'Pulses', color: '#2A7B4C' },
-    { key: 'pct_oilseeds', label: 'Oilseeds', color: '#0891B2' }
+  const FACTOR_META = [
+    { key: 'mgnrega', label: 'MGNREGA work', xAxisLabel: '% of households (2011 count) given work — avg 2018–23', shortLabel: 'Avg % households given work' },
+    { key: 'pct_cotton', label: 'Cotton', xAxisLabel: '% crop area Cotton — avg 2018–23', shortLabel: 'Avg % area Cotton' },
+    { key: 'pct_sugarcane', label: 'Sugarcane', xAxisLabel: '% crop area Sugarcane — avg 2018–23', shortLabel: 'Avg % area Sugarcane' },
+    { key: 'pct_cereals', label: 'Cereals', xAxisLabel: '% crop area Cereals — avg 2018–23', shortLabel: 'Avg % area Cereals' },
+    { key: 'pct_pulses', label: 'Pulses', xAxisLabel: '% crop area Pulses — avg 2018–23', shortLabel: 'Avg % area Pulses' },
+    { key: 'pct_oilseeds', label: 'Oilseeds', xAxisLabel: '% crop area Oilseeds — avg 2018–23', shortLabel: 'Avg % area Oilseeds' }
   ];
 
   const STAGE_META = {
@@ -31,17 +32,23 @@
     return rho < 0 ? band + ' opposite link' : band + ' link';
   }
 
+  function formatStrengthCell(rho) {
+    const band = getRhoBand(rho);
+    const cap = band.charAt(0).toUpperCase() + band.slice(1);
+    return rho < 0 ? cap + ' (opposite)' : cap;
+  }
+
   function formatRhoCaption(rho) {
     return 'ρ = ' + rho.toFixed(2) + ' (' + formatRhoLinkLabel(rho) + '; 0 = none, 1 = perfect)';
   }
 
-  function populateDistrictSelect(selectEl, store) {
+  function populateDistrictSelect(selectEl, store, allLabel) {
     if (!selectEl) return;
     const prev = selectEl.value || 'MAHARASHTRA';
     selectEl.innerHTML = '';
     const optAll = document.createElement('option');
     optAll.value = 'MAHARASHTRA';
-    optAll.textContent = 'Maharashtra (All 34 rural districts)';
+    optAll.textContent = allLabel || 'Maharashtra (All 34 rural districts)';
     selectEl.appendChild(optAll);
 
     const dists = (store.districtAggs || []).slice().sort(function (a, b) {
@@ -71,7 +78,6 @@
     let hi = Math.max.apply(null, valid);
 
     if (opts.includeZeroHeadroom) {
-      // Guarantee space below 0 so the dashed zero line and its below-zero label stay visible above the x-axis
       lo = Math.min(lo, -0.45);
       hi = Math.max(hi, 0.8);
     } else if (opts.forceZero) {
@@ -79,7 +85,7 @@
       if (hi < 0) hi = 0;
     }
 
-    const minSpan = opts.minSpan || 2;
+    const minSpan = opts.minSpan !== undefined ? opts.minSpan : Math.max(0.2, Math.abs(hi) * 0.14);
     if (hi - lo < minSpan) {
       const mid = (hi + lo) / 2;
       lo = mid - minSpan / 2;
@@ -89,8 +95,7 @@
     }
 
     const span = hi - lo;
-    const targetTicks = opts.tickCount || 4;
-    const rawStep = span / targetTicks;
+    const rawStep = span / (opts.tickCount || 4);
     const mag = Math.pow(10, Math.floor(Math.log10(rawStep)));
     const norm = rawStep / mag;
     let step = mag;
@@ -98,11 +103,11 @@
     else if (norm > 2.5) step = 5 * mag;
     else if (norm > 1.5) step = 2 * mag;
 
-    let niceMin = Math.floor((lo - span * 0.06) / step) * step;
+    let niceMin = Math.floor((lo - span * 0.08) / step) * step;
     if (opts.includeZeroHeadroom && niceMin >= 0) niceMin = -step;
     if (opts.forceZero && !opts.includeZeroHeadroom && lo >= 0 && niceMin < 0) niceMin = 0;
 
-    let niceMax = Math.ceil((hi + span * 0.08) / step) * step;
+    let niceMax = Math.ceil((hi + span * 0.1) / step) * step;
     if (niceMax <= niceMin) niceMax = niceMin + step;
 
     const ticks = [];
@@ -112,11 +117,6 @@
     return { min: niceMin, max: niceMax, ticks: ticks };
   }
 
-  /**
-   * Splits values into continuous line segments:
-   * - skips null/undefined/breakYear points (true gap at breakYear)
-   * - also breaks path connectivity AFTER breakAfterYear without hiding its point (used for Enrolment 2021-22 -> 2022-23)
-   */
   function splitSegments(years, values, breakYear, breakAfterYear) {
     const segs = [];
     let cur = [];
@@ -164,16 +164,14 @@
         height: height,
         fill: 'rgba(91, 75, 224, 0.085)'
       }));
-      if (o.showCovidLabel !== false) {
-        svg.appendChild(U.svgEl('text', {
-          x: (x0 + x1) / 2,
-          y: yTop + 12,
-          fill: '#5B4BE0',
-          'font-size': '9.5',
-          'font-weight': '600',
-          'text-anchor': 'middle'
-        }, 'COVID school closures'));
-      }
+      svg.appendChild(U.svgEl('text', {
+        x: (x0 + x1) / 2,
+        y: yTop + 13,
+        fill: '#5B4BE0',
+        'font-size': '9.5',
+        'font-weight': '600',
+        'text-anchor': 'middle'
+      }, 'COVID school closures'));
     }
 
     if (idx21 !== -1) {
@@ -182,7 +180,7 @@
         : xScale(idx21);
       svg.appendChild(U.svgEl('line', {
         x1: bx,
-        y1: yTop + (o.showCovidLabel !== false ? 17 : 2),
+        y1: yTop + 18,
         x2: bx,
         y2: yTop + height,
         stroke: '#D64545',
@@ -190,17 +188,15 @@
         'stroke-dasharray': '4,3',
         'stroke-opacity': '0.68'
       }));
-      if (o.showBreakLabel !== false) {
-        svg.appendChild(U.svgEl('text', {
-          x: bx,
-          y: yTop + (o.showCovidLabel !== false ? 27 : 12),
-          fill: '#D64545',
-          'font-size': '8.8',
-          'font-weight': '600',
-          'text-anchor': 'middle',
-          class: 'mono'
-        }, o.breakLabel || 'data break'));
-      }
+      svg.appendChild(U.svgEl('text', {
+        x: bx,
+        y: yTop + 28,
+        fill: '#D64545',
+        'font-size': '8.8',
+        'font-weight': '600',
+        'text-anchor': 'middle',
+        class: 'mono'
+      }, o.breakLabel || '2021-22 break'));
     }
   }
 
@@ -245,7 +241,7 @@
       svg.appendChild(U.svgEl('text', {
         x: x,
         y: yBottom + 18,
-        fill: yr === '2021-22' ? '#D64545' : 'var(--muted)',
+        fill: (mark2018 && yr === '2021-22') ? '#D64545' : 'var(--muted)',
         'font-size': '9.8',
         'text-anchor': 'middle',
         class: 'mono'
@@ -270,7 +266,7 @@
   function drawLineSeries(svg, years, seriesList, options) {
     const W = options.W || 640;
     const H = options.H || 305;
-    const padL = options.padL || 56;
+    const padL = options.padL || 58;
     const padR = options.padR || 26;
     const padT = options.padT || 34;
     const padB = options.padB || 42;
@@ -287,8 +283,8 @@
 
     const b = niceBounds(allVals, {
       includeZeroHeadroom: Boolean(options.showZeroNote),
-      forceZero: options.forceZero !== false,
-      minSpan: options.minSpan || 3
+      forceZero: options.forceZero === true,
+      minSpan: options.minSpan
     });
 
     const xScale = function (i) {
@@ -301,9 +297,8 @@
     svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
 
     drawCovidAndBreakBand(svg, years, xScale, plotW, padL, padT, plotH, {
-      showCovidLabel: true,
-      showBreakLabel: true,
-      breakLabel: '2021-22 break'
+      breakBetween: Boolean(options.breakBetween),
+      breakLabel: options.breakLabel || '2021-22 break'
     });
 
     b.ticks.forEach(function (t) {
@@ -398,16 +393,17 @@
             return {
               title: s.label + ' · ' + yrTxt,
               rows: options.tooltipRows ? options.tooltipRows(s, pt) : [
-                [options.yLabel || 'Value', pt.value.toFixed(2) + '%']
+                [options.yLabel || 'Value', pt.value.toFixed(1) + '%']
               ]
             };
           });
           svg.appendChild(dot);
 
           if (s.labelPoints) {
-            const showEdge = pt.idx === 0 || pt.idx === years.length - 1 || pt.idx === seg[seg.length - 1].idx;
+            const showEdge = pt.idx === 0 || pt.idx === years.length - 1 || pt.idx === seg[seg.length - 1].idx || pt.idx === seg[0].idx;
             if (showEdge || s.labelAll) {
               const txtY = Math.max(padT + 11, Math.min(padT + plotH - 4, cy + (s.labelDy || -9)));
+              const labelTxt = s.valueFormat ? s.valueFormat(pt.value) : pt.value.toFixed(1) + '%';
               svg.appendChild(U.svgEl('text', {
                 x: cx,
                 y: txtY,
@@ -416,7 +412,7 @@
                 'font-weight': '600',
                 'text-anchor': 'middle',
                 class: 'mono'
-              }, pt.value.toFixed(1) + '%'));
+              }, labelTxt));
             }
           }
         });
@@ -424,180 +420,9 @@
     });
   }
 
-  /**
-   * Renders 2 small vertically stacked charts sharing one exact year x-axis:
-   * - Top: metric (enrolment index, MGNREGA work %, or crop area %)
-   * - Bottom: Children lost between classes (%) with dashed zero line
-   */
-  function drawStackedYearCharts(svg, years, topSpec, bottomSpec) {
-    const W = 640;
-    const H = 392;
-    const padL = 56;
-    const padR = 24;
-    const plotW = W - padL - padR;
-
-    const topHeadY = 13;
-    const topT = 22;
-    const topH = 128;
-    const topB = topT + topH;
-
-    const botHeadY = 174;
-    const botT = 184;
-    const botH = 160;
-    const botB = botT + botH;
-
-    svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
-
-    const xScale = function (i) {
-      return years.length > 1 ? padL + (i / (years.length - 1)) * plotW : padL + plotW / 2;
-    };
-
-    function renderPanel(panelTop, panelH, headY, spec) {
-      const panelBottom = panelTop + panelH;
-      const validVals = spec.values.filter(function (v, idx) {
-        if (spec.breakYear && years[idx] === spec.breakYear) return false;
-        return v !== null && v !== undefined && Number.isFinite(v);
-      });
-
-      const b = niceBounds(validVals, {
-        includeZeroHeadroom: Boolean(spec.showZeroNote),
-        forceZero: spec.forceZero !== false,
-        minSpan: spec.minSpan || 3,
-        tickCount: 3
-      });
-
-      const yScale = function (v) {
-        return panelTop + panelH - ((v - b.min) / (b.max - b.min)) * panelH;
-      };
-
-      // Panel title
-      svg.appendChild(U.svgEl('text', {
-        x: padL,
-        y: headY,
-        fill: spec.color,
-        'font-size': '10.5',
-        'font-weight': '700',
-        'text-anchor': 'start'
-      }, spec.panelTitle));
-
-      // Aligned COVID & 2021-22 break shading on both stacked charts
-      drawCovidAndBreakBand(svg, years, xScale, plotW, padL, panelTop, panelH, {
-        showCovidLabel: true,
-        showBreakLabel: true,
-        breakBetween: Boolean(spec.breakAfterYear),
-        breakLabel: spec.breakAfterYear ? 'de-dup break' : '2021-22 gap'
-      });
-
-      // Grid lines & ticks
-      b.ticks.forEach(function (t) {
-        const y = yScale(t);
-        if (spec.showZeroNote && Math.abs(t) < 1e-6) return;
-        svg.appendChild(U.svgEl('line', {
-          x1: padL,
-          y1: y,
-          x2: W - padR,
-          y2: y,
-          stroke: 'var(--hairline)',
-          'stroke-width': '1',
-          'stroke-dasharray': '2,3'
-        }));
-        svg.appendChild(U.svgEl('text', {
-          x: padL - 8,
-          y: y + 3.5,
-          fill: 'var(--muted)',
-          'font-size': '9.8',
-          'text-anchor': 'end',
-          class: 'mono'
-        }, spec.axisFormat ? spec.axisFormat(t) : t.toFixed(1) + '%'));
-      });
-
-      if (spec.showZeroNote) {
-        if (b.ticks.some(function (t) { return Math.abs(t) < 1e-6; })) {
-          svg.appendChild(U.svgEl('text', {
-            x: padL - 8,
-            y: yScale(0) + 3.5,
-            fill: 'var(--ink)',
-            'font-size': '9.8',
-            'font-weight': '600',
-            'text-anchor': 'end',
-            class: 'mono'
-          }, '0.0%'));
-        }
-        drawZeroLine(svg, padL, W, padR, panelTop, panelH, yScale, b);
-      }
-
-      if (spec.yLabel) {
-        svg.appendChild(U.svgEl('text', {
-          x: 13,
-          y: panelTop + panelH / 2,
-          fill: 'var(--muted)',
-          'font-size': '9.5',
-          'font-weight': '600',
-          'text-anchor': 'middle',
-          transform: 'rotate(-90 13 ' + (panelTop + panelH / 2) + ')'
-        }, spec.yLabel));
-      }
-
-      // Panel x-axis baseline
-      svg.appendChild(U.svgEl('line', {
-        x1: padL,
-        y1: panelBottom,
-        x2: W - padR,
-        y2: panelBottom,
-        stroke: 'var(--ink)',
-        'stroke-width': '1'
-      }));
-
-      // Series path & points
-      const segs = splitSegments(years, spec.values, spec.breakYear || null, spec.breakAfterYear || null);
-      segs.forEach(function (seg) {
-        if (seg.length > 1) {
-          const pathPts = seg.map(function (pt) {
-            return { x: xScale(pt.idx), y: yScale(pt.value) };
-          });
-          svg.appendChild(U.svgEl('path', {
-            d: buildPath(pathPts),
-            fill: 'none',
-            stroke: spec.color,
-            'stroke-width': '2.5',
-            'stroke-linecap': 'round',
-            'stroke-linejoin': 'round'
-          }));
-        }
-        seg.forEach(function (pt) {
-          const cx = xScale(pt.idx);
-          const cy = yScale(pt.value);
-          const isGapYearOnTop = spec.breakYear && pt.year === spec.breakYear;
-          const dot = U.svgEl('circle', {
-            cx: cx,
-            cy: cy,
-            r: '4.1',
-            fill: isGapYearOnTop ? 'var(--surface)' : spec.color,
-            stroke: isGapYearOnTop ? spec.color : 'var(--surface)',
-            'stroke-width': isGapYearOnTop ? '2' : '1.3'
-          });
-          U.bindTooltip(dot, function () {
-            const yrTxt = pt.year === '2018-19' ? '2018-19*' : pt.year;
-            return {
-              title: spec.label + ' · ' + yrTxt,
-              rows: spec.tooltipRows(pt)
-            };
-          });
-          svg.appendChild(dot);
-        });
-      });
-    }
-
-    renderPanel(topT, topH, topHeadY, topSpec);
-    renderPanel(botT, botH, botHeadY, bottomSpec);
-
-    // Shared x-axis year ticks at the bottom of the stacked pair
-    drawYearTicks(svg, years, xScale, botB, true);
-  }
-
   function drawDistrictScatter(svg, points, options) {
     const W = 640;
-    const H = 300;
+    const H = 310;
     const padL = 56;
     const padR = 24;
     const padT = 22;
@@ -700,8 +525,8 @@
         return {
           title: d.districtTitle + ' (' + d.region + ')',
           rows: [
-            [options.xShortLabel || options.xLabel, d.x.toFixed(2) + '%'],
-            ['Children lost between classes (%)', d.y.toFixed(2) + '%']
+            [options.xShortLabel || options.xLabel, d.x.toFixed(1) + '%'],
+            ['Children lost between classes (%)', d.y.toFixed(1) + '%']
           ]
         };
       });
@@ -751,7 +576,7 @@
   }
 
   /* ========================================================================
-     SECTION 11 — Children lost between classes, 2018–25
+     SECTION 11 — Children lost / Enrolment (2018–26)
      ======================================================================== */
   function renderSection11(store) {
     const T = store.trends;
@@ -761,139 +586,230 @@
     }
 
     const selectEl = document.getElementById('trend11-district-select');
+    const stageGroupEl = document.getElementById('trend11-stage-toggle');
     const stageEl = document.getElementById('trend11-stage');
     const headlineEl = document.getElementById('trend11-headline');
+    const howReadEl = document.getElementById('trend11-how-read');
     const notesWrap = document.getElementById('trend11-notes-wrap');
     const captionEl = document.getElementById('trend11-caption');
+    const sourceEl = document.getElementById('trend11-source');
     const legendEl = document.getElementById('trend11-legend');
-    const tableWrap = document.getElementById('trend11-table-wrap');
+    const allColsBtn = document.getElementById('trend11-all-cols-btn');
+    const tableInner = document.getElementById('trend11-table-inner');
 
     populateDistrictSelect(selectEl, store);
 
     renderCollapsibleNotes(notesWrap, [
-      { title: '2018-19*', body: 'Calculated without repeater data (no_repeaters cohort transition); later years include repeaters.' },
-      { title: '2021-22 break', body: 'UDISE removed duplicate student records under SDMS deduplication, creating a one-year spike shown as a gap and excluded from averages.' },
       { title: 'COVID school closures', body: 'Shaded band covers 2020-21 and 2021-22.' },
-      { title: 'Below zero', body: 'Values below the dashed 0% line mean more children joined those grades than left.' }
+      { title: '2021-22 break', body: 'UDISE removed duplicate records after 2021-22, so transition loss leaves a gap at 2021-22 (excluded from averages) and enrolment breaks between 2021-22 and 2022-23.' },
+      { title: '2018-19*', body: 'Children lost in 2018-19* is calculated without repeater data; later years include repeaters.' },
+      { title: 'Below zero', body: 'On children lost charts, values below the dashed 0% line mean more children joined those grades than left.' }
     ]);
 
-    const years = T.lossYears;
+    let activeMode = 'loss'; // 'loss' | 'enrolment'
     let activeStage = 'overall';
+    let showAllCols = false;
+
+    function fmtEnrolMove(pct) {
+      if (pct <= -0.1) return 'fell ' + Math.abs(pct).toFixed(1) + '%';
+      if (pct >= 0.1) return 'rose ' + pct.toFixed(1) + '%';
+      return 'stayed flat (' + pct.toFixed(1) + '%)';
+    }
 
     function draw() {
       const distKey = selectEl ? selectEl.value : 'MAHARASHTRA';
       const distTitle = getDistrictTitle(store, distKey);
-      const stMeta = STAGE_META[activeStage] || STAGE_META.overall;
       const distRows = distKey !== 'MAHARASHTRA' ? (T.udiseByDist[distKey] || {}) : null;
+      const srcMap = distRows || T.udiseState;
 
-      const stateSeries = years.map(function (yr) {
-        const r = T.udiseState[yr];
-        return r && !r.dataBreak ? r[stMeta.prop] : null;
-      });
-      const distSeries = distRows
-        ? years.map(function (yr) {
-            const r = distRows[yr];
-            return r && !r.dataBreak ? r[stMeta.prop] : null;
-          })
-        : null;
-
-      const focusVals = distSeries || stateSeries;
-      const firstVal = focusVals[0];
-      const lastVal = focusVals[focusVals.length - 1];
-      if (firstVal !== null && lastVal !== null) {
-        const verb = lastVal < firstVal - 0.15 ? 'fell' : (lastVal > firstVal + 0.15 ? 'rose' : 'stayed flat');
-        const prefix = distKey === 'MAHARASHTRA'
-          ? (activeStage === 'overall' ? 'Children lost between classes' : stMeta.short + ' children lost between classes')
-          : (distTitle + ' ' + stMeta.short.toLowerCase() + ' children lost between classes');
-        headlineEl.textContent =
-          prefix + ' ' + verb + ' from ' + firstVal.toFixed(1) + '% to ' + lastVal.toFixed(1) + '% (2018-19 → 2024-25)';
+      if (stageGroupEl) {
+        const hideStage = activeMode === 'enrolment';
+        stageGroupEl.hidden = hideStage;
+        stageGroupEl.style.display = hideStage ? 'none' : '';
       }
 
-      legendEl.innerHTML = '';
-      if (distSeries) {
-        legendEl.appendChild(U.htmlEl('span', '', '<span class="swatch" style="background:#5B4BE0"></span>' + distTitle));
-        legendEl.appendChild(U.htmlEl('span', '', '<span class="swatch" style="background:#8A8899;border:1px dashed var(--ink)"></span>Maharashtra average'));
+      if (activeMode === 'loss') {
+        const years = T.lossYears;
+        const stMeta = STAGE_META[activeStage] || STAGE_META.overall;
+        const stateSeries = years.map(function (yr) {
+          const r = T.udiseState[yr];
+          return r && !r.dataBreak ? r[stMeta.prop] : null;
+        });
+        const distSeries = distRows
+          ? years.map(function (yr) {
+              const r = distRows[yr];
+              return r && !r.dataBreak ? r[stMeta.prop] : null;
+            })
+          : null;
+
+        const focusVals = distSeries || stateSeries;
+        const firstVal = focusVals[0];
+        const lastVal = focusVals[focusVals.length - 1];
+        if (firstVal !== null && lastVal !== null) {
+          const verb = lastVal < firstVal - 0.15 ? 'fell' : (lastVal > firstVal + 0.15 ? 'rose' : 'stayed flat');
+          const prefix = distKey === 'MAHARASHTRA'
+            ? (activeStage === 'overall' ? 'Children lost between classes' : stMeta.short + ' children lost between classes')
+            : (distTitle + ' ' + stMeta.short.toLowerCase() + ' children lost between classes');
+          headlineEl.textContent =
+            prefix + ' ' + verb + ' from ' + firstVal.toFixed(1) + '% to ' + lastVal.toFixed(1) + '% (2018-19 → 2024-25)';
+        }
+
+        if (howReadEl) {
+          howReadEl.innerHTML = '<strong>How to read:</strong> Percentage of rural students who left between one grade and the next in rural schools open in both years.';
+        }
+
+        legendEl.innerHTML = '';
+        if (distSeries) {
+          legendEl.appendChild(U.htmlEl('span', '', '<span class="swatch" style="background:#5B4BE0"></span>' + distTitle));
+          legendEl.appendChild(U.htmlEl('span', '', '<span class="swatch" style="background:#8A8899;border:1px dashed var(--ink)"></span>Maharashtra average'));
+        } else {
+          legendEl.appendChild(U.htmlEl('span', '', '<span class="swatch" style="background:#5B4BE0"></span>Maharashtra (34 rural districts)'));
+        }
+
+        const seriesList = [];
+        if (distSeries) {
+          seriesList.push({
+            label: 'Maharashtra',
+            values: stateSeries,
+            breakYear: '2021-22',
+            color: '#7A7890',
+            width: 2,
+            dash: '5,4',
+            dotRadius: 3.4,
+            tooltipRows: function (s, pt) {
+              const row = T.udiseState[pt.year];
+              return [
+                [stMeta.label, pt.value.toFixed(1) + '%'],
+                ['Rural schools open in both years', row ? U.formatIndianNumber(row.panelSchools) : '—'],
+                ['Children counted', row ? U.formatIndianNumber(row.panelEnrolment) : '—']
+              ];
+            }
+          });
+          seriesList.push({
+            label: distTitle,
+            values: distSeries,
+            breakYear: '2021-22',
+            color: '#5B4BE0',
+            width: 2.8,
+            dotRadius: 4.5,
+            labelPoints: true,
+            tooltipRows: function (s, pt) {
+              const row = distRows[pt.year];
+              return [
+                [stMeta.label, pt.value.toFixed(1) + '%'],
+                ['Rural schools open in both years', row ? U.formatIndianNumber(row.panelSchools) : '—'],
+                ['Children counted', row ? U.formatIndianNumber(row.panelEnrolment) : '—']
+              ];
+            }
+          });
+        } else {
+          seriesList.push({
+            label: 'Maharashtra',
+            values: stateSeries,
+            breakYear: '2021-22',
+            color: '#5B4BE0',
+            width: 2.8,
+            dotRadius: 4.5,
+            labelPoints: true,
+            labelAll: true,
+            tooltipRows: function (s, pt) {
+              const row = T.udiseState[pt.year];
+              return [
+                [stMeta.label, pt.value.toFixed(1) + '%'],
+                ['Rural schools open in both years', row ? U.formatIndianNumber(row.panelSchools) : '—'],
+                ['Children counted', row ? U.formatIndianNumber(row.panelEnrolment) : '—']
+              ];
+            }
+          });
+        }
+
+        stageEl.innerHTML = '';
+        const svg = U.svgEl('svg', { role: 'img', 'aria-label': 'Children lost between classes 2018-19 to 2024-25' });
+        drawLineSeries(svg, years, seriesList, {
+          yLabel: 'Children lost between classes (%)',
+          mark2018: true,
+          showZeroNote: true,
+          minSpan: 3
+        });
+        stageEl.appendChild(svg);
+
+        captionEl.textContent = 'FIG. 11 — ' + distTitle + ': ' + stMeta.label + ' children lost between classes (%), 2018-19 to 2024-25';
+        if (sourceEl) sourceEl.textContent = 'Source: UDISE_District_Year_v2.csv · Rural schools open in both years (excluding Mumbai)';
       } else {
-        legendEl.appendChild(U.htmlEl('span', '', '<span class="swatch" style="background:#5B4BE0"></span>Maharashtra (34 rural districts pooled)'));
+        // Enrolment mode: single crisp line in lakh with 2021-22 -> 2022-23 break as a gap
+        const years = T.allYears;
+        const lakhSeries = years.map(function (yr) {
+          const r = srcMap[yr];
+          return r && r.enrolment > 0 ? r.enrolment / 1e5 : null;
+        });
+
+        const e18 = srcMap['2018-19'] ? srcMap['2018-19'].enrolment : 0;
+        const e21 = srcMap['2021-22'] ? srcMap['2021-22'].enrolment : 0;
+        const e22 = srcMap['2022-23'] ? srcMap['2022-23'].enrolment : 0;
+        const e25 = srcMap['2025-26'] ? srcMap['2025-26'].enrolment : 0;
+        const pct1 = e18 > 0 ? ((e21 / e18) - 1) * 100 : null;
+        const pct2 = e22 > 0 ? ((e25 / e22) - 1) * 100 : null;
+
+        if (pct1 !== null && pct2 !== null) {
+          const bothFell = pct1 <= -0.1 && pct2 <= -0.1;
+          const p2Phrase = bothFell ? Math.abs(pct2).toFixed(1) + '%' : fmtEnrolMove(pct2);
+          const subj = distKey === 'MAHARASHTRA' ? 'Rural Classes 1–10 enrolment' : distTitle + ' rural enrolment';
+          headlineEl.textContent = subj + ' ' + fmtEnrolMove(pct1) + ' to 2021-22, then ' + p2Phrase + ' to 2025-26';
+        }
+
+        if (howReadEl) {
+          howReadEl.innerHTML = '<strong>How to read:</strong> Rural Classes 1–10 student count in lakh; line breaks after 2021-22 because UDISE removed duplicate records.';
+        }
+
+        legendEl.innerHTML = '';
+        legendEl.appendChild(U.htmlEl('span', '', '<span class="swatch" style="background:#5B4BE0"></span>' + distTitle + ' Classes 1–10 enrolment (lakh)'));
+
+        stageEl.innerHTML = '';
+        const svg = U.svgEl('svg', { role: 'img', 'aria-label': 'Rural Classes 1 to 10 enrolment in lakh 2018-19 to 2025-26' });
+        drawLineSeries(svg, years, [
+          {
+            label: distTitle + ' enrolment',
+            values: lakhSeries,
+            breakAfterYear: '2021-22',
+            color: '#5B4BE0',
+            width: 2.8,
+            dotRadius: 4.5,
+            labelPoints: true,
+            labelAll: true,
+            valueFormat: function (v) { return v.toFixed(1) + ' L'; },
+            tooltipRows: function (s, pt) {
+              const row = srcMap[pt.year];
+              return [
+                ['Rural enrolment (1–10)', pt.value.toFixed(1) + ' lakh (' + (row ? U.formatIndianNumber(row.enrolment) : '—') + ')'],
+                ['Period', pt.year <= '2021-22' ? 'Before duplicate cleanup' : 'After duplicate cleanup']
+              ];
+            }
+          }
+        ], {
+          yLabel: 'Rural enrolment (lakh)',
+          yFormat: function (v) { return v.toFixed(1) + ' L'; },
+          mark2018: false,
+          showZeroNote: false,
+          forceZero: false,
+          breakBetween: true,
+          breakLabel: 'record cleanup break'
+        });
+        stageEl.appendChild(svg);
+
+        captionEl.textContent = 'FIG. 11 — ' + distTitle + ': Rural Classes 1–10 enrolment (lakh), 2018-19 to 2025-26';
+        if (sourceEl) sourceEl.textContent = 'Source: UDISE_District_Year_v2.csv · Rural schools, Classes 1–10 (excluding Mumbai)';
       }
 
-      const seriesList = [];
-      if (distSeries) {
-        seriesList.push({
-          label: 'Maharashtra',
-          values: stateSeries,
-          breakYear: '2021-22',
-          color: '#7A7890',
-          width: 2,
-          dash: '5,4',
-          dotRadius: 3.4,
-          tooltipRows: function (s, pt) {
-            const row = T.udiseState[pt.year];
-            return [
-              [stMeta.label, pt.value.toFixed(2) + '%'],
-              ['Panel schools', row ? U.formatIndianNumber(row.panelSchools) : '—'],
-              ['Panel enrolment', row ? U.formatIndianNumber(row.panelEnrolment) : '—']
-            ];
-          }
-        });
-        seriesList.push({
-          label: distTitle,
-          values: distSeries,
-          breakYear: '2021-22',
-          color: '#5B4BE0',
-          width: 2.8,
-          dotRadius: 4.5,
-          labelPoints: true,
-          tooltipRows: function (s, pt) {
-            const row = distRows[pt.year];
-            return [
-              [stMeta.label, pt.value.toFixed(2) + '%'],
-              ['Panel schools', row ? U.formatIndianNumber(row.panelSchools) : '—'],
-              ['Panel enrolment', row ? U.formatIndianNumber(row.panelEnrolment) : '—']
-            ];
-          }
-        });
-      } else {
-        seriesList.push({
-          label: 'Maharashtra',
-          values: stateSeries,
-          breakYear: '2021-22',
-          color: '#5B4BE0',
-          width: 2.8,
-          dotRadius: 4.5,
-          labelPoints: true,
-          labelAll: true,
-          tooltipRows: function (s, pt) {
-            const row = T.udiseState[pt.year];
-            return [
-              [stMeta.label, pt.value.toFixed(2) + '%'],
-              ['Panel schools', row ? U.formatIndianNumber(row.panelSchools) : '—'],
-              ['Panel enrolment', row ? U.formatIndianNumber(row.panelEnrolment) : '—']
-            ];
-          }
-        });
-      }
-
-      stageEl.innerHTML = '';
-      const svg = U.svgEl('svg', { role: 'img', 'aria-label': 'Children lost between classes 2018-19 to 2024-25' });
-      drawLineSeries(svg, years, seriesList, {
-        yLabel: 'Children lost between classes (%)',
-        mark2018: true,
-        showZeroNote: true,
-        minSpan: 3
-      });
-      stageEl.appendChild(svg);
-
-      captionEl.textContent = 'FIG. 11 — ' + distTitle + ': ' + stMeta.label + ' children lost between classes (%), 2018-19 to 2024-25';
-
-      const rows = years.map(function (yr) {
-        const r = distRows ? distRows[yr] : T.udiseState[yr];
+      // Data table (1 decimal place, with Schools & Children counted behind "All columns" toggle)
+      const rows = T.allYears.map(function (yr) {
+        const r = srcMap[yr];
         const s = T.udiseState[yr];
         const isBreak = yr === '2021-22';
         return {
           yearLabel: yr === '2018-19' ? '2018-19*' : (isBreak ? '2021-22 (break)' : yr),
+          enrolmentLakh: r && r.enrolment > 0 ? r.enrolment / 1e5 : null,
           schools: r ? r.panelSchools : 0,
-          enrolment: r ? r.panelEnrolment : 0,
+          childrenCounted: r ? r.panelEnrolment : 0,
           primary: r ? r.primary : null,
           upper: r ? r.upper : null,
           secondary: r ? r.secondary : null,
@@ -905,28 +821,48 @@
 
       const cols = [
         { key: 'yearLabel', label: 'Year' },
-        { key: 'schools', label: 'Same-school panel', align: 'right', render: function (r) { return U.formatIndianNumber(r.schools); } },
-        { key: 'enrolment', label: 'Panel enrolment', align: 'right', render: function (r) { return U.formatIndianNumber(r.enrolment); } },
-        { key: 'primary', label: 'Primary %', align: 'right', render: function (r) { return r.primary === null ? '—' : r.primary.toFixed(2) + '%' + (r.isBreak ? ' (break)' : ''); } },
-        { key: 'upper', label: 'Upper primary %', align: 'right', render: function (r) { return r.upper === null ? '—' : r.upper.toFixed(2) + '%' + (r.isBreak ? ' (break)' : ''); } },
-        { key: 'secondary', label: 'Secondary %', align: 'right', render: function (r) { return r.secondary === null ? '—' : r.secondary.toFixed(2) + '%' + (r.isBreak ? ' (break)' : ''); } },
-        { key: 'overall', label: (distRows ? distTitle + ' Overall %' : 'Overall %'), align: 'right', render: function (r) { return r.overall === null ? '—' : r.overall.toFixed(2) + '%' + (r.isBreak ? ' (break)' : ''); } }
+        { key: 'enrolmentLakh', label: 'Enrolment (lakh)', align: 'right', render: function (r) { return r.enrolmentLakh === null ? '—' : r.enrolmentLakh.toFixed(1) + ' lakh'; } }
       ];
+      if (showAllCols) {
+        cols.push(
+          { key: 'schools', label: 'Rural schools open in both years', align: 'right', render: function (r) { return r.schools > 0 ? U.formatIndianNumber(r.schools) : '—'; } },
+          { key: 'childrenCounted', label: 'Children counted', align: 'right', render: function (r) { return r.childrenCounted > 0 ? U.formatIndianNumber(r.childrenCounted) : '—'; } }
+        );
+      }
+      cols.push(
+        { key: 'primary', label: 'Primary %', align: 'right', render: function (r) { return r.primary === null ? '—' : r.primary.toFixed(1) + '%' + (r.isBreak ? ' (break)' : ''); } },
+        { key: 'upper', label: 'Upper primary %', align: 'right', render: function (r) { return r.upper === null ? '—' : r.upper.toFixed(1) + '%' + (r.isBreak ? ' (break)' : ''); } },
+        { key: 'secondary', label: 'Secondary %', align: 'right', render: function (r) { return r.secondary === null ? '—' : r.secondary.toFixed(1) + '%' + (r.isBreak ? ' (break)' : ''); } },
+        { key: 'overall', label: (distRows ? distTitle + ' Overall %' : 'Overall %'), align: 'right', render: function (r) { return r.overall === null ? '—' : r.overall.toFixed(1) + '%' + (r.isBreak ? ' (break)' : ''); } }
+      );
       if (distRows) {
         cols.push({
           key: 'stateOverall',
           label: 'State Overall %',
           align: 'right',
-          render: function (r) { return r.stateOverall === null ? '—' : r.stateOverall.toFixed(2) + '%' + (r.isBreak ? ' (break)' : ''); }
+          render: function (r) { return r.stateOverall === null ? '—' : r.stateOverall.toFixed(1) + '%' + (r.isBreak ? ' (break)' : ''); }
         });
       }
-      U.renderTable(tableWrap, cols, rows);
+      U.renderTable(tableInner, cols, rows);
     }
 
+    U.initToggleGroup('trend11-mode-toggle', function (btn) {
+      activeMode = btn.getAttribute('data-value') || 'loss';
+      draw();
+    });
     U.initToggleGroup('trend11-stage-toggle', function (btn) {
       activeStage = btn.getAttribute('data-value') || 'overall';
       draw();
     });
+    if (allColsBtn) {
+      allColsBtn.addEventListener('click', function () {
+        showAllCols = !showAllCols;
+        allColsBtn.classList.toggle('is-active', showAllCols);
+        allColsBtn.setAttribute('aria-pressed', showAllCols ? 'true' : 'false');
+        allColsBtn.textContent = showAllCols ? 'Fewer columns' : 'All columns';
+        draw();
+      });
+    }
     if (selectEl) selectEl.addEventListener('change', draw);
     draw();
   }
@@ -955,9 +891,7 @@
 
     renderCollapsibleNotes(notesWrap, [
       { title: 'SECC vs UDISE measure', body: "SECC's 38.18% measures cumulative Class 1–10 dropout across years, while UDISE measures annual children lost between classes (%). Compare ranks and tier gaps, not raw numbers." },
-      { title: '2018-19*', body: 'Calculated without repeater data; later years include repeaters.' },
-      { title: '2021-22 break', body: 'UDISE removed duplicate records under SDMS, creating a gap excluded from averages and district ranks.' },
-      { title: 'COVID & negative values', body: '2020-21 and 2021-22 are shaded for school closures; values below 0 mean net student inflow.' }
+      { title: 'Shared notes', body: 'See notes in section 11.' }
     ]);
 
     function avgTierLoss(tierName) {
@@ -1031,9 +965,9 @@
         const tierKey = s.label.split(' ')[0];
         const r = T.udiseTiers[tierKey][pt.year];
         return [
-          ['Children lost between classes', pt.value.toFixed(2) + '%'],
-          ['Panel schools', r ? U.formatIndianNumber(r.panelSchools) : '—'],
-          ['Panel enrolment', r ? U.formatIndianNumber(r.panelEnrolment) : '—']
+          ['Children lost between classes', pt.value.toFixed(1) + '%'],
+          ['Rural schools open in both years', r ? U.formatIndianNumber(r.panelSchools) : '—'],
+          ['Children counted', r ? U.formatIndianNumber(r.panelEnrolment) : '—']
         ];
       };
       return s;
@@ -1064,6 +998,7 @@
         ? baseHeadline + ' (' + selObj.districtTitle + ': #' + selObj.seccRank + ' SECC, #' + selObj.udiseRank + ' UDISE)'
         : baseHeadline;
 
+      // Slope chart (34 districts): label ONLY top 5 and bottom 5 SECC districts + selected district; others = thin grey lines without labels
       const W = 640;
       const H = 370;
       const padL = 138;
@@ -1094,44 +1029,47 @@
         x1: xRight, y1: padT - 4, x2: xRight, y2: H - padB + 4, stroke: 'var(--hairline)', 'stroke-width': '1.2'
       }));
 
-      const hasSelection = Boolean(selObj);
-      const sorted = T.districtSummaries.slice().sort(function (a, b) {
-        const aSel = a.district === selDist ? 1 : 0;
-        const bSel = b.district === selDist ? 1 : 0;
-        return aSel - bSel;
+      function isHighlightedDistrict(d) {
+        return d.seccRank <= 5 || d.seccRank >= n - 4 || d.district === selDist;
+      }
+
+      // Draw thin grey background districts first, highlighted districts after, selected district last
+      const ordered = T.districtSummaries.slice().sort(function (a, b) {
+        const wa = a.district === selDist ? 2 : (isHighlightedDistrict(a) ? 1 : 0);
+        const wb = b.district === selDist ? 2 : (isHighlightedDistrict(b) ? 1 : 0);
+        return wa - wb;
       });
 
-      const showLabels = new Set();
-      T.districtSummaries.forEach(function (d) {
-        if (d.seccRank <= 6 || d.seccRank >= 30 || d.udiseRank <= 6 || d.udiseRank >= 30 || d.district === selDist) {
-          showLabels.add(d.district);
-        }
-      });
+      const rightPlacedY = [];
+      // Reserve selected district right-side label position first if selected so collisions never hide it
+      if (selObj) rightPlacedY.push(yRank(selObj.udiseRank));
 
-      const leftYUsed = [];
-      const rightYUsed = [];
-
-      sorted.forEach(function (d) {
+      ordered.forEach(function (d) {
         const y1 = yRank(d.seccRank);
         const y2 = yRank(d.udiseRank);
         const isSel = d.district === selDist;
+        const isFeat = isHighlightedDistrict(d);
         const regColor = U.REGION_COLORS[d.region] || '#5B4BE0';
+
+        const strokeCol = isSel ? '#5B4BE0' : (isFeat ? regColor : '#A2A0B2');
+        const strokeW = isSel ? '3' : (isFeat ? '1.8' : '1');
+        const strokeOp = isSel ? '1' : (isFeat ? '0.88' : '0.42');
 
         const line = U.svgEl('line', {
           x1: xLeft,
           y1: y1,
           x2: xRight,
           y2: y2,
-          stroke: isSel ? '#5B4BE0' : regColor,
-          'stroke-width': isSel ? '3' : '1.4',
-          'stroke-opacity': hasSelection ? (isSel ? '1' : '0.28') : '0.68'
+          stroke: strokeCol,
+          'stroke-width': strokeW,
+          'stroke-opacity': strokeOp
         });
         U.bindTooltip(line, function () {
           return {
             title: d.districtTitle + ' (' + d.region + ')',
             rows: [
               ['SECC 2011 risk rank', '#' + d.seccRank + ' (' + d.seccRiskRate.toFixed(1) + '%)'],
-              ['UDISE avg loss rank', '#' + d.udiseRank + ' (' + d.avgLoss6.toFixed(2) + '%)'],
+              ['UDISE avg loss rank', '#' + d.udiseRank + ' (' + d.avgLoss6.toFixed(1) + '%)'],
               ['Rank change', (d.seccRank - d.udiseRank > 0 ? '+' : '') + (d.seccRank - d.udiseRank)]
             ]
           };
@@ -1145,33 +1083,39 @@
           svg.appendChild(U.svgEl('circle', {
             cx: pt.x,
             cy: pt.y,
-            r: isSel ? '4.2' : '2.7',
-            fill: isSel ? '#5B4BE0' : regColor,
-            'fill-opacity': hasSelection ? (isSel ? '1' : '0.45') : '0.9'
+            r: isSel ? '4.2' : (isFeat ? '3.1' : '2'),
+            fill: strokeCol,
+            'fill-opacity': isSel ? '1' : (isFeat ? '0.92' : '0.5')
           }));
         });
 
-        const allowLeft = isSel || (showLabels.has(d.district) && leftYUsed.every(function (yy) { return Math.abs(yy - y1) >= 12; }));
-        if (allowLeft) {
-          leftYUsed.push(y1);
+        if (isFeat) {
+          // Left label (all top 5 & bottom 5 SECC ranks sit at fixed well-spaced positions 1..5 and 30..34)
           svg.appendChild(U.svgEl('text', {
             x: xLeft - 8,
             y: y1 + 3.5,
-            fill: isSel ? '#5B4BE0' : 'var(--muted)',
-            'font-size': isSel ? '10.5' : '9',
+            fill: isSel ? '#5B4BE0' : 'var(--ink)',
+            'font-size': isSel ? '10.5' : '9.2',
             'font-weight': isSel ? '700' : '500',
             'text-anchor': 'end'
           }, '#' + d.seccRank + ' ' + d.districtTitle));
-        }
 
-        const allowRight = isSel || (showLabels.has(d.district) && rightYUsed.every(function (yy) { return Math.abs(yy - y2) >= 12; }));
-        if (allowRight) {
-          rightYUsed.push(y2);
+          // Right label nudged cleanly if needed
+          let rightY = y2;
+          if (!isSel) {
+            rightPlacedY.forEach(function (usedY) {
+              if (Math.abs(usedY - rightY) < 11) {
+                rightY = rightY < usedY ? usedY - 11 : usedY + 11;
+              }
+            });
+            rightY = Math.max(padT + 4, Math.min(H - padB, rightY));
+            rightPlacedY.push(rightY);
+          }
           svg.appendChild(U.svgEl('text', {
             x: xRight + 8,
-            y: y2 + 3.5,
-            fill: isSel ? '#5B4BE0' : 'var(--muted)',
-            'font-size': isSel ? '10.5' : '9',
+            y: rightY + 3.5,
+            fill: isSel ? '#5B4BE0' : 'var(--ink)',
+            'font-size': isSel ? '10.5' : '9.2',
             'font-weight': isSel ? '700' : '500',
             'text-anchor': 'start'
           }, '#' + d.udiseRank + ' ' + d.districtTitle));
@@ -1182,7 +1126,7 @@
 
       tableWrap.innerHTML = '';
       const tierBlock = U.htmlEl('div', '');
-      tierBlock.appendChild(U.htmlEl('h4', 'table-subhead', 'Yearly children lost between classes (%) by SECC tier (pooled)'));
+      tierBlock.appendChild(U.htmlEl('h4', 'table-subhead', 'Yearly children lost between classes (%) by SECC vulnerability tier'));
       const tierDiv = U.htmlEl('div', '');
       const tierRows = years.map(function (yr) {
         const h = T.udiseTiers.High[yr];
@@ -1208,10 +1152,10 @@
       });
       U.renderTable(tierDiv, [
         { key: 'yearLabel', label: 'Year' },
-        { key: 'high', label: 'High vulnerability %', align: 'right', render: function (r) { return r.high === null ? '—' : r.high.toFixed(2) + '%' + (r.isBreak ? ' (break)' : ''); } },
-        { key: 'med', label: 'Medium %', align: 'right', render: function (r) { return r.med === null ? '—' : r.med.toFixed(2) + '%' + (r.isBreak ? ' (break)' : ''); } },
-        { key: 'low', label: 'Low %', align: 'right', render: function (r) { return r.low === null ? '—' : r.low.toFixed(2) + '%' + (r.isBreak ? ' (break)' : ''); } },
-        { key: 'gap', label: 'High – Low gap (pp)', align: 'right', render: function (r) { return r.gap === null ? '—' : (r.gap >= 0 ? '+' : '') + r.gap.toFixed(2); } }
+        { key: 'high', label: 'High vulnerability %', align: 'right', render: function (r) { return r.high === null ? '—' : r.high.toFixed(1) + '%' + (r.isBreak ? ' (break)' : ''); } },
+        { key: 'med', label: 'Medium vulnerability %', align: 'right', render: function (r) { return r.med === null ? '—' : r.med.toFixed(1) + '%' + (r.isBreak ? ' (break)' : ''); } },
+        { key: 'low', label: 'Low vulnerability %', align: 'right', render: function (r) { return r.low === null ? '—' : r.low.toFixed(1) + '%' + (r.isBreak ? ' (break)' : ''); } },
+        { key: 'gap', label: 'High – Low gap (points)', align: 'right', render: function (r) { return r.gap === null ? '—' : (r.gap >= 0 ? '+' : '') + r.gap.toFixed(1); } }
       ], tierRows);
       tierBlock.appendChild(tierDiv);
       tableWrap.appendChild(tierBlock);
@@ -1225,7 +1169,7 @@
         { key: 'region', label: 'Region' },
         { key: 'seccRiskRate', label: 'SECC risk %', align: 'right', render: function (r) { return r.seccRiskRate.toFixed(1) + '%'; } },
         { key: 'seccRank', label: 'SECC rank', align: 'right', render: function (r) { return '#' + r.seccRank; } },
-        { key: 'avgLoss6', label: 'UDISE avg lost %', align: 'right', render: function (r) { return r.avgLoss6 !== null ? r.avgLoss6.toFixed(2) + '%' : '—'; } },
+        { key: 'avgLoss6', label: 'UDISE avg lost %', align: 'right', render: function (r) { return r.avgLoss6 !== null ? r.avgLoss6.toFixed(1) + '%' : '—'; } },
         { key: 'udiseRank', label: 'UDISE rank', align: 'right', render: function (r) { return '#' + r.udiseRank; } }
       ], T.districtSummaries.slice().sort(function (a, b) { return a.seccRank - b.seccRank; }));
       rankBlock.appendChild(rankDiv);
@@ -1237,500 +1181,156 @@
   }
 
   /* ========================================================================
-     SECTION 13 — Enrolment vs children lost between classes
+     SECTION 13 — Does anything else explain it? (MGNREGA & Crops Scatter)
      ======================================================================== */
   function renderSection13(store) {
     const T = store.trends;
-    if (!T || !T.hasUdiseDistrict) {
-      U.renderSectionError('trend13-stage', 'UDISE enrolment dataset unavailable', store.errors.udiseDistrict || 'UDISE_District_Year_v2.csv failed to load.');
+    if (!T || !T.hasMgnregaYear || !T.hasCropsYear || !T.hasUdiseDistrict) {
+      U.renderSectionError('trend13-scatter-stage', 'Factor datasets unavailable', store.errors.mgnregaYear || store.errors.cropsYear || 'MGNREGA / Crops yearly CSV failed to load.');
       return;
     }
 
-    const selectEl = document.getElementById('trend13-district-select');
+    const factorSelect = document.getElementById('trend13-factor-select');
+    const distSelect = document.getElementById('trend13-district-select');
     const headlineEl = document.getElementById('trend13-headline');
-    const legendEl = document.getElementById('trend13-legend');
-    const stageEl = document.getElementById('trend13-stage');
-    const notesWrap = document.getElementById('trend13-notes-wrap');
+    const legendEl = document.getElementById('trend13-region-legend');
+    const scatterStage = document.getElementById('trend13-scatter-stage');
     const captionEl = document.getElementById('trend13-caption');
+    const sourceEl = document.getElementById('trend13-source');
+    const notesWrap = document.getElementById('trend13-notes-wrap');
+    const summaryWrap = document.getElementById('trend13-summary-wrap');
     const tableWrap = document.getElementById('trend13-table-wrap');
 
-    populateDistrictSelect(selectEl, store);
+    populateDistrictSelect(distSelect, store, 'None highlighted');
 
     renderCollapsibleNotes(notesWrap, [
-      { title: 'Two-part enrolment break', body: 'UDISE removed duplicate student records under SDMS in 2022-23, so the enrolment line breaks between 2021-22 and 2022-23. Changes are reported separately before (2018-19 → 2021-22) and after (2022-23 → 2025-26) deduplication.' },
-      { title: '2018-19* & 2021-22 loss gap', body: '2018-19* loss is calculated without repeater data; 2021-22 transition loss is omitted as a gap; 2025-26 has no loss yet because 2026-27 is not observed.' },
-      { title: 'COVID school closures', body: 'Shaded band across 2020-21 and 2021-22 on both panels.' },
-      { title: 'Below zero', body: 'Values below 0% on children lost mean more children joined than left.' }
+      { title: 'Why 2018–23 excludes 2021-22', body: 'Averages use 2018-19, 2019-20, 2020-21, and 2022-23 so every comparison avoids the break year when UDISE removed duplicate records.' },
+      { title: 'How MGNREGA and crops are measured', body: 'MGNREGA divides yearly households given work by rural households in the 2011 SECC count; crop shares equal % of district cropped area.' },
+      { title: 'Shared notes', body: 'See notes in section 11.' }
     ]);
 
-    const years = T.allYears; // 2018-19 .. 2025-26
-
-    function draw() {
-      const distKey = selectEl ? selectEl.value : 'MAHARASHTRA';
-      const distTitle = getDistrictTitle(store, distKey);
-      const srcMap = distKey === 'MAHARASHTRA' ? T.udiseState : (T.udiseByDist[distKey] || {});
-      const baseEnrol = srcMap['2018-19'] ? srcMap['2018-19'].enrolment : 0;
-
-      const idxVals = years.map(function (yr) {
-        const r = srcMap[yr];
-        return r && baseEnrol > 0 ? (r.enrolment / baseEnrol) * 100 : null;
-      });
-      const lossVals = years.map(function (yr) {
-        const r = srcMap[yr];
-        return r && !r.dataBreak ? r.overall : null;
-      });
-
-      const e18 = srcMap['2018-19'] ? srcMap['2018-19'].enrolment : 0;
-      const e21 = srcMap['2021-22'] ? srcMap['2021-22'].enrolment : 0;
-      const e22 = srcMap['2022-23'] ? srcMap['2022-23'].enrolment : 0;
-      const e25 = srcMap['2025-26'] ? srcMap['2025-26'].enrolment : 0;
-      const pctPart1 = e18 > 0 ? ((e21 / e18) - 1) * 100 : null;
-      const pctPart2 = e22 > 0 ? ((e25 / e22) - 1) * 100 : null;
-      const lossStart = lossVals[0];
-      const lossEnd = lossVals[years.indexOf('2024-25')];
-
-      if (pctPart1 !== null && pctPart2 !== null && lossStart !== null && lossEnd !== null) {
-        function fmtMove(p) {
-          if (p <= -0.1) return 'fell ' + Math.abs(p).toFixed(1) + '%';
-          if (p >= 0.1) return 'rose ' + p.toFixed(1) + '%';
-          return 'stayed flat at ' + (p >= 0 ? '+' : '') + p.toFixed(1) + '%';
-        }
-        const subj = distKey === 'MAHARASHTRA' ? 'Rural enrolment' : distTitle + ' rural enrolment';
-        const bothFell = pctPart1 <= -0.1 && pctPart2 <= -0.1;
-        const part2Phrase = bothFell ? Math.abs(pctPart2).toFixed(1) + '%' : fmtMove(pctPart2);
-        const lossVerb = lossEnd < lossStart - 0.15 ? 'fell' : (lossEnd > lossStart + 0.15 ? 'rose' : 'stayed flat');
-        headlineEl.textContent =
-          subj + ' ' + fmtMove(pctPart1) + ' (2018-19 → 2021-22) and ' + part2Phrase +
-          ' (2022-23 → 2025-26); children lost ' + lossVerb + ' from ' + lossStart.toFixed(1) + '% to ' + lossEnd.toFixed(1) + '%';
-      }
-
+    // Region legend
+    if (legendEl) {
       legendEl.innerHTML = '';
-      legendEl.appendChild(U.htmlEl('span', '', '<span class="swatch" style="background:#5B4BE0"></span>Top: Rural enrolment index (2018-19 = 100)'));
-      legendEl.appendChild(U.htmlEl('span', '', '<span class="swatch" style="background:#D64545"></span>Bottom: Children lost between classes (%)'));
-
-      stageEl.innerHTML = '';
-      const svg = U.svgEl('svg', { role: 'img', 'aria-label': 'Stacked charts: rural enrolment index and children lost between classes' });
-      drawStackedYearCharts(
-        svg,
-        years,
-        {
-          panelTitle: 'Rural enrolment (Classes 1–10, 2018-19 = 100)',
-          label: distTitle + ' enrolment index',
-          yLabel: 'Index (2018-19 = 100)',
-          color: '#5B4BE0',
-          values: idxVals,
-          breakAfterYear: '2021-22',
-          forceZero: false,
-          minSpan: 12,
-          axisFormat: function (v) { return v.toFixed(0); },
-          tooltipRows: function (pt) {
-            const r = srcMap[pt.year];
-            return [
-              ['Enrolment index', pt.value.toFixed(1) + ' (2018-19 = 100)'],
-              ['Rural enrolment (1–10)', r ? U.formatIndianNumber(r.enrolment) : '—'],
-              ['Regime', pt.year <= '2021-22' ? 'Pre-deduplication' : 'Post-SDMS deduplication']
-            ];
-          }
-        },
-        {
-          panelTitle: 'Children lost between classes (%)',
-          label: distTitle + ' children lost %',
-          yLabel: 'Children lost (%)',
-          color: '#D64545',
-          values: lossVals,
-          breakYear: '2021-22',
-          showZeroNote: true,
-          minSpan: 3,
-          tooltipRows: function (pt) {
-            const r = srcMap[pt.year];
-            return [
-              ['Children lost between classes', pt.value.toFixed(2) + '%'],
-              ['Panel enrolment', r ? U.formatIndianNumber(r.panelEnrolment) : '—']
-            ];
-          }
-        }
-      );
-      stageEl.appendChild(svg);
-
-      captionEl.textContent = 'FIG. 13 — ' + distTitle + ': Rural enrolment index (top) and children lost between classes % (bottom)';
-
-      const rows = years.map(function (yr, i) {
-        const r = srcMap[yr];
-        const isBrk = yr === '2021-22';
-        return {
-          yearLabel: yr === '2018-19' ? '2018-19*' : (isBrk ? '2021-22 (break)' : yr),
-          enrolment: r ? r.enrolment : null,
-          index: idxVals[i],
-          loss: r ? r.overall : null,
-          isBreak: isBrk
-        };
+      U.REGION_ORDER.forEach(function (reg) {
+        legendEl.appendChild(U.htmlEl('span', '', '<span class="swatch dot" style="background:' + U.REGION_COLORS[reg] + '"></span>' + U.REGION_SHORT[reg]));
       });
-
-      U.renderTable(tableWrap, [
-        { key: 'yearLabel', label: 'Year' },
-        { key: 'enrolment', label: 'Rural enrolment (1–10)', align: 'right', render: function (r) { return r.enrolment !== null ? U.formatIndianNumber(r.enrolment) : '—'; } },
-        { key: 'index', label: 'Index (2018-19 = 100)', align: 'right', render: function (r) { return r.index !== null ? r.index.toFixed(1) : '—'; } },
-        { key: 'loss', label: 'Children lost between classes (%)', align: 'right', render: function (r) { return r.loss !== null ? r.loss.toFixed(2) + '%' + (r.isBreak ? ' (break)' : '') : '—'; } }
-      ], rows);
     }
 
-    if (selectEl) selectEl.addEventListener('change', draw);
-    draw();
-  }
-
-  /* ========================================================================
-     SECTION 14 — MGNREGA work vs children lost between classes
-     ======================================================================== */
-  function renderSection14(store) {
-    const T = store.trends;
-    if (!T || !T.hasMgnregaYear || !T.hasUdiseDistrict) {
-      U.renderSectionError('trend14-line-stage', 'MGNREGA yearly dataset unavailable', store.errors.mgnregaYear || 'MGNREGA_District_Year.csv failed to load.');
-      return;
+    function getFactorValue(distSummary, factorKey) {
+      if (factorKey === 'mgnrega') return distSummary.avgMgnregaWork4;
+      return distSummary.avgCrops4 ? distSummary.avgCrops4[factorKey] : null;
     }
 
-    const selectEl = document.getElementById('trend14-district-select');
-    const headlineEl = document.getElementById('trend14-headline');
-    const legendEl = document.getElementById('trend14-legend');
-    const lineStage = document.getElementById('trend14-line-stage');
-    const notesWrap = document.getElementById('trend14-notes-wrap');
-    const scatterStage = document.getElementById('trend14-scatter-stage');
-    const captionA = document.getElementById('trend14a-caption');
-    const captionB = document.getElementById('trend14b-caption');
-    const tableWrap = document.getElementById('trend14-table-wrap');
-
-    populateDistrictSelect(selectEl, store);
-
-    renderCollapsibleNotes(notesWrap, [
-      { title: 'MGNREGA denominator', body: '"% of households (2011 count) given work" divides yearly households given MGNREGA work by rural households in the SECC 2011 baseline.' },
-      { title: '2018-19* & 2021-22 break', body: '2018-19* loss excludes repeaters. 2021-22 is shaded for COVID closures and omitted from UDISE averages and scatter correlations due to SDMS deduplication.' },
-      { title: 'COVID school closures', body: 'Shaded band covers 2020-21 and 2021-22 on both stacked panels.' },
-      { title: 'Below zero', body: 'Values below 0% on children lost mean more children joined than left.' }
-    ]);
-
-    const years = T.mgnregaYears;
-
-    const scatterPts = T.districtSummaries.map(function (d) {
+    // Compute all 6 factors Spearman rho + SECC benchmark
+    const factorSummaryRows = FACTOR_META.map(function (fm) {
+      const pts = T.districtSummaries.map(function (d) {
+        return { x: getFactorValue(d, fm.key), y: d.avgLoss4 };
+      }).filter(function (p) { return p.x !== null && p.y !== null; });
+      const rho = U.spearmanRho(
+        pts.map(function (p) { return p.x; }),
+        pts.map(function (p) { return p.y; })
+      );
       return {
-        district: d.district,
-        districtTitle: d.districtTitle,
-        region: d.region,
-        x: d.avgMgnregaWork4,
-        y: d.avgLoss4
+        key: fm.key,
+        factor: fm.label,
+        rho: rho,
+        absRho: Math.abs(rho),
+        strength: formatStrengthCell(rho)
       };
-    });
-    const validScatter = scatterPts.filter(function (d) { return d.x !== null && d.y !== null; });
-    const rho = U.spearmanRho(
-      validScatter.map(function (d) { return d.x; }),
-      validScatter.map(function (d) { return d.y; })
+    }).sort(function (a, b) { return b.absRho - a.absRho; });
+
+    const seccRho = U.spearmanRho(
+      T.districtSummaries.map(function (d) { return d.seccRiskRate; }),
+      T.districtSummaries.map(function (d) { return d.avgLoss6; })
     );
 
-    captionB.textContent =
-      'FIG. 14B — 34 districts: % of households (2011 count) given work vs children lost % (2018–23, excl. 2021-22 break; ' +
-      formatRhoCaption(rho) + ')';
-
-    function draw() {
-      const distKey = selectEl ? selectEl.value : 'MAHARASHTRA';
-      const distTitle = getDistrictTitle(store, distKey);
-      const uMap = distKey === 'MAHARASHTRA' ? T.udiseState : (T.udiseByDist[distKey] || {});
-      const mMap = distKey === 'MAHARASHTRA' ? T.mgnregaState : (T.mgnregaByDist[distKey] || {});
-
-      const workVals = years.map(function (yr) {
-        return mMap[yr] ? mMap[yr].pctWork : null;
-      });
-      const lossVals = years.map(function (yr) {
-        const r = uMap[yr];
-        return r && !r.dataBreak ? r.overall : null;
-      });
-
-      const firstW = workVals[0];
-      const lastW = workVals[workVals.length - 1];
-      if (firstW !== null && lastW !== null) {
-        const dir = lastW >= firstW + 0.15 ? 'rose' : (lastW <= firstW - 0.15 ? 'fell' : 'stayed flat');
-        const subj = distKey === 'MAHARASHTRA' ? 'MGNREGA work' : distTitle + ' MGNREGA work';
-        const linkPhrase = Math.abs(rho) < 0.2
-          ? 'but shows little link with children lost'
-          : 'showing a ' + formatRhoLinkLabel(rho) + ' with children lost';
-        headlineEl.textContent =
-          subj + ' ' + dir + ' from ' + firstW.toFixed(1) + '% to ' + lastW.toFixed(1) + '% of households, ' + linkPhrase;
-      }
-
-      legendEl.innerHTML = '';
-      legendEl.appendChild(U.htmlEl('span', '', '<span class="swatch" style="background:#0891B2"></span>Top: % of households (2011 count) given work'));
-      legendEl.appendChild(U.htmlEl('span', '', '<span class="swatch" style="background:#D64545"></span>Bottom: Children lost between classes (%)'));
-
-      lineStage.innerHTML = '';
-      const lineSvg = U.svgEl('svg', { role: 'img', 'aria-label': 'Stacked charts: MGNREGA household work share and children lost between classes' });
-      drawStackedYearCharts(
-        lineSvg,
-        years,
-        {
-          panelTitle: '% of households (2011 count) given work',
-          label: distTitle + ' MGNREGA work %',
-          yLabel: '% HH given work',
-          color: '#0891B2',
-          values: workVals,
-          breakYear: '2021-22',
-          forceZero: true,
-          minSpan: 6,
-          tooltipRows: function (pt) {
-            const r = mMap[pt.year];
-            return [
-              ['% of HH (2011 count) given work', pt.value.toFixed(2) + '%'],
-              ['Households given work', r ? U.formatIndianNumber(r.workHh) : '—'],
-              ['Workdays / SECC HH', r && r.pdPerHh !== null ? r.pdPerHh.toFixed(1) : '—']
-            ];
+    function renderFactorSummaryTable(activeKey) {
+      if (!summaryWrap) return;
+      summaryWrap.innerHTML = '';
+      summaryWrap.appendChild(U.htmlEl('h4', 'table-subhead', 'All 6 factors compared with UDISE children lost (34 districts, 2018–23 excl. 2021-22)'));
+      const tblHost = U.htmlEl('div', 'trend-summary-table-host');
+      U.renderTable(tblHost, [
+        { key: 'factor', label: 'Factor' },
+        { key: 'rho', label: 'ρ', align: 'right', render: function (r) { return r.rho.toFixed(2); } },
+        { key: 'strength', label: 'Strength' }
+      ], factorSummaryRows, {
+        onRowClick: function (r) {
+          if (factorSelect) {
+            factorSelect.value = r.key;
+            draw();
           }
         },
-        {
-          panelTitle: 'Children lost between classes (%)',
-          label: distTitle + ' children lost %',
-          yLabel: 'Children lost (%)',
-          color: '#D64545',
-          values: lossVals,
-          breakYear: '2021-22',
-          showZeroNote: true,
-          minSpan: 3,
-          tooltipRows: function (pt) {
-            const r = uMap[pt.year];
-            return [
-              ['Children lost between classes', pt.value.toFixed(2) + '%'],
-              ['Panel enrolment', r ? U.formatIndianNumber(r.panelEnrolment) : '—']
-            ];
-          }
+        rowTitle: 'Click to show '
+      });
+      // Highlight currently selected factor row
+      const trs = tblHost.querySelectorAll('tbody tr');
+      factorSummaryRows.forEach(function (r, idx) {
+        if (trs[idx]) {
+          trs[idx].classList.toggle('is-selected-factor', r.key === activeKey);
         }
+      });
+      summaryWrap.appendChild(tblHost);
+      summaryWrap.appendChild(
+        U.htmlEl(
+          'p',
+          'trend-secc-compare',
+          'For comparison, SECC 2011 vulnerability: ρ = ' + seccRho.toFixed(2) + ' (' + getRhoBand(seccRho) + ')'
+        )
       );
-      lineStage.appendChild(lineSvg);
-
-      captionA.textContent = 'FIG. 14A — ' + distTitle + ': % of households (2011 count) given work (top) and children lost % (bottom), 2018–25';
-
-      scatterStage.innerHTML = '';
-      const scSvg = U.svgEl('svg', { role: 'img', 'aria-label': '34 districts MGNREGA work vs children lost scatter' });
-      drawDistrictScatter(scSvg, validScatter, {
-        xLabel: '% of households (2011 count) given work — avg 2018–23 (excl. 2021-22)',
-        xShortLabel: 'Avg % HH given work (excl. 2021-22)',
-        yLabel: 'Avg children lost (%)',
-        selectedDistrict: distKey
-      });
-      scatterStage.appendChild(scSvg);
-
-      tableWrap.innerHTML = '';
-      const yrDivWrap = U.htmlEl('div', '');
-      yrDivWrap.appendChild(U.htmlEl('h4', 'table-subhead', distTitle + ': Yearly MGNREGA work vs children lost (2018-19 to 2024-25)'));
-      const yrDiv = U.htmlEl('div', '');
-      const yrRows = years.map(function (yr) {
-        const m = mMap[yr];
-        const u = uMap[yr];
-        const isBrk = yr === '2021-22';
-        return {
-          yearLabel: yr === '2018-19' ? '2018-19*' : (isBrk ? '2021-22 (break)' : yr),
-          workHh: m ? m.workHh : null,
-          pctWork: m ? m.pctWork : null,
-          pdPerHh: m ? m.pdPerHh : null,
-          loss: u ? u.overall : null,
-          isBreak: isBrk
-        };
-      });
-      U.renderTable(yrDiv, [
-        { key: 'yearLabel', label: 'Year' },
-        { key: 'workHh', label: 'Households given work', align: 'right', render: function (r) { return r.workHh !== null ? U.formatIndianNumber(r.workHh) : '—'; } },
-        { key: 'pctWork', label: '% of HH (2011 count) given work', align: 'right', render: function (r) { return r.pctWork !== null ? r.pctWork.toFixed(2) + '%' : '—'; } },
-        { key: 'pdPerHh', label: 'Persondays / HH', align: 'right', render: function (r) { return r.pdPerHh !== null ? r.pdPerHh.toFixed(1) : '—'; } },
-        { key: 'loss', label: 'Children lost between classes (%)', align: 'right', render: function (r) { return r.loss !== null ? r.loss.toFixed(2) + '%' + (r.isBreak ? ' (break)' : '') : '—'; } }
-      ], yrRows);
-      yrDivWrap.appendChild(yrDiv);
-      tableWrap.appendChild(yrDivWrap);
-
-      const distWrap = U.htmlEl('div', '');
-      distWrap.style.marginTop = '18px';
-      distWrap.appendChild(U.htmlEl('h4', 'table-subhead', '34 districts: 2018–23 averages (excluding 2021-22 break)'));
-      const distDiv = U.htmlEl('div', '');
-      U.renderTable(distDiv, [
-        { key: 'districtTitle', label: 'District' },
-        { key: 'region', label: 'Region' },
-        { key: 'x', label: 'Avg % HH given work', align: 'right', render: function (r) { return r.x.toFixed(2) + '%'; } },
-        { key: 'y', label: 'Avg children lost (%)', align: 'right', render: function (r) { return r.y.toFixed(2) + '%'; } }
-      ], validScatter.slice().sort(function (a, b) { return b.x - a.x; }));
-      distWrap.appendChild(distDiv);
-      tableWrap.appendChild(distWrap);
     }
-
-    if (selectEl) selectEl.addEventListener('change', draw);
-    draw();
-  }
-
-  /* ========================================================================
-     SECTION 15 — Crops vs children lost between classes
-     ======================================================================== */
-  function renderSection15(store) {
-    const T = store.trends;
-    if (!T || !T.hasCropsYear || !T.hasUdiseDistrict) {
-      U.renderSectionError('trend15-line-stage', 'Crops yearly dataset unavailable', store.errors.cropsYear || 'Crops_District_Year.csv failed to load.');
-      return;
-    }
-
-    const selectEl = document.getElementById('trend15-district-select');
-    const cropSelect = document.getElementById('trend15-crop-select');
-    const headlineEl = document.getElementById('trend15-headline');
-    const legendEl = document.getElementById('trend15-legend');
-    const lineStage = document.getElementById('trend15-line-stage');
-    const notesWrap = document.getElementById('trend15-notes-wrap');
-    const scatterStage = document.getElementById('trend15-scatter-stage');
-    const captionA = document.getElementById('trend15a-caption');
-    const captionB = document.getElementById('trend15b-caption');
-    const tableWrap = document.getElementById('trend15-table-wrap');
-
-    populateDistrictSelect(selectEl, store);
-
-    renderCollapsibleNotes(notesWrap, [
-      { title: 'Correlation years', body: 'Scatter plot and ρ compare 2018-19 to 2022-23 district averages excluding the 2021-22 UDISE data break.' },
-      { title: '2018-19* & 2021-22 gap', body: '2018-19* excludes repeaters; 2021-22 is omitted as a gap from UDISE transition loss and both panels exclude it from averages.' },
-      { title: 'COVID school closures', body: 'Shaded band covers 2020-21 and 2021-22 on both stacked panels.' },
-      { title: 'Below zero', body: 'Values below 0% on children lost mean more children joined than left.' }
-    ]);
-
-    const years = T.cropsYears; // 2018-19 .. 2022-23
 
     function draw() {
-      const distKey = selectEl ? selectEl.value : 'MAHARASHTRA';
-      const distTitle = getDistrictTitle(store, distKey);
-      const cropKey = cropSelect ? cropSelect.value : 'pct_cotton';
-      const cropMeta = CROP_META.find(function (c) { return c.key === cropKey; }) || CROP_META[0];
+      const factorKey = factorSelect ? factorSelect.value : 'mgnrega';
+      const distKey = distSelect ? distSelect.value : 'MAHARASHTRA';
+      const fMeta = FACTOR_META.find(function (f) { return f.key === factorKey; }) || FACTOR_META[0];
+      const fRow = factorSummaryRows.find(function (r) { return r.key === factorKey; });
+      const rho = fRow ? fRow.rho : 0;
 
-      const uMap = distKey === 'MAHARASHTRA' ? T.udiseState : (T.udiseByDist[distKey] || {});
-      const cMap = distKey === 'MAHARASHTRA' ? T.cropsState : (T.cropsByDist[distKey] || {});
-
-      const cropVals = years.map(function (yr) {
-        return cMap[yr] ? cMap[yr][cropMeta.key] : null;
-      });
-      const lossVals = years.map(function (yr) {
-        const r = uMap[yr];
-        return r && !r.dataBreak ? r.overall : null;
-      });
-
-      const scatterPts = T.districtSummaries.map(function (d) {
+      const pts = T.districtSummaries.map(function (d) {
         return {
           district: d.district,
           districtTitle: d.districtTitle,
           region: d.region,
-          x: d.avgCrops4 ? d.avgCrops4[cropMeta.key] : null,
+          x: getFactorValue(d, fMeta.key),
           y: d.avgLoss4
         };
-      }).filter(function (d) { return d.x !== null && d.y !== null; });
+      }).filter(function (p) { return p.x !== null && p.y !== null; });
 
-      const rho = U.spearmanRho(
-        scatterPts.map(function (d) { return d.x; }),
-        scatterPts.map(function (d) { return d.y; })
-      );
-
-      const baseHeadline =
-        cropMeta.label + ' districts: ' + formatRhoLinkLabel(rho) + ' with children lost (ρ = ' + rho.toFixed(2) + ')';
-      const lastC = cropVals[cropVals.length - 1];
-      headlineEl.textContent = distKey !== 'MAHARASHTRA' && lastC !== null
-        ? baseHeadline + ' — ' + distTitle + ' ' + lastC.toFixed(1) + '%'
-        : baseHeadline;
-
-      legendEl.innerHTML = '';
-      legendEl.appendChild(U.htmlEl('span', '', '<span class="swatch" style="background:' + cropMeta.color + '"></span>Top: % area ' + cropMeta.label));
-      legendEl.appendChild(U.htmlEl('span', '', '<span class="swatch" style="background:#D64545"></span>Bottom: Children lost between classes (%)'));
-
-      lineStage.innerHTML = '';
-      const lineSvg = U.svgEl('svg', { role: 'img', 'aria-label': 'Stacked charts: crop area share and children lost between classes' });
-      drawStackedYearCharts(
-        lineSvg,
-        years,
-        {
-          panelTitle: '% of cropped area under ' + cropMeta.label,
-          label: distTitle + ' ' + cropMeta.label + ' %',
-          yLabel: '% area ' + cropMeta.label,
-          color: cropMeta.color,
-          values: cropVals,
-          breakYear: '2021-22',
-          forceZero: true,
-          minSpan: 5,
-          tooltipRows: function (pt) {
-            const r = cMap[pt.year];
-            return [
-              ['% area ' + cropMeta.label, pt.value.toFixed(2) + '%'],
-              ['Total cropped area (ha)', r ? U.formatIndianNumber(Math.round(r.totalArea)) : '—']
-            ];
-          }
-        },
-        {
-          panelTitle: 'Children lost between classes (%)',
-          label: distTitle + ' children lost %',
-          yLabel: 'Children lost (%)',
-          color: '#D64545',
-          values: lossVals,
-          breakYear: '2021-22',
-          showZeroNote: true,
-          minSpan: 3,
-          tooltipRows: function (pt) {
-            const r = uMap[pt.year];
-            return [
-              ['Children lost between classes', pt.value.toFixed(2) + '%'],
-              ['Panel enrolment', r ? U.formatIndianNumber(r.panelEnrolment) : '—']
-            ];
-          }
-        }
-      );
-      lineStage.appendChild(lineSvg);
-
-      captionA.textContent = 'FIG. 15A — ' + distTitle + ': % area ' + cropMeta.label + ' (top) and children lost % (bottom), 2018–23';
-      captionB.textContent =
-        'FIG. 15B — 34 districts: average % area ' + cropMeta.label + ' vs children lost % (2018–23, excl. 2021-22 break; ' +
-        formatRhoCaption(rho) + ')';
+      headlineEl.textContent =
+        fMeta.label + ': ' + formatRhoLinkLabel(rho) + ' with children lost (ρ = ' + rho.toFixed(2) + ')';
 
       scatterStage.innerHTML = '';
-      const scSvg = U.svgEl('svg', { role: 'img', 'aria-label': '34 districts crop share vs children lost scatter' });
-      drawDistrictScatter(scSvg, scatterPts, {
-        xLabel: '% crop area ' + cropMeta.label + ' — avg 2018–23 (excl. 2021-22)',
-        xShortLabel: 'Avg % area ' + cropMeta.label + ' (excl. 2021-22)',
+      const svg = U.svgEl('svg', { role: 'img', 'aria-label': fMeta.label + ' vs children lost scatter plot' });
+      drawDistrictScatter(svg, pts, {
+        xLabel: fMeta.xAxisLabel + ' (excl. 2021-22)',
+        xShortLabel: fMeta.shortLabel,
         yLabel: 'Avg children lost (%)',
         selectedDistrict: distKey
       });
-      scatterStage.appendChild(scSvg);
+      scatterStage.appendChild(svg);
 
-      tableWrap.innerHTML = '';
-      const yrDivWrap = U.htmlEl('div', '');
-      yrDivWrap.appendChild(U.htmlEl('h4', 'table-subhead', distTitle + ': Yearly crop mix vs children lost (2018-19 to 2022-23)'));
-      const yrDiv = U.htmlEl('div', '');
-      const yrRows = years.map(function (yr) {
-        const c = cMap[yr];
-        const u = uMap[yr];
-        const isBrk = yr === '2021-22';
-        return {
-          yearLabel: yr === '2018-19' ? '2018-19*' : (isBrk ? '2021-22 (break)' : yr),
-          totalArea: c ? c.totalArea : null,
-          cropPct: c ? c[cropMeta.key] : null,
-          loss: u ? u.overall : null,
-          isBreak: isBrk
-        };
-      });
-      U.renderTable(yrDiv, [
-        { key: 'yearLabel', label: 'Year' },
-        { key: 'totalArea', label: 'Total crop area (ha)', align: 'right', render: function (r) { return r.totalArea !== null ? U.formatIndianNumber(Math.round(r.totalArea)) : '—'; } },
-        { key: 'cropPct', label: '% area ' + cropMeta.label, align: 'right', render: function (r) { return r.cropPct !== null ? r.cropPct.toFixed(2) + '%' : '—'; } },
-        { key: 'loss', label: 'Children lost between classes (%)', align: 'right', render: function (r) { return r.loss !== null ? r.loss.toFixed(2) + '%' + (r.isBreak ? ' (break)' : '') : '—'; } }
-      ], yrRows);
-      yrDivWrap.appendChild(yrDiv);
-      tableWrap.appendChild(yrDivWrap);
+      captionEl.textContent =
+        'FIG. 13 — 34 districts: ' + fMeta.label + ' vs children lost % (2018–23, excl. 2021-22 break; ' +
+        formatRhoCaption(rho) + ')';
+      if (sourceEl) {
+        sourceEl.textContent = factorKey === 'mgnrega'
+          ? 'Source: MGNREGA_District_Year.csv + UDISE_District_Year_v2.csv · n = 34 districts'
+          : 'Source: Crops_District_Year.csv + UDISE_District_Year_v2.csv · n = 34 districts';
+      }
 
-      const distWrap = U.htmlEl('div', '');
-      distWrap.style.marginTop = '18px';
-      distWrap.appendChild(U.htmlEl('h4', 'table-subhead', '34 districts: 2018–23 averages (excluding 2021-22 break)'));
-      const distDiv = U.htmlEl('div', '');
-      U.renderTable(distDiv, [
+      renderFactorSummaryTable(factorKey);
+
+      U.renderTable(tableWrap, [
         { key: 'districtTitle', label: 'District' },
         { key: 'region', label: 'Region' },
-        { key: 'x', label: 'Avg % area ' + cropMeta.label, align: 'right', render: function (r) { return r.x.toFixed(2) + '%'; } },
-        { key: 'y', label: 'Avg children lost (%)', align: 'right', render: function (r) { return r.y.toFixed(2) + '%'; } }
-      ], scatterPts.slice().sort(function (a, b) { return b.x - a.x; }));
-      distWrap.appendChild(distDiv);
-      tableWrap.appendChild(distWrap);
+        { key: 'x', label: fMeta.label + ' %', align: 'right', render: function (r) { return r.x.toFixed(1) + '%'; } },
+        { key: 'y', label: 'Avg children lost (%)', align: 'right', render: function (r) { return r.y.toFixed(1) + '%'; } }
+      ], pts.slice().sort(function (a, b) { return b.x - a.x; }));
     }
 
-    if (selectEl) selectEl.addEventListener('change', draw);
-    if (cropSelect) cropSelect.addEventListener('change', draw);
+    if (factorSelect) factorSelect.addEventListener('change', draw);
+    if (distSelect) distSelect.addEventListener('change', draw);
     draw();
   }
 
@@ -1739,8 +1339,6 @@
     renderSection11(store);
     renderSection12(store);
     renderSection13(store);
-    renderSection14(store);
-    renderSection15(store);
   }
 
   global.FolioTrends = {

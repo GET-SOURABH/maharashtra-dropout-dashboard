@@ -2107,11 +2107,56 @@ code {
   }
 }
 
-/* Sections 11–15 Yearly Trend Panels */
+/* Sections 11–13 Yearly Trend Panels */
 .trend-subpanel {
   margin-top: 22px;
   padding-top: 18px;
   border-top: 1px solid var(--hairline);
+}
+
+.trend-toggle-cluster {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 10px;
+}
+
+.trend-table-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 12px;
+  background: var(--surface-alt);
+  border-bottom: 1px solid var(--hairline);
+}
+
+.trend-factor-summary {
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 1px solid var(--hairline);
+}
+
+.trend-summary-table-host {
+  border: 1px solid var(--hairline);
+  background: var(--surface);
+  overflow-x: auto;
+}
+
+.trend-summary-table-host tr.is-selected-factor td {
+  background: rgba(91, 75, 224, 0.08);
+  font-weight: 600;
+}
+
+.trend-summary-table-host tr.is-selected-factor td:first-child {
+  border-left: 3px solid var(--accent);
+}
+
+.trend-secc-compare {
+  margin: 10px 0 0;
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--ink);
 }
 
 .fig-actions {
