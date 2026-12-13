@@ -15,6 +15,9 @@
     { key: 'weights', file: 'data/SECC_Weights.csv', required: false },
     { key: 'udiseDistrict', file: 'data/UDISE_District_Year_v2.csv', required: false },
     { key: 'udiseTier', file: 'data/UDISE_Tier_Year_v2.csv', required: false },
+    { key: 'udiseClass10', file: 'data/UDISE_Tier_Class10_Estimate.csv', required: false },
+    { key: 'udiseDistrictClass10', file: 'data/UDISE_District_Class10_Estimate.csv', required: false },
+    { key: 'udiseDistrictClass10All', file: 'data/UDISE_District_Class10_All.csv', required: false },
     { key: 'mgnregaYear', file: 'data/MGNREGA_District_Year.csv', required: false },
     { key: 'cropsYear', file: 'data/Crops_District_Year.csv', required: false }
   ];
@@ -1149,6 +1152,22 @@
         udiseState: udiseState,
         udiseByDist: udiseByDist,
         udiseTiers: udiseTiers,
+        class10Estimates: parsed.udiseClass10 ? parsed.udiseClass10.rows.map(function (r) {
+          return { year: r.year.trim(), High: numOrNull(r.High), Medium: numOrNull(r.Medium), Low: numOrNull(r.Low) };
+        }) : null,
+        districtClass10Estimates: parsed.udiseDistrictClass10 ? parsed.udiseDistrictClass10.rows.map(function (r) {
+          const values = {};
+          LOSS_YEARS.filter(function (year) { return year !== '2021-22'; }).forEach(function (year) {
+            values[year] = r[year] === 'None*' ? 'None*' : numOrNull(r[year]);
+          });
+          return {
+            district: canonDistKey(r.district), districtTitle: U.toTitleCase(r.district),
+            values: values, average: numOrNull(r.average), rank: numOrNull(r.rank)
+          };
+        }) : null,
+        districtClass10All: parsed.udiseDistrictClass10All ? parsed.udiseDistrictClass10All.rows.map(function (r) {
+          return { district: canonDistKey(r.district), year: r.year.trim(), missing: numOrNull(r.children_missing_class10_pct) };
+        }) : null,
         mgnregaState: mgnregaState,
         mgnregaByDist: mgnregaByDist,
         cropsState: cropsState,

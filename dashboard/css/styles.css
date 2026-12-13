@@ -2108,6 +2108,49 @@ code {
 }
 
 /* Sections 11–13 Yearly Trend Panels */
+#trend12-simple-rank-panel,
+#trend12-detailed-rank-panel {
+  grid-column: 1 / -1;
+  min-width: 0;
+  margin-top: 0;
+}
+
+.trend12-district-years-table {
+  min-width: 1000px;
+}
+
+.trend12-district-years-table th,
+.trend12-district-years-table td {
+  padding: 8px;
+}
+
+.trend12-district-years-table thead th {
+  text-transform: none;
+  letter-spacing: normal;
+}
+
+.trend12-simple-table {
+  table-layout: fixed;
+}
+
+.trend12-simple-table th,
+.trend12-simple-table td {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  vertical-align: top;
+  padding: 8px 6px;
+}
+
+.trend12-simple-table thead th {
+  text-transform: none;
+  letter-spacing: normal;
+}
+
+.trend12-simple-table th:first-child,
+.trend12-simple-table td:first-child {
+  width: 24%;
+}
+
 .trend-subpanel {
   margin-top: 22px;
   padding-top: 18px;

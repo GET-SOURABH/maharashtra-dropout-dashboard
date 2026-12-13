@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Maharashtra — School Dropout Vulnerability Assessment</title>
-  <link rel="stylesheet" href="css/styles.css?v=20261213f">
+  <link rel="stylesheet" href="css/styles.css?v=20261213i">
 </head>
 <body>
   <!-- Sticky Top Bar -->
@@ -838,24 +838,46 @@
       <div class="sec-eyebrow">12 — DID SECC 2011 PREDICT IT?</div>
       <div class="sec-grid">
         <div class="sec-text">
-          <h2 class="sec-title" id="trend12-headline">High-vulnerability GPs lose 5.7% of children a year; Low ones gain 0.8%</h2>
-          <p class="trend-how-read">
+          <h2 class="sec-title" id="trend12-headline">High-vulnerability GPs have the largest estimated loss by Class 10</h2>
+          <p class="trend-how-read" id="trend12-how-read">
             <strong>How to read:</strong> Top chart tracks annual children lost (%) by each GP's 2011 SECC tier; bottom chart compares district SECC vs UDISE ranks.
           </p>
           <p class="trend-link-note">A link, not a cause.</p>
         </div>
         <div class="sec-visual">
-          <div class="trend-controls-row">
+          <div class="panel-header">
+            <div class="toggle-group" id="trend12-view-toggle" role="group" aria-label="Section 12 view">
+              <button type="button" class="toggle-btn is-active" data-value="simple" aria-pressed="true">Simple view</button>
+              <button type="button" class="toggle-btn" data-value="detailed" aria-pressed="false">Detailed view</button>
+            </div>
+          </div>
+          <div class="trend-controls-row" id="trend12-district-controls" style="display:none;" hidden>
+            <div id="trend12-detailed-legend" hidden>
             <div class="legend-inline">
               <span><span class="swatch" style="background:var(--tier-top)"></span>High vulnerability GPs</span>
               <span><span class="swatch" style="background:var(--tier-mid)"></span>Medium vulnerability GPs</span>
               <span><span class="swatch" style="background:var(--tier-low)"></span>Low vulnerability GPs</span>
+            </div>
             </div>
             <label class="select-wrap">
               District:
               <select id="trend12-district-select" aria-label="Select district to highlight on SECC vs UDISE slope"></select>
             </label>
           </div>
+          <div id="trend12-simple-view">
+            <p class="muted-note">Maharashtra (statewide).</p>
+            <aside class="trend-notes-wrap" aria-labelledby="trend12-estimate-title" style="margin-bottom:12px; border-left:3px solid var(--accent); background:var(--surface-alt);">
+              <h4 class="panel-title" id="trend12-estimate-title">2011 estimate (all of Classes 1-10, not one year)</h4>
+              <p class="trend-secc-compare" id="trend12-simple-2011-estimate"></p>
+            </aside>
+            <div class="trend-subpanel">
+              <h3 class="panel-title">Estimated children missing by Class 10, out of 100</h3>
+              <div class="table-scroll" id="trend12-simple-class10-table" style="margin-top:10px;"></div>
+              <p class="muted-note">Rough estimate from UDISE+. Not the same children followed over time, and the method differs from the 2011 estimate.</p>
+              <p class="muted-note">*More children in Class 10 than in Class 1.</p>
+            </div>
+          </div>
+          <div id="trend12-detailed-view" hidden>
           <div class="chart-stage" id="trend12-lines-stage"></div>
           <div class="fig-footer">
             <div class="fig-meta">
@@ -867,6 +889,12 @@
             </div>
           </div>
           <div class="trend-notes-wrap" id="trend12-notes-wrap" hidden></div>
+
+          <div class="trend-subpanel">
+            <h3 class="panel-title">Lost between one class and the next, in one year</h3>
+            <p class="muted-note">Maharashtra (statewide). Children lost out of 100 each year.</p>
+            <div class="table-scroll" id="trend12-simple-tier-table"></div>
+          </div>
 
           <div class="trend-subpanel">
             <div class="panel-header">
@@ -882,6 +910,20 @@
             </div>
             <div class="data-table-wrap" id="trend12-table-wrap" hidden></div>
           </div>
+          </div>
+        </div>
+        <div class="trend-subpanel" id="trend12-simple-rank-panel">
+          <h3 class="panel-title" id="trend12-simple-rank-title"></h3>
+          <p class="muted-note">Estimated children missing by Class 10, out of 100. Rough estimate from UDISE+. 2021-22 excluded.</p>
+          <div class="table-scroll" id="trend12-simple-rank-table" tabindex="0" aria-label="Estimated children missing by Class 10 by district"></div>
+          <p class="muted-note">*More children in Class 10 than in Class 1. Average is a simple average of six years.</p>
+          <p class="muted-note">Methods differ from 2011, so compare the order. A link, not a cause.</p>
+        </div>
+        <div class="trend-subpanel" id="trend12-detailed-rank-panel" hidden>
+          <h3 class="panel-title" id="trend12-detailed-rank-title"></h3>
+          <p class="muted-note">Year columns: children lost in one year, %. 2021-22 is excluded because records are not comparable.</p>
+          <div class="table-scroll" id="trend12-detailed-rank-table" tabindex="0" aria-label="Yearly children lost by district"></div>
+          <p class="muted-note">For district ranks, compare the order, not the size: 2011 covers Classes 1-10 in total, records show one year. A link, not a cause.</p>
         </div>
       </div>
     </section>
@@ -891,13 +933,19 @@
       <div class="sec-eyebrow">13 — DOES ANYTHING ELSE EXPLAIN IT?</div>
       <div class="sec-grid">
         <div class="sec-text">
-          <h2 class="sec-title" id="trend13-headline">MGNREGA work: very weak link with children lost (ρ = 0.16)</h2>
-          <p class="trend-how-read">
+          <h2 class="sec-title" id="trend13-headline">MGNREGA work: very weak link with children missing by Class 10 (ρ = 0.13)</h2>
+          <p class="trend-how-read" id="trend13-how-read">
             <strong>How to read:</strong> Each dot is a district showing 2018–23 average factor share vs average children lost (%) excluding the 2021-22 break.
           </p>
           <p class="trend-link-note">A link, not a cause.</p>
         </div>
         <div class="sec-visual">
+          <div class="panel-header">
+            <div class="toggle-group" id="trend13-view-toggle" role="group" aria-label="Section 13 view">
+              <button type="button" class="toggle-btn is-active" data-value="simple" aria-pressed="true">Simple view</button>
+              <button type="button" class="toggle-btn" data-value="detailed" aria-pressed="false">Detailed view</button>
+            </div>
+          </div>
           <div class="trend-controls-row">
             <label class="select-wrap">
               Factor:
@@ -1049,12 +1097,12 @@
   <script defer src="data/data.js?v=20261210f"></script>
   <script defer src="data/factors.js?v=20261210f"></script>
   <script defer src="js/utils.js?v=20261213f"></script>
-  <script defer src="js/data.js?v=20261213g"></script>
+  <script defer src="js/data.js?v=20261213j"></script>
   <script defer src="js/gp-panel.js?v=20261212f"></script>
   <script defer src="js/charts-geo.js?v=20261213b"></script>
   <script defer src="js/charts-overview.js?v=20261212i"></script>
   <script defer src="js/charts-deep.js?v=20261213i"></script>
-  <script defer src="js/charts-trends.js?v=20261213i"></script>
+  <script defer src="js/charts-trends.js?v=20261213r"></script>
   <script defer src="js/app.js?v=20261213f"></script>
 </body>
 </html>

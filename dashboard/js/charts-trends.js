@@ -210,7 +210,7 @@
     }
   }
 
-  function drawZeroLine(svg, padL, W, padR, yTop, plotH, yScale, zeroRange) {
+  function drawZeroLine(svg, padL, W, padR, yTop, plotH, yScale, zeroRange, zeroNote) {
     if (!(zeroRange.min <= 0 && zeroRange.max >= 0)) return;
     const yZero = yScale(0);
     svg.appendChild(U.svgEl('line', {
@@ -223,6 +223,7 @@
       'stroke-dasharray': '5,4',
       'stroke-opacity': '0.72'
     }));
+    if (zeroNote === false) return;
     const roomBelow = (yTop + plotH) - yZero;
     const labelY = roomBelow >= 13 ? yZero + 11 : yZero - 5;
     svg.appendChild(U.svgEl('text', {
@@ -233,7 +234,7 @@
       'font-weight': '600',
       'text-anchor': 'end',
       class: 'mono'
-    }, 'below 0 = more children joined than left'));
+    }, zeroNote || 'below 0 = more children joined than left'));
   }
 
   function drawYearTicks(svg, years, xScale, yBottom, mark2018) {
@@ -460,15 +461,15 @@
       }));
       svg.appendChild(U.svgEl('text', {
         x: padL - 8, y: y + 3.5, fill: 'var(--muted)', 'font-size': '10', 'text-anchor': 'end', class: 'mono'
-      }, t.toFixed(1) + '%'));
+      }, options.yFormat ? options.yFormat(t) : t.toFixed(1) + '%'));
     });
 
     if (by.ticks.some(function (t) { return Math.abs(t) < 1e-6; })) {
       svg.appendChild(U.svgEl('text', {
         x: padL - 8, y: yScale(0) + 3.5, fill: 'var(--ink)', 'font-size': '10', 'font-weight': '600', 'text-anchor': 'end', class: 'mono'
-      }, '0.0%'));
+      }, options.yFormat ? options.yFormat(0) : '0.0%'));
     }
-    drawZeroLine(svg, padL, W, padR, padT, plotH, yScale, by);
+    drawZeroLine(svg, padL, W, padR, padT, plotH, yScale, by, options.zeroNote);
 
     bx.ticks.forEach(function (t) {
       const x = xScale(t);
@@ -536,7 +537,7 @@
           title: d.districtTitle + ' (' + d.region + ')',
           rows: [
             [options.xShortLabel || options.xLabel, d.x.toFixed(1) + '%'],
-            ['Children lost between classes (%)', d.y.toFixed(1) + '%']
+            [options.yTooltipLabel || 'Children lost between classes (%)', options.yFormat ? options.yFormat(d.y) : d.y.toFixed(1) + '%']
           ]
         };
       });
@@ -1105,7 +1106,9 @@
   function renderSection12(store) {
     const T = store.trends;
     if (!T || !T.hasUdiseTier || !T.hasUdiseDistrict) {
-      U.renderSectionError('trend12-lines-stage', 'UDISE tier dataset unavailable', store.errors.udiseTier || 'UDISE_Tier_Year_v2.csv failed to load.');
+      ['trend12-simple-view', 'trend12-lines-stage'].forEach(function (id) {
+        U.renderSectionError(id, 'UDISE tier dataset unavailable', store.errors.udiseTier || 'UDISE_Tier_Year_v2.csv failed to load.');
+      });
       return;
     }
 
@@ -1117,6 +1120,38 @@
     const captionA = document.getElementById('trend12a-caption');
     const captionB = document.getElementById('trend12b-caption');
     const tableWrap = document.getElementById('trend12-table-wrap');
+    const simpleView = document.getElementById('trend12-simple-view');
+    const simpleRankPanel = document.getElementById('trend12-simple-rank-panel');
+    const detailedRankPanel = document.getElementById('trend12-detailed-rank-panel');
+    const detailedView = document.getElementById('trend12-detailed-view');
+    const detailedLegend = document.getElementById('trend12-detailed-legend');
+    const districtControls = document.getElementById('trend12-district-controls');
+    const howReadEl = document.getElementById('trend12-how-read');
+    const detailedHowRead = howReadEl.innerHTML;
+    let activeView = 'simple';
+
+    function setView(view) {
+      activeView = view;
+      const isSimple = view === 'simple';
+      simpleView.hidden = !isSimple;
+      simpleRankPanel.hidden = !isSimple;
+      detailedRankPanel.hidden = isSimple;
+      detailedView.hidden = isSimple;
+      detailedLegend.hidden = isSimple;
+      districtControls.hidden = isSimple;
+      districtControls.style.display = isSimple ? 'none' : '';
+      howReadEl.innerHTML = isSimple
+        ? '<strong>How to read:</strong> Compare the 2011 estimates with children estimated missing by Class 10. The district table compares 2011 and recent-record ranks.'
+        : detailedHowRead;
+    }
+    U.initToggleGroup('trend12-view-toggle', function (btn) {
+      setView(btn.getAttribute('data-value'));
+      drawSlopeAndHeadline();
+      document.querySelectorAll('#trend12-view-toggle .toggle-btn').forEach(function (button) {
+        button.setAttribute('aria-pressed', String(button === btn));
+      });
+    });
+    setView('simple');
 
     populateDistrictSelect(selectEl, store);
     const years = T.lossYears;
@@ -1142,6 +1177,130 @@
     const highAvg = avgTierLoss('High');
     const midAvg = avgTierLoss('Medium');
     const lowAvg = avgTierLoss('Low');
+    // Match the existing headline's enrolment-weighted, non-break yearly averages.
+    // Tier records are statewide; keep Table A statewide for every district selection.
+    const tierEstimates = U.TIER_ORDER.map(function (tier) {
+      const totals = (store.rankedGPs || []).filter(function (gp) {
+        return gp.priorityLevel === tier;
+      }).reduce(function (sum, gp) {
+        sum.atRisk += gp.childrenAtRisk;
+        sum.children += gp.children6_15;
+        return sum;
+      }, { atRisk: 0, children: 0 });
+      return {
+        level: U.tierShortLabel(tier),
+        risk2011: totals.children > 0 ? 100 * totals.atRisk / totals.children : null
+      };
+    });
+    document.getElementById('trend12-simple-2011-estimate').textContent =
+      tierEstimates.map(function (tier) {
+        return tier.level + ' ' + (tier.risk2011 === null ? '—' : tier.risk2011.toFixed(1));
+      }).join(', ');
+
+    const simpleTierRows = years.map(function (year) {
+      const row = { year: year === '2020-21' ? year + ' (COVID)' : year, isBreak: year === '2021-22' };
+      ['High', 'Medium', 'Low'].forEach(function (tier) {
+        const record = T.udiseTiers[tier][year];
+        row[tier] = record && !record.dataBreak ? record.overall : null;
+      });
+      return row;
+    });
+    simpleTierRows.push({ year: 'Average', High: highAvg, Medium: midAvg, Low: lowAvg, isBreak: false });
+    function renderTierYearValue(tier) {
+      return function (row, td) {
+        if (row.isBreak) {
+          if (tier === 'High') {
+            td.colSpan = 3;
+            return 'Not comparable';
+          }
+          td.hidden = true;
+          return '';
+        }
+        const value = row[tier];
+        return value === null ? '—' : (value < 0 ? Math.abs(value).toFixed(1) + ' gained' : value.toFixed(1));
+      };
+    }
+    U.renderTable(document.getElementById('trend12-simple-tier-table'), [
+      { key: 'year', label: 'Year', sortable: false },
+      { key: 'High', label: 'High', sortable: false, render: renderTierYearValue('High') },
+      { key: 'Medium', label: 'Medium', sortable: false, render: renderTierYearValue('Medium') },
+      { key: 'Low', label: 'Low', sortable: false, render: renderTierYearValue('Low') }
+    ], simpleTierRows, { tableClass: 'trend12-simple-table' });
+
+    if (T.class10Estimates) {
+      const class10ByYear = {};
+      T.class10Estimates.forEach(function (row) { class10ByYear[row.year] = row; });
+      const baselineRow = { year: '2011 (SECC estimate)', is2011: true, isBreak: false };
+      tierEstimates.forEach(function (tier) { baselineRow[tier.level] = tier.risk2011; });
+      const class10Rows = [baselineRow].concat(years.map(function (year) {
+        const record = class10ByYear[year];
+        return {
+          year: year === '2020-21' ? year + ' (COVID)' : year,
+          isBreak: year === '2021-22',
+          High: record ? record.High : null,
+          Medium: record ? record.Medium : null,
+          Low: record ? record.Low : null
+        };
+      }));
+      function renderClass10Value(tier) {
+        return function (row, td) {
+          if (row.isBreak) {
+            if (tier === 'High') {
+              td.colSpan = 3;
+              return 'Not comparable';
+            }
+            td.hidden = true;
+            return '';
+          }
+          const value = row[tier];
+          return value === null ? '—' : (value < 0 ? 'None*' : (row.is2011 ? value.toFixed(1) : String(value)));
+        };
+      }
+      U.renderTable(document.getElementById('trend12-simple-class10-table'), [
+        { key: 'year', label: 'Year', sortable: false },
+        { key: 'High', label: 'High', sortable: false, render: renderClass10Value('High') },
+        { key: 'Medium', label: 'Medium', sortable: false, render: renderClass10Value('Medium') },
+        { key: 'Low', label: 'Low', sortable: false, render: renderClass10Value('Low') }
+      ], class10Rows, { tableClass: 'trend12-simple-table' });
+    } else {
+      U.renderSectionError('trend12-simple-class10-table', 'Class 10 estimates unavailable', store.errors.udiseClass10 || 'UDISE_Tier_Class10_Estimate.csv failed to load.');
+    }
+
+    if (T.districtClass10Estimates) {
+      const class10DistrictRows = T.districtClass10Estimates.map(function (record) {
+        const secc = T.districtSummaries.find(function (d) { return d.district === record.district; });
+        return Object.assign({}, record, {
+          seccRiskRate: secc ? secc.seccRiskRate : null,
+          seccRank: secc ? secc.seccRank : null
+        });
+      });
+      const class10TopTen = class10DistrictRows.filter(function (d) { return d.seccRank !== null && d.seccRank <= 10; });
+      const class10StillTopTen = class10TopTen.filter(function (d) { return d.rank !== null && d.rank <= 10; }).length;
+      document.getElementById('trend12-simple-rank-title').textContent =
+        class10StillTopTen + ' of the ' + class10TopTen.length + ' highest-risk districts from 2011 are still in the top 10';
+      const class10DistrictColumns = [
+        { key: 'districtTitle', label: 'District', sortable: false },
+        { key: 'seccRiskRate', label: '2011 risk (rank)', sortable: false, render: function (r) { return r.seccRiskRate === null ? '—' : r.seccRiskRate.toFixed(1) + '% (#' + r.seccRank + ')'; } }
+      ].concat(years.filter(function (year) { return year !== '2021-22'; }).map(function (year) {
+        return {
+          key: year, label: year === '2020-21' ? year + ' (COVID)' : year, sortable: false,
+          render: function (r) {
+            const value = r.values[year];
+            return value === null ? '—' : (value === 'None*' || value < 0 ? 'None*' : String(value));
+          }
+        };
+      }), [
+        { key: 'average', label: 'Average (rank)', sortable: false, render: function (r) { return r.average === null ? '—' : r.average + ' (#' + r.rank + ')'; } }
+      ]);
+      U.renderTable(document.getElementById('trend12-simple-rank-table'), class10DistrictColumns, class10DistrictRows, { tableClass: 'trend12-district-years-table' });
+    } else {
+      U.renderSectionError('trend12-simple-rank-table', 'District Class 10 estimates unavailable', store.errors.udiseDistrictClass10 || 'UDISE_District_Class10_Estimate.csv failed to load.');
+    }
+
+    const topTen = T.districtSummaries.filter(function (d) { return d.seccRank <= 10; });
+    const stillTopTen = topTen.filter(function (d) { return d.udiseRank <= 10; }).length;
+    document.getElementById('trend12-detailed-rank-title').textContent =
+      stillTopTen + ' of the ' + topTen.length + ' highest-risk districts from 2011 are still in the top 10';
     const rankRho = U.spearmanRho(
       T.districtSummaries.map(function (d) { return d.seccRiskRate; }),
       T.districtSummaries.map(function (d) { return d.avgLoss6; })
@@ -1220,15 +1379,39 @@
     function drawSlopeAndHeadline() {
       const selDist = selectEl ? selectEl.value : 'MAHARASHTRA';
       const selObj = T.districtSummaries.find(function (d) { return d.district === selDist; });
+      const simpleRankRows = T.districtSummaries.filter(function (d) {
+        return d.seccRank <= 10 || d.district === selDist;
+      }).sort(function (a, b) { return a.seccRank - b.seccRank; });
+      function formatDistrictLoss(value) {
+        return value === null || value === undefined ? '—' : (value < 0 ? Math.abs(value).toFixed(1) + '% gained' : value.toFixed(1) + '%');
+      }
+      const rankColumns = [
+        { key: 'districtTitle', label: 'District', sortable: false },
+        { key: 'seccRiskRate', label: '2011 risk (rank)', sortable: false, render: function (r) { return r.seccRiskRate.toFixed(1) + '% (#' + r.seccRank + ')'; } }
+      ].concat(years.filter(function (year) { return year !== '2021-22'; }).map(function (year) {
+        return {
+          key: year,
+          label: year === '2020-21' ? year + ' (COVID)' : year,
+          sortable: false,
+          render: function (r) {
+            const record = T.udiseByDist[r.district] && T.udiseByDist[r.district][year];
+            return formatDistrictLoss(record && !record.dataBreak ? record.overall : null);
+          }
+        };
+      }), [
+        { key: 'avgLoss6', label: 'Average (rank)', sortable: false, render: function (r) { return r.avgLoss6 === null ? '—' : formatDistrictLoss(r.avgLoss6) + ' (#' + r.udiseRank + ')'; } }
+      ]);
+      U.renderTable(document.getElementById('trend12-detailed-rank-table'), rankColumns, simpleRankRows, { tableClass: 'trend12-district-years-table' });
 
       const lowPart = lowAvg < 0
         ? 'Low ones gain ' + Math.abs(lowAvg).toFixed(1) + '%'
         : 'Low ones lose ' + lowAvg.toFixed(1) + '%';
       const baseHeadline =
         'High-vulnerability GPs lose ' + highAvg.toFixed(1) + '% of children a year; ' + lowPart;
-      headlineEl.textContent = selObj
-        ? baseHeadline + ' (' + selObj.districtTitle + ': #' + selObj.seccRank + ' SECC, #' + selObj.udiseRank + ' UDISE)'
+      const viewHeadline = activeView === 'simple'
+        ? 'High-vulnerability GPs have the largest estimated loss by Class 10'
         : baseHeadline;
+      headlineEl.textContent = viewHeadline;
 
       // Slope chart (34 districts): label ONLY top 5 and bottom 5 SECC districts + selected district; others = thin grey lines without labels
       const W = 640;
@@ -1432,14 +1615,34 @@
     const notesWrap = document.getElementById('trend13-notes-wrap');
     const summaryWrap = document.getElementById('trend13-summary-wrap');
     const tableWrap = document.getElementById('trend13-table-wrap');
+    const howReadEl = document.getElementById('trend13-how-read');
+    const detailedHowRead = howReadEl.innerHTML;
+    const estimateLabel = 'children missing by Class 10, out of 100 (estimate)';
+    let activeView = 'simple';
+
+    // Use an unweighted average of the four comparison years, with no rounding.
+    // Keep the existing district summaries intact for the one-year Detailed view.
+    const class10ByDistrict = {};
+    (T.districtClass10All || []).forEach(function (row) {
+      if (!class10ByDistrict[row.district]) class10ByDistrict[row.district] = {};
+      class10ByDistrict[row.district][row.year] = row.missing;
+    });
+    const class10Averages = {};
+    T.districtSummaries.forEach(function (d) {
+      const byYear = class10ByDistrict[d.district] || {};
+      const values = T.corrYears.map(function (year) { return byYear[year]; });
+      class10Averages[d.district] = values.every(function (v) { return Number.isFinite(v); })
+        ? values.reduce(function (sum, v) { return sum + v; }, 0) / values.length
+        : null;
+    });
 
     populateDistrictSelect(distSelect, store, 'None highlighted');
 
-    renderCollapsibleNotes(notesWrap, [
+    const factorNotes = [
       { title: 'Why 2018–23 excludes 2021-22', body: 'Averages use 2018-19, 2019-20, 2020-21, and 2022-23 so every comparison avoids the break year when UDISE removed duplicate records.' },
       { title: 'How MGNREGA and crops are measured', body: 'MGNREGA divides yearly households given work by rural households in the 2011 SECC count; crop shares equal % of district cropped area.' },
       { title: 'Shared notes', body: 'See notes in section 11.' }
-    ]);
+    ];
 
     // Region legend
     if (legendEl) {
@@ -1455,32 +1658,39 @@
     }
 
     // Compute all 6 factors Spearman rho + SECC benchmark
-    const factorSummaryRows = FACTOR_META.map(function (fm) {
-      const pts = T.districtSummaries.map(function (d) {
-        return { x: getFactorValue(d, fm.key), y: d.avgLoss4 };
-      }).filter(function (p) { return p.x !== null && p.y !== null; });
-      const rho = U.spearmanRho(
-        pts.map(function (p) { return p.x; }),
-        pts.map(function (p) { return p.y; })
-      );
-      return {
-        key: fm.key,
-        factor: fm.label,
-        rho: rho,
-        absRho: Math.abs(rho),
-        strength: formatStrengthCell(rho)
-      };
-    }).sort(function (a, b) { return b.absRho - a.absRho; });
+    let factorSummaryRows = [];
+    let seccRho = 0;
+    function updateAnalysis() {
+      const isSimple = activeView === 'simple';
+      factorSummaryRows = FACTOR_META.map(function (fm) {
+        const pts = T.districtSummaries.map(function (d) {
+          return { x: getFactorValue(d, fm.key), y: isSimple ? class10Averages[d.district] : d.avgLoss4 };
+        }).filter(function (p) { return p.x !== null && p.y !== null; });
+        const rho = U.spearmanRho(
+          pts.map(function (p) { return p.x; }),
+          pts.map(function (p) { return p.y; })
+        );
+        return {
+          key: fm.key,
+          factor: fm.label,
+          rho: rho,
+          absRho: Math.abs(rho),
+          strength: formatStrengthCell(rho)
+        };
+      }).sort(function (a, b) { return b.absRho - a.absRho; });
 
-    const seccRho = U.spearmanRho(
-      T.districtSummaries.map(function (d) { return d.seccRiskRate; }),
-      T.districtSummaries.map(function (d) { return d.avgLoss6; })
-    );
+      seccRho = U.spearmanRho(
+        T.districtSummaries.map(function (d) { return d.seccRiskRate; }),
+        T.districtSummaries.map(function (d) { return isSimple ? class10Averages[d.district] : d.avgLoss6; })
+      );
+    }
 
     function renderFactorSummaryTable(activeKey) {
       if (!summaryWrap) return;
       summaryWrap.innerHTML = '';
-      summaryWrap.appendChild(U.htmlEl('h4', 'table-subhead', 'All 6 factors compared with UDISE children lost (34 districts, 2018–23 excl. 2021-22)'));
+      summaryWrap.appendChild(U.htmlEl('h4', 'table-subhead', activeView === 'simple'
+        ? 'All 6 factors compared with ' + estimateLabel + ' (34 districts, 2018–23 excl. 2021-22)'
+        : 'All 6 factors compared with UDISE children lost (34 districts, 2018–23 excl. 2021-22)'));
       const tblHost = U.htmlEl('div', 'trend-summary-table-host');
       U.renderTable(tblHost, [
         { key: 'factor', label: 'Factor' },
@@ -1513,6 +1723,21 @@
     }
 
     function draw() {
+      const isSimple = activeView === 'simple';
+      howReadEl.innerHTML = isSimple
+        ? '<strong>How to read:</strong> Each dot is a district: average factor share vs children missing by Class 10, out of 100 (estimate). Both average 2018-19, 2019-20, 2020-21 and 2022-23.'
+        : detailedHowRead;
+      renderCollapsibleNotes(notesWrap, isSimple ? factorNotes.concat([
+        { title: 'Class 10 estimate', body: 'Rural schools present in both years. Multiply the nine next-class/current-class ratios within each district; the estimate is 100 × (1 − product). Not the same children followed over time.' }
+      ]) : factorNotes);
+      if (isSimple && T.districtSummaries.some(function (d) { return class10Averages[d.district] === null; })) {
+        headlineEl.textContent = 'Children missing by Class 10, out of 100 (estimate): data unavailable';
+        ['trend13-scatter-stage', 'trend13-summary-wrap', 'trend13-table-wrap'].forEach(function (id) {
+          U.renderSectionError(id, 'Class 10 estimates unavailable', store.errors.udiseDistrictClass10All || 'All four comparison years are required for each district.');
+        });
+        return;
+      }
+      updateAnalysis();
       const factorKey = factorSelect ? factorSelect.value : 'mgnrega';
       const distKey = distSelect ? distSelect.value : 'MAHARASHTRA';
       const fMeta = FACTOR_META.find(function (f) { return f.key === factorKey; }) || FACTOR_META[0];
@@ -1525,42 +1750,67 @@
           districtTitle: d.districtTitle,
           region: d.region,
           x: getFactorValue(d, fMeta.key),
-          y: d.avgLoss4
+          y: isSimple ? class10Averages[d.district] : d.avgLoss4
         };
       }).filter(function (p) { return p.x !== null && p.y !== null; });
 
       headlineEl.textContent =
-        fMeta.label + ': ' + formatRhoLinkLabel(rho) + ' with children lost (ρ = ' + rho.toFixed(2) + ')';
+        fMeta.label + ': ' + formatRhoLinkLabel(rho) + ' with ' + (isSimple ? 'children missing by Class 10' : 'children lost') + ' (ρ = ' + rho.toFixed(2) + ')';
+      if (factorSelect) factorSelect.setAttribute('aria-label', isSimple ? 'Select factor to compare against ' + estimateLabel : 'Select factor to compare against children lost');
 
       scatterStage.innerHTML = '';
-      const svg = U.svgEl('svg', { role: 'img', 'aria-label': fMeta.label + ' vs children lost scatter plot' });
+      const svg = U.svgEl('svg', { role: 'img', 'aria-label': fMeta.label + ' vs ' + (isSimple ? estimateLabel : 'children lost') + ' scatter plot' });
       drawDistrictScatter(svg, pts, {
         xLabel: fMeta.xAxisLabel + ' (excl. 2021-22)',
         xShortLabel: fMeta.shortLabel,
-        yLabel: 'Avg children lost (%)',
+        yLabel: isSimple ? estimateLabel : 'Avg children lost (%)',
+        yFormat: isSimple ? function (v) { return v.toFixed(1); } : null,
+        yTooltipLabel: isSimple ? estimateLabel : null,
+        zeroNote: isSimple ? false : null,
         selectedDistrict: distKey
       });
       scatterStage.appendChild(svg);
+      if (isSimple) {
+        const zeroNote = U.htmlEl('p', 'muted-note', 'more children in Class 10 than Class 1');
+        zeroNote.style.margin = '8px 0 0';
+        scatterStage.appendChild(zeroNote);
+      }
 
       captionEl.textContent =
-        'FIG. 13 — 34 districts: ' + fMeta.label + ' vs children lost % (2018–23, excl. 2021-22 break; ' +
+        'FIG. 13 — 34 districts: ' + fMeta.label + ' vs ' + (isSimple ? estimateLabel : 'children lost %') + ' (2018–23, excl. 2021-22 break; ' +
         formatRhoCaption(rho) + ')';
       if (sourceEl) {
-        sourceEl.textContent = factorKey === 'mgnrega'
+        sourceEl.textContent = isSimple
+          ? 'Source: ' + (factorKey === 'mgnrega' ? 'MGNREGA_District_Year.csv' : 'Crops_District_Year.csv') + ' + UDISE_District_Class10_All.csv · ' + estimateLabel + ' · n = 34 districts'
+          : factorKey === 'mgnrega'
           ? 'Source: MGNREGA_District_Year.csv + UDISE_District_Year_v2.csv · n = 34 districts'
           : 'Source: Crops_District_Year.csv + UDISE_District_Year_v2.csv · n = 34 districts';
       }
 
       renderFactorSummaryTable(factorKey);
 
-      U.renderTable(tableWrap, [
+      let dataTableHost = tableWrap;
+      if (isSimple) {
+        tableWrap.innerHTML = '';
+        tableWrap.appendChild(U.htmlEl('h4', 'table-subhead', '34 districts: ' + estimateLabel));
+        dataTableHost = U.htmlEl('div');
+        tableWrap.appendChild(dataTableHost);
+      }
+      U.renderTable(dataTableHost, [
         { key: 'districtTitle', label: 'District' },
         { key: 'region', label: 'Region' },
         { key: 'x', label: fMeta.label + ' %', align: 'right', render: function (r) { return r.x.toFixed(1) + '%'; } },
-        { key: 'y', label: 'Avg children lost (%)', align: 'right', render: function (r) { return r.y.toFixed(1) + '%'; } }
+        { key: 'y', label: isSimple ? estimateLabel : 'Avg children lost (%)', align: 'right', render: function (r) { return r.y.toFixed(1) + (isSimple ? '' : '%'); } }
       ], pts.slice().sort(function (a, b) { return b.x - a.x; }));
     }
 
+    U.initToggleGroup('trend13-view-toggle', function (btn) {
+      activeView = btn.getAttribute('data-value') || 'simple';
+      document.querySelectorAll('#trend13-view-toggle .toggle-btn').forEach(function (button) {
+        button.setAttribute('aria-pressed', String(button === btn));
+      });
+      draw();
+    });
     if (factorSelect) factorSelect.addEventListener('change', draw);
     if (distSelect) distSelect.addEventListener('change', draw);
     draw();
