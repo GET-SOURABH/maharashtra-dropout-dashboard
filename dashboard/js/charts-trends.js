@@ -1688,6 +1688,8 @@
     function renderFactorSummaryTable(activeKey) {
       if (!summaryWrap) return;
       summaryWrap.innerHTML = '';
+      summaryWrap.hidden = activeView === 'simple';
+      if (summaryWrap.hidden) return;
       summaryWrap.appendChild(U.htmlEl('h4', 'table-subhead', activeView === 'simple'
         ? 'All 6 factors compared with ' + estimateLabel + ' (34 districts, 2018–23 excl. 2021-22)'
         : 'All 6 factors compared with UDISE children lost (34 districts, 2018–23 excl. 2021-22)'));
@@ -1774,6 +1776,8 @@
         const zeroNote = U.htmlEl('p', 'muted-note', 'more children in Class 10 than Class 1');
         zeroNote.style.margin = '8px 0 0';
         scatterStage.appendChild(zeroNote);
+        scatterStage.appendChild(U.htmlEl('p', 'trend-secc-compare',
+          'Work and crops have a weak link at best. The 2011 SECC estimate matches much better (ρ = ' + seccRho.toFixed(2) + ' on a 0 to 1 scale).'));
       }
 
       captionEl.textContent =
