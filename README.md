@@ -22,12 +22,12 @@ Static, single-page editorial dashboard built with HTML, CSS, vanilla JavaScript
 8. **08 · All GPs** — Full searchable/filterable table of all 27,665 Gram Panchayats with column toggle and CSV export.
 9. **09 · MGNREGA work demand** — GP-matched MGNREGA work uptake (27,466 / 27,665 GPs, 2014–25 averages) by vulnerability tier and district gap quadrant.
 10. **10 · Cropping pattern** — District crop-mix shares (2020–23 averages) compared against SECC risk rate %.
-11. **11 · Method and sources** — SECC 2011 social/hardship methodology, interactive weights simulator (`weights.html`), and UDISE+ panel notes.
-12. **12 · Children lost 2018–25** — Annual rural same-school transition loss (`Children lost between classes (%)`) from `UDISE_District_Year_v2.csv`, split by school stage (`Overall`, `Primary`, `Upper primary`, `Secondary`) and district, marking COVID closures (`2020-21`–`2021-22`), the `2021-22` deduplication data break, and `2018-19*` (no repeaters).
-13. **13 · Did SECC 2011 predict it?** — Yearly UDISE children lost across SECC High / Medium / Low GP tiers (`UDISE_Tier_Year_v2.csv`) and a 34-district SECC vs UDISE rank slope chart.
-14. **14 · Enrolment vs loss** — Dual-axis comparison of indexed rural Classes 1–10 enrolment (`2018-19 = 100` through `2025-26`) vs annual children lost (`2018-19` to `2024-25`).
-15. **15 · MGNREGA yearly** — Yearly `% of households (2011 count) given work` (`MGNREGA_District_Year.csv`, `2018-19` to `2024-25`) paired with UDISE loss and a 2018–23 (excluding `2021-22`) district scatter.
-16. **16 · Crops yearly** — Yearly crop area shares (`Crops_District_Year.csv`: Cotton, Sugarcane, Cereals, Pulses, Oilseeds, `2018-19` to `2022-23`) paired with UDISE loss and a 2018–23 (excluding `2021-22`) district scatter.
+11. **11 · Children lost 2018–25** — Annual rural same-school transition loss (`Children lost between classes (%)`) from `UDISE_District_Year_v2.csv`, split by school stage (`Overall`, `Primary`, `Upper primary`, `Secondary`) and district, with COVID closure shading (`2020-21`–`2021-22`), a `2021-22` deduplication break gap, dashed zero baseline (`below 0 = more children joined than left`), and `2018-19*` (no repeaters).
+12. **12 · Did SECC 2011 predict it?** — Yearly UDISE children lost across SECC High / Medium / Low GP tiers (`UDISE_Tier_Year_v2.csv`) and a 34-district SECC vs UDISE rank slope chart with plain-language Spearman ρ.
+13. **13 · Enrolment vs loss** — Stacked comparison sharing a year axis: rural Classes 1–10 enrolment (`2018-19 = 100`, broken across the `2021-22 → 2022-23` deduplication shift) above annual children lost (`%`).
+14. **14 · MGNREGA yearly** — Stacked yearly chart of `% of households (2011 count) given work` (`MGNREGA_District_Year.csv`, `2018-19` to `2024-25`) above children lost (`%`), paired with a 2018–23 (excluding `2021-22`) district scatter.
+15. **15 · Crops yearly** — Selectable crop share (`Crops_District_Year.csv`: Cotton, Sugarcane, Cereals, Pulses, Oilseeds, `2018-19` to `2022-23`) stacked above annual children lost (`%`), paired with a 2018–23 (excluding `2021-22`) district scatter.
+16. **16 · Method and sources** — SECC 2011 social/hardship methodology, interactive weights simulator (`weights.html`), and UDISE+ panel notes.
 
 ## New Yearly CSV Files in `dashboard/data/`
 

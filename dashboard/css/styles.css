@@ -2107,33 +2107,66 @@ code {
   }
 }
 
-/* Sections 12–16 Yearly Trend Panels */
+/* Sections 11–15 Yearly Trend Panels */
 .trend-subpanel {
   margin-top: 22px;
   padding-top: 18px;
   border-top: 1px solid var(--hairline);
 }
 
-.trend-notes-bar {
-  display: flex;
+.fig-actions {
+  display: inline-flex;
   flex-wrap: wrap;
-  gap: 6px 12px;
+  align-items: center;
+  gap: 8px;
+}
+
+.notes-toggle-btn {
+  appearance: none;
+  border: 1px solid var(--hairline);
+  border-radius: 0;
+  background: var(--surface);
+  color: var(--ink);
+  padding: 5px 10px;
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  font-weight: 400;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.notes-toggle-btn:hover {
+  border-color: var(--ink);
+  background: var(--surface);
+  color: var(--ink);
+}
+
+.trend-notes-wrap {
   margin-top: 10px;
-  font-size: 0.75rem;
+  padding: 12px 14px;
+  background: var(--surface);
+  border: 1px solid var(--hairline);
+  font-size: 0.81rem;
+  line-height: 1.5;
   color: var(--muted);
 }
 
-.trend-note-pill {
-  font-family: var(--font-mono);
-  background: var(--surface-alt);
-  border: 1px solid var(--hairline);
-  padding: 3px 8px;
-  color: var(--muted);
+.trend-notes-list {
+  margin: 0;
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.trend-notes-list strong {
+  color: var(--ink);
+  font-weight: 600;
 }
 
 .trend-how-read {
-  margin: 0 0 16px;
-  font-size: 0.92rem;
+  margin: 0 0 8px;
+  font-size: 0.94rem;
   line-height: 1.5;
   color: var(--muted);
 }
@@ -2141,6 +2174,13 @@ code {
 .trend-how-read strong {
   color: var(--ink);
   font-weight: 600;
+}
+
+.trend-link-note {
+  margin: 0 0 12px;
+  font-size: 0.8rem;
+  font-family: var(--font-mono);
+  color: var(--muted);
 }
 
 .trend-controls-row {
