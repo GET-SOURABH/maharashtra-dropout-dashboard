@@ -14,7 +14,7 @@ Static, single-page editorial dashboard built with HTML, CSS, vanilla JavaScript
 
 1. **01 · Overview** — 400-square unit matrix of Maharashtra's children aged 6–15 (`All children`, `At risk`, `In High GPs`, `By region`, `Top 5 districts`) and 4 key SECC headline totals.
 2. **02 · Priority map** — Interactive D3 map of Maharashtra's 34 districts, 351 blocks, and Gram Panchayats coloured by within-district vulnerability tier (`High` `#D64545`, `Medium` `#E8B931`, `Low` `#3BA272`), opening the slide-in working panel on click.
-3. **03 · First 10 GPs** — Top 10 GPs statewide (27,610 ranked; 55 small GPs unranked) or within a selected district.
+3. **03 · First 10 GPs** — Top 10 GPs statewide (27,665 ranked; 55 small GPs unranked) or within a selected district.
 4. **04 · What a high-vulnerability GP looks like** — Pooled household, demographic, farm, and dropout comparisons across High / Medium / Low vulnerability GPs.
 5. **05 · Risk profiling** — Regional and district concentration of high-risk (`>50%`), moderate (`35–50%`), and low (`<35%`) likely-dropout bands.
 6. **06 · Hardship vs dropout** — Four-quadrant bubble scatter of district average hardship score vs risk rate %.
