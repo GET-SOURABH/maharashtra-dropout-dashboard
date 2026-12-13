@@ -12,7 +12,11 @@
     { key: 'mgnrega', file: 'data/MGNREGA_by_GP_Maharashtra.csv', required: false },
     { key: 'crops', file: 'data/Crops_by_District_Maharashtra.csv', required: false },
     { key: 'method', file: 'data/SECC_Method.csv', required: false },
-    { key: 'weights', file: 'data/SECC_Weights.csv', required: false }
+    { key: 'weights', file: 'data/SECC_Weights.csv', required: false },
+    { key: 'udiseDistrict', file: 'data/UDISE_District_Year_v2.csv', required: false },
+    { key: 'udiseTier', file: 'data/UDISE_Tier_Year_v2.csv', required: false },
+    { key: 'mgnregaYear', file: 'data/MGNREGA_District_Year.csv', required: false },
+    { key: 'cropsYear', file: 'data/Crops_District_Year.csv', required: false }
   ];
 
   async function fetchWithProgress(spec, onBytes) {
@@ -117,6 +121,7 @@
       rawCountsAvailable: false,
       mgnrega: null,
       crops: null,
+      trends: null,
       methodRows: parsed.method ? parsed.method.rows : null,
       weightRows: parsed.weights ? parsed.weights.rows : null
     };
@@ -814,6 +819,334 @@
         };
       });
     }
+
+    // 8. Yearly Trends (Sections 12–16): UDISE v2, MGNREGA yearly, Crops yearly
+    (function buildTrends() {
+      const ALL_YEARS = ['2018-19', '2019-20', '2020-21', '2021-22', '2022-23', '2023-24', '2024-25', '2025-26'];
+      const LOSS_YEARS = ['2018-19', '2019-20', '2020-21', '2021-22', '2022-23', '2023-24', '2024-25'];
+      const MGNREGA_YEARS = ['2018-19', '2019-20', '2020-21', '2021-22', '2022-23', '2023-24', '2024-25'];
+      const CROPS_YEARS = ['2018-19', '2019-20', '2020-21', '2021-22', '2022-23'];
+      const CORR_YEARS = ['2018-19', '2019-20', '2020-21', '2022-23']; // excl. 2021-22 break
+
+      function numOrNull(v) {
+        if (v === undefined || v === null) return null;
+        const s = String(v).trim();
+        if (!s) return null;
+        const n = Number(s);
+        return Number.isFinite(n) ? n : null;
+      }
+
+      function canonDistKey(name) {
+        return String(name || '').trim().toUpperCase();
+      }
+
+      const udiseByDist = {};
+      const udiseStateByYear = {};
+      ALL_YEARS.forEach(function (yr) {
+        udiseStateByYear[yr] = {
+          year: yr,
+          enrolment: 0,
+          panelSchools: 0,
+          panelEnrolment: 0,
+          sumWPrimary: 0,
+          wPrimary: 0,
+          sumWUpper: 0,
+          wUpper: 0,
+          sumWSecondary: 0,
+          wSecondary: 0,
+          sumWOverall: 0,
+          wOverall: 0,
+          dataBreak: yr === '2021-22',
+          method: ''
+        };
+      });
+
+      let hasUdiseDist = false;
+      if (parsed.udiseDistrict && parsed.udiseDistrict.rows) {
+        hasUdiseDist = true;
+        parsed.udiseDistrict.rows.forEach(function (r) {
+          const distKey = canonDistKey(r['district']);
+          const yr = String(r['year'] || '').trim();
+          if (!distKey || !yr) return;
+          const enrol = Number(r['enrolment']) || 0;
+          const panelSchools = Number(r['panel_schools']) || 0;
+          const panelEnrol = Number(r['panel_enrolment']) || 0;
+          const p = numOrNull(r['children_lost_pct_primary']);
+          const u = numOrNull(r['children_lost_pct_upper']);
+          const s = numOrNull(r['children_lost_pct_secondary']);
+          const o = numOrNull(r['children_lost_pct_overall']);
+          const dataBreak = Number(r['data_break']) === 1 || yr === '2021-22';
+          const method = String(r['method'] || '').trim();
+
+          if (!udiseByDist[distKey]) udiseByDist[distKey] = {};
+          udiseByDist[distKey][yr] = {
+            district: distKey,
+            districtTitle: U.toTitleCase(r['district']),
+            year: yr,
+            enrolment: enrol,
+            panelSchools: panelSchools,
+            panelEnrolment: panelEnrol,
+            primary: p,
+            upper: u,
+            secondary: s,
+            overall: o,
+            dataBreak: dataBreak,
+            method: method
+          };
+
+          const st = udiseStateByYear[yr];
+          if (st) {
+            st.enrolment += enrol;
+            st.panelSchools += panelSchools;
+            st.panelEnrolment += panelEnrol;
+            if (dataBreak) st.dataBreak = true;
+            if (!st.method && method) st.method = method;
+            if (panelEnrol > 0) {
+              if (p !== null) { st.sumWPrimary += p * panelEnrol; st.wPrimary += panelEnrol; }
+              if (u !== null) { st.sumWUpper += u * panelEnrol; st.wUpper += panelEnrol; }
+              if (s !== null) { st.sumWSecondary += s * panelEnrol; st.wSecondary += panelEnrol; }
+              if (o !== null) { st.sumWOverall += o * panelEnrol; st.wOverall += panelEnrol; }
+            }
+          }
+        });
+      }
+
+      const udiseState = {};
+      ALL_YEARS.forEach(function (yr) {
+        const st = udiseStateByYear[yr];
+        udiseState[yr] = {
+          year: yr,
+          enrolment: st.enrolment,
+          panelSchools: st.panelSchools,
+          panelEnrolment: st.panelEnrolment,
+          primary: st.wPrimary > 0 ? st.sumWPrimary / st.wPrimary : null,
+          upper: st.wUpper > 0 ? st.sumWUpper / st.wUpper : null,
+          secondary: st.wSecondary > 0 ? st.sumWSecondary / st.wSecondary : null,
+          overall: st.wOverall > 0 ? st.sumWOverall / st.wOverall : null,
+          dataBreak: st.dataBreak,
+          method: st.method
+        };
+      });
+
+      // UDISE tiers
+      const udiseTiers = { High: {}, Medium: {}, Low: {} };
+      let hasUdiseTier = false;
+      if (parsed.udiseTier && parsed.udiseTier.rows) {
+        hasUdiseTier = true;
+        parsed.udiseTier.rows.forEach(function (r) {
+          const tier = String(r['tier'] || '').trim();
+          const yr = String(r['year'] || '').trim();
+          if (!udiseTiers[tier] || !yr) return;
+          udiseTiers[tier][yr] = {
+            tier: tier,
+            year: yr,
+            enrolment: Number(r['enrolment']) || 0,
+            panelSchools: Number(r['panel_schools']) || 0,
+            panelEnrolment: Number(r['panel_enrolment']) || 0,
+            overall: numOrNull(r['children_lost_pct_overall']),
+            dataBreak: Number(r['data_break']) === 1 || yr === '2021-22',
+            method: String(r['method'] || '').trim()
+          };
+        });
+      }
+
+      // MGNREGA yearly
+      const mgnregaByDist = {};
+      const mgnregaState = {};
+      MGNREGA_YEARS.forEach(function (yr) {
+        mgnregaState[yr] = { year: yr, seccTotalHh: 0, workHh: 0, persondays: 0, pctWork: null, pdPerHh: null };
+      });
+      let hasMgnregaYear = false;
+      if (parsed.mgnregaYear && parsed.mgnregaYear.rows) {
+        hasMgnregaYear = true;
+        parsed.mgnregaYear.rows.forEach(function (r) {
+          const distKey = canonDistKey(r['district']);
+          const yr = String(r['year'] || '').trim();
+          if (!distKey || !yr) return;
+          const seccHh = Number(r['secc_total_hh']) || 0;
+          const workHh = Number(r['work_hh']) || 0;
+          const persondays = Number(r['persondays']) || 0;
+          const pctWork = numOrNull(r['pct_hh_got_work']);
+          const pdPerHh = numOrNull(r['persondays_per_hh']);
+          if (!mgnregaByDist[distKey]) mgnregaByDist[distKey] = {};
+          mgnregaByDist[distKey][yr] = {
+            district: distKey,
+            year: yr,
+            seccTotalHh: seccHh,
+            workHh: workHh,
+            persondays: persondays,
+            pctWork: pctWork,
+            pdPerHh: pdPerHh
+          };
+          const st = mgnregaState[yr];
+          if (st) {
+            st.seccTotalHh += seccHh;
+            st.workHh += workHh;
+            st.persondays += persondays;
+          }
+        });
+        MGNREGA_YEARS.forEach(function (yr) {
+          const st = mgnregaState[yr];
+          if (st.seccTotalHh > 0) {
+            st.pctWork = (st.workHh / st.seccTotalHh) * 100;
+            st.pdPerHh = st.persondays / st.seccTotalHh;
+          }
+        });
+      }
+
+      // Crops yearly
+      const cropsByDist = {};
+      const cropsState = {};
+      CROPS_YEARS.forEach(function (yr) {
+        cropsState[yr] = {
+          year: yr,
+          totalArea: 0,
+          sumCotton: 0,
+          sumSugarcane: 0,
+          sumCereals: 0,
+          sumPulses: 0,
+          sumOilseeds: 0,
+          pct_cotton: null,
+          pct_sugarcane: null,
+          pct_cereals: null,
+          pct_pulses: null,
+          pct_oilseeds: null
+        };
+      });
+      let hasCropsYear = false;
+      if (parsed.cropsYear && parsed.cropsYear.rows) {
+        hasCropsYear = true;
+        parsed.cropsYear.rows.forEach(function (r) {
+          const distKey = canonDistKey(r['district']);
+          const yr = String(r['year'] || '').trim();
+          if (!distKey || !yr) return;
+          const totalArea = Number(r['total_area_ha']) || 0;
+          const pctCotton = numOrNull(r['pct_cotton']);
+          const pctSugar = numOrNull(r['pct_sugarcane']);
+          const pctCereals = numOrNull(r['pct_cereals']);
+          const pctPulses = numOrNull(r['pct_pulses']);
+          const pctOil = numOrNull(r['pct_oilseeds']);
+          if (!cropsByDist[distKey]) cropsByDist[distKey] = {};
+          cropsByDist[distKey][yr] = {
+            district: distKey,
+            year: yr,
+            totalArea: totalArea,
+            pct_cotton: pctCotton,
+            pct_sugarcane: pctSugar,
+            pct_cereals: pctCereals,
+            pct_pulses: pctPulses,
+            pct_oilseeds: pctOil
+          };
+          const st = cropsState[yr];
+          if (st && totalArea > 0) {
+            st.totalArea += totalArea;
+            if (pctCotton !== null) st.sumCotton += pctCotton * totalArea;
+            if (pctSugar !== null) st.sumSugarcane += pctSugar * totalArea;
+            if (pctCereals !== null) st.sumCereals += pctCereals * totalArea;
+            if (pctPulses !== null) st.sumPulses += pctPulses * totalArea;
+            if (pctOil !== null) st.sumOilseeds += pctOil * totalArea;
+          }
+        });
+        CROPS_YEARS.forEach(function (yr) {
+          const st = cropsState[yr];
+          if (st.totalArea > 0) {
+            st.pct_cotton = st.sumCotton / st.totalArea;
+            st.pct_sugarcane = st.sumSugarcane / st.totalArea;
+            st.pct_cereals = st.sumCereals / st.totalArea;
+            st.pct_pulses = st.sumPulses / st.totalArea;
+            st.pct_oilseeds = st.sumOilseeds / st.totalArea;
+          }
+        });
+      }
+
+      // District comparison & correlation summaries (never using 2021-22 break year)
+      const districtSummaries = (store.districtAggs || []).map(function (d) {
+        const uMap = udiseByDist[d.district] || {};
+        const mMap = mgnregaByDist[d.district] || {};
+        const cMap = cropsByDist[d.district] || {};
+
+        let sumW6 = 0, w6 = 0;
+        LOSS_YEARS.forEach(function (yr) {
+          if (yr === '2021-22') return;
+          const row = uMap[yr];
+          if (row && !row.dataBreak && row.overall !== null && row.panelEnrolment > 0) {
+            sumW6 += row.overall * row.panelEnrolment;
+            w6 += row.panelEnrolment;
+          }
+        });
+
+        let sumW4 = 0, w4 = 0;
+        let sumWorkHh4 = 0, sumSeccHh4 = 0;
+        let sumArea4 = 0;
+        const sumCrop4 = { pct_cotton: 0, pct_sugarcane: 0, pct_cereals: 0, pct_pulses: 0, pct_oilseeds: 0 };
+
+        CORR_YEARS.forEach(function (yr) {
+          const uRow = uMap[yr];
+          if (uRow && !uRow.dataBreak && uRow.overall !== null && uRow.panelEnrolment > 0) {
+            sumW4 += uRow.overall * uRow.panelEnrolment;
+            w4 += uRow.panelEnrolment;
+          }
+          const mRow = mMap[yr];
+          if (mRow && mRow.seccTotalHh > 0) {
+            sumWorkHh4 += mRow.workHh;
+            sumSeccHh4 += mRow.seccTotalHh;
+          }
+          const cRow = cMap[yr];
+          if (cRow && cRow.totalArea > 0) {
+            sumArea4 += cRow.totalArea;
+            Object.keys(sumCrop4).forEach(function (ck) {
+              if (cRow[ck] !== null) sumCrop4[ck] += cRow[ck] * cRow.totalArea;
+            });
+          }
+        });
+
+        const avgCrops4 = {};
+        Object.keys(sumCrop4).forEach(function (ck) {
+          avgCrops4[ck] = sumArea4 > 0 ? sumCrop4[ck] / sumArea4 : null;
+        });
+
+        return {
+          district: d.district,
+          districtTitle: d.districtTitle,
+          region: d.region,
+          children6_15: d.children6_15,
+          seccRiskRate: d.riskRate,
+          avgLoss6: w6 > 0 ? sumW6 / w6 : null,
+          avgLoss4: w4 > 0 ? sumW4 / w4 : null,
+          avgMgnregaWork4: sumSeccHh4 > 0 ? (sumWorkHh4 / sumSeccHh4) * 100 : null,
+          avgCrops4: avgCrops4
+        };
+      });
+
+      // Add SECC rank (1 = highest riskRate) and UDISE rank (1 = highest 6-year non-break avgLoss6)
+      const bySecc = districtSummaries.slice().sort(function (a, b) { return b.seccRiskRate - a.seccRiskRate; });
+      bySecc.forEach(function (item, idx) { item.seccRank = idx + 1; });
+
+      const byUdise = districtSummaries
+        .filter(function (d) { return d.avgLoss6 !== null; })
+        .sort(function (a, b) { return b.avgLoss6 - a.avgLoss6; });
+      byUdise.forEach(function (item, idx) { item.udiseRank = idx + 1; });
+
+      store.trends = {
+        allYears: ALL_YEARS,
+        lossYears: LOSS_YEARS,
+        mgnregaYears: MGNREGA_YEARS,
+        cropsYears: CROPS_YEARS,
+        corrYears: CORR_YEARS,
+        hasUdiseDistrict: hasUdiseDist,
+        hasUdiseTier: hasUdiseTier,
+        hasMgnregaYear: hasMgnregaYear,
+        hasCropsYear: hasCropsYear,
+        udiseState: udiseState,
+        udiseByDist: udiseByDist,
+        udiseTiers: udiseTiers,
+        mgnregaState: mgnregaState,
+        mgnregaByDist: mgnregaByDist,
+        cropsState: cropsState,
+        cropsByDist: cropsByDist,
+        districtSummaries: districtSummaries
+      };
+    })();
 
     return store;
   }

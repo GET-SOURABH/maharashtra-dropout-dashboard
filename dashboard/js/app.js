@@ -202,6 +202,9 @@
       global.FolioGeo.render(store);
     }
     global.FolioDeep.render(store);
+    if (global.FolioTrends) {
+      global.FolioTrends.render(store);
+    }
     syncScrollSpy();
   }
 

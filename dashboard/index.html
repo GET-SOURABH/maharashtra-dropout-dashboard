@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Maharashtra — School Dropout Vulnerability Assessment</title>
-  <link rel="stylesheet" href="css/styles.css?v=20261213a">
+  <link rel="stylesheet" href="css/styles.css?v=20261213c">
 </head>
 <body>
   <!-- Sticky Top Bar -->
@@ -30,6 +30,11 @@
           <a href="#sec-09" class="nav-pill" data-sec="09" title="09 · MGNREGA work demand">09</a>
           <a href="#sec-10" class="nav-pill" data-sec="10" title="10 · Cropping pattern">10</a>
           <a href="#sec-11" class="nav-pill" data-sec="11" title="11 · Method and sources">11</a>
+          <a href="#sec-12" class="nav-pill" data-sec="12" title="12 · Children lost 2018–25">12</a>
+          <a href="#sec-13" class="nav-pill" data-sec="13" title="13 · Did SECC 2011 predict it?">13</a>
+          <a href="#sec-14" class="nav-pill" data-sec="14" title="14 · Enrolment vs children lost">14</a>
+          <a href="#sec-15" class="nav-pill" data-sec="15" title="15 · MGNREGA yearly trend">15</a>
+          <a href="#sec-16" class="nav-pill" data-sec="16" title="16 · Crops yearly trend">16</a>
         </div>
       </nav>
 
@@ -43,7 +48,7 @@
   <div class="loader-bar" id="loader-bar" role="status" aria-live="polite">
     <div class="loader-inner">
       <div class="loader-meta">
-        <span class="mono" id="loader-status">Loading bundled CSV datasets (0 / 7)…</span>
+        <span class="mono" id="loader-status">Loading bundled CSV datasets…</span>
         <span class="mono" id="loader-pct">0%</span>
       </div>
       <div class="loader-track">
@@ -117,6 +122,11 @@
           <li><a href="#sec-09">09 · MGNREGA work demand</a></li>
           <li><a href="#sec-10">10 · Cropping pattern vs dropout risk</a></li>
           <li><a href="#sec-11">11 · Method and sources</a></li>
+          <li><a href="#sec-12">12 · Children lost 2018–25</a></li>
+          <li><a href="#sec-13">13 · Did SECC 2011 predict it?</a></li>
+          <li><a href="#sec-14">14 · Enrolment vs children lost</a></li>
+          <li><a href="#sec-15">15 · MGNREGA yearly vs children lost</a></li>
+          <li><a href="#sec-16">16 · Crops yearly vs children lost</a></li>
         </ol>
       </div>
     </div>
@@ -807,6 +817,20 @@
         </article>
       </div>
 
+      <div class="note-cols" style="margin-top: 22px;">
+        <p>
+          <strong>UDISE+ school panel (Sections 12–16):</strong> Tracks the same rural schools open in
+          consecutive years (2018-19 to 2024-25) across Maharashtra's 34 districts (excluding Mumbai). Because SECC
+          2011 measures cumulative Class 1–10 dropout while UDISE measures year-to-year children lost between classes
+          (%), Sections 12–16 compare patterns and ranks rather than raw percentages.
+        </p>
+        <p>
+          <strong>Reading UDISE yearly figures:</strong> Year 2018-19* is calculated without repeater data; 2021-22
+          shows a gap because UDISE removed duplicate records (SDMS deduplication) and is excluded from averages and
+          correlations; values at 0 or below mean more children joined those classes than left.
+        </p>
+      </div>
+
       <div class="fig-footer" style="margin-top: 28px;">
         <div class="fig-meta">
           <span class="fig-caption">FIG. 11 — Workbook parameters, dropout benchmarks, and village z-score weights</span>
@@ -817,9 +841,286 @@
       <div class="data-table-wrap" id="sec14-table-wrap" hidden></div>
     </section>
 
+    <!-- 12 DROPOUT TREND 2018-25 -->
+    <section class="folio-section" id="sec-12" data-sec="12" data-sec-name="Children lost 2018–25">
+      <div class="sec-eyebrow">12 — UDISE+ TREND 2018–25</div>
+      <div class="sec-grid">
+        <div class="sec-text">
+          <h2 class="sec-title" id="trend12-headline">Rural children lost between classes fell between 2018-19 and 2024-25.</h2>
+          <p class="trend-how-read">
+            <strong>How to read:</strong> Each line tracks the % of rural students who left between one grade and the
+            next inside schools active in both years. Shaded bands mark COVID school closures (2020-21 and 2021-22).
+          </p>
+          <div class="note-cols">
+            <p>
+              <strong>2021-22 data break:</strong> UDISE removed duplicate student records under SDMS in 2022-23,
+              creating an artificial spike in 2021-22. We leave a gap there and never include it in averages.
+            </p>
+            <p>
+              <strong>A link, not a cause.</strong> Negative numbers mean more children joined those grades than left.
+              Switch stages or pick a district to compare against Maharashtra.
+            </p>
+          </div>
+        </div>
+        <div class="sec-visual">
+          <div class="trend-controls-row">
+            <div class="toggle-group" id="trend12-stage-toggle" role="group" aria-label="Filter UDISE school stage">
+              <button type="button" class="toggle-btn is-active" data-value="overall">Overall</button>
+              <button type="button" class="toggle-btn" data-value="primary">Primary</button>
+              <button type="button" class="toggle-btn" data-value="upper">Upper primary</button>
+              <button type="button" class="toggle-btn" data-value="secondary">Secondary</button>
+            </div>
+            <label class="select-wrap">
+              District:
+              <select id="trend12-district-select" aria-label="Select district for UDISE trend"></select>
+            </label>
+          </div>
+          <div class="legend-inline" id="trend12-legend"></div>
+          <div class="chart-stage" id="trend12-stage"></div>
+          <div class="trend-notes-bar" id="trend12-chart-notes"></div>
+          <div class="fig-footer">
+            <div class="fig-meta">
+              <span class="fig-caption" id="trend12-caption">FIG. 12 — Children lost between classes (%) by year</span>
+              <span class="fig-source mono">Source: UDISE_District_Year_v2.csv · Same-school rural panel (excluding Mumbai)</span>
+            </div>
+            <button type="button" class="table-toggle-btn" data-target="trend12-table-wrap">Show data table ↓</button>
+          </div>
+          <div class="data-table-wrap" id="trend12-table-wrap" hidden></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 13 DID SECC 2011 PREDICT IT? -->
+    <section class="folio-section" id="sec-13" data-sec="13" data-sec-name="SECC vs UDISE">
+      <div class="sec-eyebrow">13 — DID SECC 2011 PREDICT IT?</div>
+      <div class="sec-grid">
+        <div class="sec-text">
+          <h2 class="sec-title" id="trend13-headline">GPs SECC flagged as High vulnerability still lose more children each year.</h2>
+          <p class="trend-how-read">
+            <strong>How to read:</strong> Top chart groups matched rural schools by their GP's 2011 SECC vulnerability
+            tier (red = High, yellow = Medium, green = Low). Bottom chart compares district ranks in SECC 2011 vs UDISE.
+          </p>
+          <div class="note-cols">
+            <p>
+              <strong>Different measures:</strong> SECC's 38.18% estimates cumulative Class 1–10 dropout across all years,
+              while UDISE measures year-to-year children lost between classes (%). We compare ranks and patterns, not
+              raw percentages.
+            </p>
+            <p>
+              <strong>A link, not a cause.</strong> Negative percentages mean net inflow into those GPs' schools. Use the
+              district menu to highlight any district on the rank chart.
+            </p>
+          </div>
+        </div>
+        <div class="sec-visual">
+          <div class="trend-controls-row">
+            <div class="legend-inline">
+              <span><span class="swatch" style="background:var(--tier-top)"></span>High vulnerability GPs</span>
+              <span><span class="swatch" style="background:var(--tier-mid)"></span>Medium GPs</span>
+              <span><span class="swatch" style="background:var(--tier-low)"></span>Low GPs</span>
+            </div>
+            <label class="select-wrap">
+              District:
+              <select id="trend13-district-select" aria-label="Select district to highlight on SECC vs UDISE slope"></select>
+            </label>
+          </div>
+          <div class="chart-stage" id="trend13-lines-stage"></div>
+          <div class="trend-notes-bar" id="trend13-chart-notes"></div>
+          <div class="fig-footer">
+            <div class="fig-meta">
+              <span class="fig-caption" id="trend13a-caption">FIG. 13A — Yearly children lost between classes (%) by SECC vulnerability tier</span>
+              <span class="fig-source mono">Source: UDISE_Tier_Year_v2.csv · Same-school rural panel matched to SECC GPs</span>
+            </div>
+          </div>
+
+          <div class="trend-subpanel">
+            <div class="panel-header">
+              <h3 class="panel-title">District rank check: SECC 2011 risk vs UDISE 2018–25 average</h3>
+            </div>
+            <div class="chart-stage" id="trend13-slope-stage"></div>
+            <div class="fig-footer">
+              <div class="fig-meta">
+                <span class="fig-caption" id="trend13b-caption">FIG. 13B — District SECC rank vs UDISE rank (excluding 2021-22 break)</span>
+                <span class="fig-source mono">Source: UDISE_District_Year_v2.csv + SECC_GP_Ranking.csv · n = 34 districts</span>
+              </div>
+              <button type="button" class="table-toggle-btn" data-target="trend13-table-wrap">Show data table ↓</button>
+            </div>
+            <div class="data-table-wrap" id="trend13-table-wrap" hidden></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 14 ENROLMENT VS DROPOUT -->
+    <section class="folio-section" id="sec-14" data-sec="14" data-sec-name="Enrolment vs loss">
+      <div class="sec-eyebrow">14 — ENROLMENT VS CHILDREN LOST</div>
+      <div class="sec-grid">
+        <div class="sec-text">
+          <h2 class="sec-title" id="trend14-headline">Rural enrolment vs children lost between classes.</h2>
+          <p class="trend-how-read">
+            <strong>How to read:</strong> Purple shows rural Classes 1–10 enrolment indexed to 2018-19 (= 100, left
+            axis) through 2025-26. Red shows annual children lost between classes (%, right axis) with a gap at 2021-22.
+          </p>
+          <div class="note-cols">
+            <p>
+              <strong>Why enrolment steps down in 2022-23:</strong> Deduplicating student records in UDISE+ (SDMS) lowered
+              recorded headcounts after 2021-22 alongside real rural enrolment shifts.
+            </p>
+            <p>
+              <strong>A link, not a cause.</strong> Enrolment runs one year later than transition loss because calculating
+              children lost requires next year's enrolment.
+            </p>
+          </div>
+        </div>
+        <div class="sec-visual">
+          <div class="trend-controls-row">
+            <div class="legend-inline" id="trend14-legend"></div>
+            <label class="select-wrap">
+              District:
+              <select id="trend14-district-select" aria-label="Select district for enrolment trend"></select>
+            </label>
+          </div>
+          <div class="chart-stage" id="trend14-stage"></div>
+          <div class="trend-notes-bar" id="trend14-chart-notes"></div>
+          <div class="fig-footer">
+            <div class="fig-meta">
+              <span class="fig-caption" id="trend14-caption">FIG. 14 — Rural enrolment index (2018-19 = 100) vs children lost between classes (%)</span>
+              <span class="fig-source mono">Source: UDISE_District_Year_v2.csv · Rural schools, Classes 1–10</span>
+            </div>
+            <button type="button" class="table-toggle-btn" data-target="trend14-table-wrap">Show data table ↓</button>
+          </div>
+          <div class="data-table-wrap" id="trend14-table-wrap" hidden></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 15 MGNREGA VS DROPOUT -->
+    <section class="folio-section" id="sec-15" data-sec="15" data-sec-name="MGNREGA yearly">
+      <div class="sec-eyebrow">15 — MGNREGA VS CHILDREN LOST</div>
+      <div class="sec-grid">
+        <div class="sec-text">
+          <h2 class="sec-title" id="trend15-headline">MGNREGA household work vs children lost between classes.</h2>
+          <p class="trend-how-read">
+            <strong>How to read:</strong> Top chart tracks the % of households (2011 count) given MGNREGA work alongside
+            yearly children lost between classes (%). Bottom plot compares the 34 districts over 2018–23 (excluding the
+            2021-22 break).
+          </p>
+          <div class="note-cols">
+            <p>
+              <strong>Demand-driven relief:</strong> Work uptake climbed during and after COVID closures while yearly
+              children lost stayed near or below pre-pandemic levels.
+            </p>
+            <p>
+              <strong>A link, not a cause.</strong> Both yearly work uptake and SECC 2011 rural household counts affect
+              "% of households (2011 count) given work".
+            </p>
+          </div>
+        </div>
+        <div class="sec-visual">
+          <div class="trend-controls-row">
+            <div class="legend-inline" id="trend15-legend"></div>
+            <label class="select-wrap">
+              District:
+              <select id="trend15-district-select" aria-label="Select district for MGNREGA yearly trend"></select>
+            </label>
+          </div>
+          <div class="chart-stage" id="trend15-line-stage"></div>
+          <div class="trend-notes-bar" id="trend15-chart-notes"></div>
+          <div class="fig-footer">
+            <div class="fig-meta">
+              <span class="fig-caption" id="trend15a-caption">FIG. 15A — % of households (2011 count) given work vs children lost (%)</span>
+              <span class="fig-source mono">Source: MGNREGA_District_Year.csv + UDISE_District_Year_v2.csv</span>
+            </div>
+          </div>
+
+          <div class="trend-subpanel">
+            <div class="panel-header">
+              <h3 class="panel-title">34 districts: average MGNREGA work vs children lost (2018–23, excl. 2021-22 break)</h3>
+            </div>
+            <div class="chart-stage" id="trend15-scatter-stage"></div>
+            <div class="fig-footer">
+              <div class="fig-meta">
+                <span class="fig-caption" id="trend15b-caption">FIG. 15B — 34 districts: MGNREGA work vs children lost (2018–23, excl. 2021-22)</span>
+                <span class="fig-source mono">Source: MGNREGA_District_Year.csv + UDISE_District_Year_v2.csv · n = 34 districts</span>
+              </div>
+              <button type="button" class="table-toggle-btn" data-target="trend15-table-wrap">Show data table ↓</button>
+            </div>
+            <div class="data-table-wrap" id="trend15-table-wrap" hidden></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 16 CROPS VS DROPOUT -->
+    <section class="folio-section" id="sec-16" data-sec="16" data-sec-name="Crops yearly">
+      <div class="sec-eyebrow">16 — CROPS VS CHILDREN LOST</div>
+      <div class="sec-grid">
+        <div class="sec-text">
+          <h2 class="sec-title" id="trend16-headline">Cropping mix vs children lost between classes.</h2>
+          <p class="trend-how-read">
+            <strong>How to read:</strong> Pick a crop and optional district. Top chart pairs crop area share (%) with
+            yearly children lost between classes (%). Bottom plot compares the 34 districts across 2018–23 (excluding
+            2021-22).
+          </p>
+          <div class="note-cols">
+            <p>
+              <strong>Crop mix stability:</strong> Crop shares change slowly year by year while differences between
+              cotton, sugarcane, and grain belts stay wide across districts.
+            </p>
+            <p>
+              <strong>A link, not a cause.</strong> Correlations use common non-break years 2018-19 to 2022-23, excluding
+              2021-22.
+            </p>
+          </div>
+        </div>
+        <div class="sec-visual">
+          <div class="trend-controls-row">
+            <label class="select-wrap">
+              Crop:
+              <select id="trend16-crop-select" aria-label="Select crop share for yearly comparison">
+                <option value="pct_cotton" selected>Cotton</option>
+                <option value="pct_sugarcane">Sugarcane</option>
+                <option value="pct_cereals">Cereals</option>
+                <option value="pct_pulses">Pulses</option>
+                <option value="pct_oilseeds">Oilseeds</option>
+              </select>
+            </label>
+            <label class="select-wrap">
+              District:
+              <select id="trend16-district-select" aria-label="Select district for crops yearly trend"></select>
+            </label>
+          </div>
+          <div class="legend-inline" id="trend16-legend"></div>
+          <div class="chart-stage" id="trend16-line-stage"></div>
+          <div class="trend-notes-bar" id="trend16-chart-notes"></div>
+          <div class="fig-footer">
+            <div class="fig-meta">
+              <span class="fig-caption" id="trend16a-caption">FIG. 16A — Crop area % vs children lost between classes (%)</span>
+              <span class="fig-source mono">Source: Crops_District_Year.csv + UDISE_District_Year_v2.csv</span>
+            </div>
+          </div>
+
+          <div class="trend-subpanel">
+            <div class="panel-header">
+              <h3 class="panel-title">34 districts: average crop area % vs children lost (2018–23, excl. 2021-22 break)</h3>
+            </div>
+            <div class="chart-stage" id="trend16-scatter-stage"></div>
+            <div class="fig-footer">
+              <div class="fig-meta">
+                <span class="fig-caption" id="trend16b-caption">FIG. 16B — 34 districts: crop share vs children lost (2018–23, excl. 2021-22)</span>
+                <span class="fig-source mono">Source: Crops_District_Year.csv + UDISE_District_Year_v2.csv · n = 34 districts</span>
+              </div>
+              <button type="button" class="table-toggle-btn" data-target="trend16-table-wrap">Show data table ↓</button>
+            </div>
+            <div class="data-table-wrap" id="trend16-table-wrap" hidden></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <footer class="folio-footer">
       <div class="footer-sources">
-        SECC 2011 · Census 2011 · State dropout rates 2010-11 · MGNREGA MIS · Crop statistics
+        SECC 2011 · Census 2011 · State dropout rates 2010-11 · UDISE+ (2018–26) · MGNREGA MIS · Crop statistics
       </div>
       <a href="#top" class="square-btn back-top-link">Back to top ↑</a>
     </footer>
@@ -833,11 +1134,12 @@
   <script defer src="data/data.js?v=20261210f"></script>
   <script defer src="data/factors.js?v=20261210f"></script>
   <script defer src="js/utils.js?v=20261212f"></script>
-  <script defer src="js/data.js?v=20261212f"></script>
+  <script defer src="js/data.js?v=20261213c"></script>
   <script defer src="js/gp-panel.js?v=20261212f"></script>
   <script defer src="js/charts-geo.js?v=20261213b"></script>
   <script defer src="js/charts-overview.js?v=20261212i"></script>
   <script defer src="js/charts-deep.js?v=20261213b"></script>
-  <script defer src="js/app.js?v=20261210g"></script>
+  <script defer src="js/charts-trends.js?v=20261213c"></script>
+  <script defer src="js/app.js?v=20261213c"></script>
 </body>
 </html>
