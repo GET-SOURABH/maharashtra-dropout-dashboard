@@ -479,9 +479,9 @@
         src: 'MGNREGA_by_GP_Maharashtra.csv'
       },
       {
-        val: mg.medianPctWork.toFixed(1) + '%',
-        label: 'Median households given work',
-        sub: 'Yearly average 2014–15 to 2024–25 across matched GPs',
+        val: mg.totalPctWork.toFixed(1) + '%',
+        label: 'Households given work',
+        sub: 'Yearly average 2014–15 to 2024–25; total work households ÷ total SECC 2011 households in GPs with work-share data',
         src: 'MGNREGA_by_GP_Maharashtra.csv'
       },
       {
@@ -503,22 +503,22 @@
       kpisHost.appendChild(cell);
     });
 
-    // 2. Chart 10A — % households given work bars (High / Medium / Low)
+    // 2. Chart 09A — Total household work shares (High / Medium / Low)
     const barsStage = document.getElementById('sec12-bars-stage');
     barsStage.innerHTML = '';
     const W1 = 440;
     const H1 = 310;
     const padL1 = 46;
     const padR1 = 22;
-    const padT1 = 28;
+    const padT1 = 44;
     const padB1 = 58;
     const plotW1 = W1 - padL1 - padR1;
     const plotH1 = H1 - padT1 - padB1;
-    const yMax1 = 18;
+    const yMax1 = Math.max(5, Math.ceil(Math.max.apply(null, mg.tierShares.map(function (t) { return t.totalPctWork; })) / 5) * 5);
 
-    const svg1 = U.svgEl('svg', { viewBox: '0 0 ' + W1 + ' ' + H1, role: 'img', 'aria-label': 'Median % households given MGNREGA work by vulnerability level' });
+    const svg1 = U.svgEl('svg', { viewBox: '0 0 ' + W1 + ' ' + H1, role: 'img', 'aria-label': 'Out of every 100 households, how many got MGNREGA work each year? By vulnerability level, using total household shares.' });
 
-    [0, 5, 10, 15].forEach(function (t) {
+    for (let t = 0; t <= yMax1; t += 5) {
       const y = padT1 + plotH1 - (t / yMax1) * plotH1;
       svg1.appendChild(U.svgEl('line', {
         x1: padL1, y1: y, x2: W1 - padR1, y2: y,
@@ -530,13 +530,13 @@
         x: padL1 - 8, y: y + 4,
         fill: 'var(--muted)', 'font-size': '10.5', 'text-anchor': 'end', class: 'mono'
       }, t + '%'));
-    });
+    }
 
     const bw1 = 68;
     const bgap1 = (plotW1 - 3 * bw1) / 4;
 
-    mg.tierMedians.forEach(function (tm, idx) {
-      const h = (tm.medPctWork / yMax1) * plotH1;
+    mg.tierShares.forEach(function (tm, idx) {
+      const h = (tm.totalPctWork / yMax1) * plotH1;
       const bx = padL1 + bgap1 * (idx + 1) + bw1 * idx;
       const by = padT1 + plotH1 - h;
       const fullLbl = U.tierLabel(tm.tier);
@@ -550,9 +550,12 @@
         return {
           title: fullLbl + ' — MGNREGA work demand',
           rows: [
-            ['% households given work', tm.medPctWork.toFixed(1) + '%'],
-            ['Workdays per household', tm.medPersondays.toFixed(1)],
-            ['Households finished 100 days', tm.medHh100.toFixed(1)],
+            ['Households given work each year (total share)', tm.totalPctWork.toFixed(1) + '%'],
+            ['Calculation', 'Sum of work households ÷ sum of SECC 2011 households × 100'],
+            ['Period', 'Yearly average, 2014-15 to 2024-25'],
+            ['Included GPs', 'GPs with work-share data'],
+            ['Workdays per household in a typical GP (median)', tm.medPersondays.toFixed(1)],
+            ['Households finished 100 days in a typical GP (median)', tm.medHh100.toFixed(1)],
             ['Matched GPs', U.formatIndianNumber(tm.count)]
           ]
         };
@@ -560,10 +563,16 @@
       svg1.appendChild(rect);
 
       svg1.appendChild(U.svgEl('text', {
-        x: bx + bw1 / 2, y: by - 8,
+        x: bx + bw1 / 2, y: by - 24,
         fill: 'var(--ink)', 'font-size': '14', 'font-weight': '700',
         'text-anchor': 'middle', class: 'mono'
-      }, tm.medPctWork.toFixed(1) + '%'));
+      }, 'about ' + Math.round(tm.totalPctWork)));
+
+      svg1.appendChild(U.svgEl('text', {
+        x: bx + bw1 / 2, y: by - 8,
+        fill: 'var(--muted)', 'font-size': '11',
+        'text-anchor': 'middle', class: 'mono'
+      }, tm.totalPctWork.toFixed(1) + '%'));
 
       svg1.appendChild(U.svgEl('text', {
         x: bx + bw1 / 2, y: padT1 + plotH1 + 15,
@@ -588,11 +597,11 @@
       [
         { key: 'tier', label: 'Vulnerability level', render: function (tm) { return U.tierLabel(tm.tier); } },
         { key: 'count', label: 'Matched GPs', numeric: true, format: function (v) { return U.formatIndianNumber(v); } },
-        { key: 'medPctWork', label: '% households given work', numeric: true, format: function (v) { return v.toFixed(1) + '%'; } },
-        { key: 'medPersondays', label: 'Workdays per household', numeric: true, format: function (v) { return v.toFixed(1); } },
-        { key: 'medHh100', label: 'Households that finished 100 days', numeric: true, format: function (v) { return v.toFixed(1); } }
+        { key: 'totalPctWork', label: '% households given work each year (total share; SECC 2011 household count)', numeric: true, format: function (v) { return v.toFixed(1) + '%'; } },
+        { key: 'medPersondays', label: 'Workdays per household in a typical GP (median)', numeric: true, format: function (v) { return v.toFixed(1); } },
+        { key: 'medHh100', label: 'Households that finished 100 days in a typical GP (median)', numeric: true, format: function (v) { return v.toFixed(1); } }
       ],
-      mg.tierMedians
+      mg.tierShares
     );
 
     // 3. Chart 12B — District Bubble Chart (x = Risk rate %, y = median % HH given work)
@@ -624,7 +633,7 @@
     const xAvg = xScale(stateRisk);
     const yAvg = yScale(stateWorkAvg);
 
-    const svg2 = U.svgEl('svg', { viewBox: '0 0 ' + W2 + ' ' + H2, role: 'img', 'aria-label': 'District Risk rate percentage vs median MGNREGA work share' });
+    const svg2 = U.svgEl('svg', { viewBox: '0 0 ' + W2 + ' ' + H2, role: 'img', 'aria-label': 'District Risk rate percentage vs MGNREGA work share in a typical GP (median)' });
 
     // Quadrant backgrounds (bottom-right shaded light coral = Need more work here)
     svg2.appendChild(U.svgEl('rect', {
@@ -748,10 +757,10 @@
           title: d.districtTitle + ' (' + d.region + ')',
           rows: [
             ['Risk rate %', d.riskRate.toFixed(1) + '%'],
-            ['% HH given MGNREGA work', d.medWorkPct.toFixed(1) + '%'],
+            ['% HH given MGNREGA work in a typical GP (median)', d.medWorkPct.toFixed(1) + '%'],
             ['Children 6–15', U.formatIndianNumber(d.children6_15)],
             ['GPs matched', U.formatIndianNumber(d.matchedGPs)],
-            ['Workdays / HH', d.medPersondays.toFixed(1)],
+            ['Workdays / HH in a typical GP (median)', d.medPersondays.toFixed(1)],
             ['Box', d.isGap ? 'High risk, low MGNREGA reach (Need more work here)' : (d.riskRate >= stateRisk ? 'High risk, high MGNREGA reach' : (d.medWorkPct >= stateWorkAvg ? 'Lower risk, high reach' : 'Lower risk, lower reach'))]
           ]
         };
@@ -790,7 +799,7 @@
       x: 15, y: padT2 + plotH2 / 2,
       fill: 'var(--muted)', 'font-size': '11', 'text-anchor': 'middle',
       transform: 'rotate(-90 15 ' + (padT2 + plotH2 / 2) + ')'
-    }, 'Median % HH given MGNREGA work'));
+    }, '% HH given MGNREGA work in a typical GP'));
 
     scatterStage.appendChild(svg2);
 
@@ -800,7 +809,7 @@
       .map(function (d) { return d.districtTitle; });
 
     if (caption12b) {
-      caption12b.textContent = 'FIG. 09B — District Risk rate % vs median % households given MGNREGA work';
+      caption12b.textContent = 'FIG. 09B — District Risk rate % vs % households given MGNREGA work in a typical GP (median)';
     }
     if (source12b) {
       source12b.textContent =
@@ -813,7 +822,7 @@
         { key: 'districtTitle', label: 'District' },
         { key: 'region', label: 'Region' },
         { key: 'riskRate', label: 'Risk rate %', numeric: true, format: function (v) { return v.toFixed(1) + '%'; } },
-        { key: 'medWorkPct', label: '% households given work', numeric: true, format: function (v) { return v.toFixed(1) + '%'; } },
+        { key: 'medWorkPct', label: '% households given work in a typical GP (median)', numeric: true, format: function (v) { return v.toFixed(1) + '%'; } },
         { key: 'children6_15', label: 'Children 6–15', numeric: true, format: function (v) { return U.formatIndianNumber(v); } },
         { key: 'gapLabel', label: 'Gap' }
       ],
@@ -862,7 +871,7 @@
       },
       {
         key: 'medWorkPct',
-        label: 'Households getting work',
+        label: 'Households getting work in a typical GP (median)',
         numeric: true,
         render: function (d, td) {
           const belowAvg = d.medWorkPct < stateWorkAvg;
@@ -873,7 +882,7 @@
       },
       {
         key: 'medPersondays',
-        label: 'Days of work per household (of 100)',
+        label: 'Days of work per household in a typical GP (median, of 100)',
         numeric: true,
         render: function (d, td) {
           const belowAvg = d.medPersondays < stateDaysAvg;
@@ -882,7 +891,7 @@
           return d.medPersondays.toFixed(1) + ' days';
         }
       },
-      { key: 'med100Days', label: 'Households with full 100 days (per GP)', numeric: true, format: function (v) { return v.toFixed(1) + ' households'; } },
+      { key: 'med100Days', label: 'Households with full 100 days in a typical GP (median)', numeric: true, format: function (v) { return v.toFixed(1) + ' households'; } },
       { key: 'topGPs', label: 'High-vulnerability GPs', numeric: true, format: function (v) { return U.formatIndianNumber(v); } },
       {
         key: 'isGap',
@@ -956,9 +965,9 @@
           'Region',
           'Dropout risk %',
           'GPs',
-          'Households getting work',
-          'Days of work per household (of 100)',
-          'Households with full 100 days (per GP)',
+          'Households getting work in a typical GP (median)',
+          'Days of work per household in a typical GP (median, of 100)',
+          'Households with full 100 days in a typical GP (median)',
           'High-vulnerability GPs',
           'Gap'
         ],
@@ -984,7 +993,7 @@
      ======================================================================== */
   function renderSection13(store) {
     if (!store.crops) {
-      ['sec13-scatter-stage', 'sec13-bars-stage'].forEach(function (id) {
+      ['sec13a-simple-stage', 'sec13-scatter-stage', 'sec13-bars-stage'].forEach(function (id) {
         U.renderSectionError(id, 'Crops dataset unavailable', store.errors.crops || 'Crops_by_District_Maharashtra.csv failed to load.');
       });
       return;
@@ -995,6 +1004,184 @@
     const scatterStage = document.getElementById('sec13-scatter-stage');
     const caption13a = document.getElementById('sec13a-caption');
     const table13aWrap = document.getElementById('sec13a-table-wrap');
+
+    // Fig 10A simple view uses each district's average 2020–23 crop shares.
+    const cropGroups = [
+      { label: 'Sugarcane', color: U.CROP_SERIES.find(function (s) { return s.key === 'cash'; }).color, districts: [] },
+      { label: 'Cotton', color: U.CROP_SERIES.find(function (s) { return s.key === 'fiber'; }).color, districts: [] },
+      { label: 'Others', color: 'var(--muted)', districts: [] }
+    ];
+    crops.forEach(function (d) {
+      const groupIndex = d.cash >= 10 ? 0 : (d.fiber >= 20 ? 1 : 2);
+      cropGroups[groupIndex].districts.push(d);
+    });
+
+    const simpleStage = document.getElementById('sec13a-simple-stage');
+    simpleStage.innerHTML = '';
+    const simpleW = 580;
+    const simpleH = 460;
+    const simpleLeft = 16;
+    const simpleRight = 24;
+    const simplePlotW = simpleW - simpleLeft - simpleRight;
+    const groupStats = cropGroups.map(function (g) {
+      const sorted = g.districts.slice().sort(function (a, b) { return a.riskRate - b.riskRate; });
+      return {
+        label: g.label,
+        color: g.color,
+        count: sorted.length,
+        districts: g.districts.slice().sort(function (a, b) { return b.riskRate - a.riskRate; }),
+        average: sorted.length ? sorted.reduce(function (sum, d) { return sum + d.riskRate; }, 0) / sorted.length : 0,
+        lowest: sorted[0],
+        highest: sorted[sorted.length - 1],
+        atLeast43: sorted.filter(function (d) { return d.riskRate >= 43; }).length
+      };
+    });
+    const simpleMax = Math.max(60, Math.ceil(Math.max.apply(null, groupStats.map(function (g) { return g.average; })) / 10) * 10);
+    const simpleSvg = U.svgEl('svg', {
+      viewBox: '0 0 ' + simpleW + ' ' + simpleH,
+      role: 'group',
+      'aria-label': 'Average district Risk rate % by crop group, with district counts, lowest and highest districts, and counts at 43% or more'
+    });
+    const groupTooltip = U.htmlEl('div', 'tooltip');
+    groupTooltip.id = 'sec13a-group-tooltip';
+    groupTooltip.setAttribute('role', 'tooltip');
+    groupTooltip.hidden = true;
+    groupTooltip.style.pointerEvents = 'auto';
+    groupTooltip.style.overflowY = 'auto';
+    groupTooltip.style.overflowWrap = 'anywhere';
+    let activeGroupBar = null;
+    let groupTooltipPinned = false;
+    let groupTooltipTimer;
+
+    function positionGroupTooltip() {
+      if (groupTooltip.hidden || !activeGroupBar) return;
+      const margin = 10;
+      groupTooltip.style.maxWidth = Math.max(0, Math.min(280, window.innerWidth - 2 * margin)) + 'px';
+      groupTooltip.style.maxHeight = Math.max(0, window.innerHeight - 2 * margin) + 'px';
+      const barRect = activeGroupBar.getBoundingClientRect();
+      const tipRect = groupTooltip.getBoundingClientRect();
+      let left = barRect.right + 14;
+      if (left + tipRect.width > window.innerWidth - margin) left = barRect.left - tipRect.width - 14;
+      groupTooltip.style.left = Math.max(margin, Math.min(left, window.innerWidth - tipRect.width - margin)) + 'px';
+      groupTooltip.style.top = Math.max(margin, Math.min(barRect.top, window.innerHeight - tipRect.height - margin)) + 'px';
+    }
+
+    function hideGroupTooltip() {
+      clearTimeout(groupTooltipTimer);
+      groupTooltip.hidden = true;
+      if (activeGroupBar) activeGroupBar.setAttribute('aria-expanded', 'false');
+      activeGroupBar = null;
+      groupTooltipPinned = false;
+    }
+
+    function scheduleGroupTooltipHide() {
+      clearTimeout(groupTooltipTimer);
+      groupTooltipTimer = setTimeout(function () {
+        if (!groupTooltipPinned && document.activeElement !== activeGroupBar) hideGroupTooltip();
+      }, 150);
+    }
+
+    function showGroupTooltip(bar, g) {
+      clearTimeout(groupTooltipTimer);
+      if (activeGroupBar && activeGroupBar !== bar) hideGroupTooltip();
+      activeGroupBar = bar;
+      groupTooltip.innerHTML = '';
+      groupTooltip.appendChild(U.htmlEl('strong', '', g.label + ' · ' + g.count + ' districts · Average ' + g.average.toFixed(1) + '%'));
+      g.districts.forEach(function (d) {
+        const row = U.htmlEl('div', 'tooltip-row');
+        const name = U.htmlEl('span', '', d.districtTitle);
+        name.style.minWidth = '0';
+        const value = U.htmlEl('span', 'mono', d.riskRate.toFixed(1) + '%');
+        value.style.flexShrink = '0';
+        row.appendChild(name);
+        row.appendChild(value);
+        groupTooltip.appendChild(row);
+      });
+      groupTooltip.hidden = false;
+      bar.setAttribute('aria-expanded', 'true');
+      positionGroupTooltip();
+    }
+
+    groupTooltip.addEventListener('mouseenter', function () { clearTimeout(groupTooltipTimer); });
+    groupTooltip.addEventListener('mouseleave', scheduleGroupTooltipHide);
+    document.addEventListener('pointerdown', function (event) {
+      if (activeGroupBar && !activeGroupBar.contains(event.target) && !groupTooltip.contains(event.target)) hideGroupTooltip();
+    });
+    window.addEventListener('resize', positionGroupTooltip);
+    window.addEventListener('scroll', positionGroupTooltip, true);
+
+    groupStats.forEach(function (g, index) {
+      const top = 8 + index * 140;
+      simpleSvg.appendChild(U.svgEl('text', {
+        x: simpleLeft, y: top + 16, fill: 'var(--ink)', 'font-size': '14', 'font-weight': '700'
+      }, g.label));
+      const bar = U.svgEl('g', {
+        tabindex: '0', role: 'button', 'aria-describedby': groupTooltip.id, 'aria-expanded': 'false',
+        'aria-label': g.label + ', ' + g.count + ' districts, average Risk rate ' + g.average.toFixed(1) + '%'
+      });
+      bar.addEventListener('mouseenter', function () { showGroupTooltip(bar, g); });
+      bar.addEventListener('mouseleave', scheduleGroupTooltipHide);
+      bar.addEventListener('focus', function () { showGroupTooltip(bar, g); });
+      bar.addEventListener('blur', scheduleGroupTooltipHide);
+      bar.addEventListener('click', function () {
+        showGroupTooltip(bar, g);
+        groupTooltipPinned = true;
+      });
+      bar.addEventListener('keydown', function (event) {
+        if (event.key === 'Escape' || event.key === 'Tab') hideGroupTooltip();
+        if (event.key === 'Enter' || event.key === ' ') {
+          event.preventDefault();
+          showGroupTooltip(bar, g);
+          groupTooltipPinned = true;
+        }
+      });
+      bar.appendChild(U.svgEl('rect', {
+        x: simpleLeft, y: top + 24, width: g.average / simpleMax * simplePlotW, height: 104,
+        fill: g.color, 'fill-opacity': '0.25'
+      }));
+      const districtValue = function (d) { return d ? d.districtTitle + ' ' + d.riskRate.toFixed(1) + '%' : '—'; };
+      [
+        g.count + ' districts · Average ' + g.average.toFixed(1) + '%',
+        'Lowest: ' + districtValue(g.lowest),
+        'Highest: ' + districtValue(g.highest),
+        'At 43% or more: ' + g.atLeast43 + ' of ' + g.count + ' districts'
+      ].forEach(function (line, lineIndex) {
+        bar.appendChild(U.svgEl('text', {
+          x: simpleLeft + 10, y: top + 44 + lineIndex * 22,
+          fill: 'var(--ink)', 'font-size': lineIndex === 0 ? '13' : '12',
+          'font-weight': lineIndex === 0 ? '700' : '400'
+        }, line));
+      });
+      simpleSvg.appendChild(bar);
+    });
+    simpleSvg.appendChild(U.svgEl('line', {
+      x1: simpleLeft, y1: 428, x2: simpleW - simpleRight, y2: 428,
+      stroke: 'var(--ink)', 'stroke-width': '1'
+    }));
+    for (let tick = 0; tick <= simpleMax; tick += 10) {
+      simpleSvg.appendChild(U.svgEl('text', {
+        x: simpleLeft + tick / simpleMax * simplePlotW, y: 442,
+        fill: 'var(--muted)', 'font-size': '10', 'text-anchor': 'middle', class: 'mono'
+      }, tick + '%'));
+    }
+    simpleSvg.appendChild(U.svgEl('text', {
+      x: simpleLeft + simplePlotW / 2, y: 458,
+      fill: 'var(--muted)', 'font-size': '11', 'text-anchor': 'middle'
+    }, 'Average Risk rate % (simple mean of districts)'));
+    simpleStage.appendChild(simpleSvg);
+    simpleStage.appendChild(groupTooltip);
+
+    const simpleView = document.getElementById('sec13a-simple-view');
+    const detailedView = document.getElementById('sec13a-detailed-view');
+    U.initToggleGroup('sec13a-view-toggle', function (btn) {
+      hideGroupTooltip();
+      const isSimple = btn.getAttribute('data-view') === 'simple';
+      simpleView.hidden = !isSimple;
+      detailedView.hidden = isSimple;
+      document.querySelectorAll('#sec13a-view-toggle .toggle-btn').forEach(function (button) {
+        button.setAttribute('aria-pressed', String(button === btn));
+      });
+    });
 
     function drawScatter(cropKey) {
       const series = U.CROP_SERIES.find(function (s) { return s.key === cropKey; }) || U.CROP_SERIES[3];

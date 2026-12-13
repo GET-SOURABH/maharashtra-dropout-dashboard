@@ -679,13 +679,15 @@
       const mRows = [];
       const matchedRows = [];
       const byTier = {
-        'Top priority': { pctWork: [], pdHh: [], hh100: [], count: 0 },
-        'Middle': { pctWork: [], pdHh: [], hh100: [], count: 0 },
-        'Low priority': { pctWork: [], pdHh: [], hh100: [], count: 0 }
+        'Top priority': { workHh: 0, totalHh: 0, pdHh: [], hh100: [], count: 0 },
+        'Middle': { workHh: 0, totalHh: 0, pdHh: [], hh100: [], count: 0 },
+        'Low priority': { workHh: 0, totalHh: 0, pdHh: [], hh100: [], count: 0 }
       };
       const byDist = {};
       const allPct = [];
       const allPd = [];
+      let totalWorkHh = 0;
+      let totalHh = 0;
 
       parsed.mgnrega.rows.forEach(function (r) {
         const match = (r['match'] || '').trim();
@@ -712,16 +714,23 @@
         };
         mRows.push(row);
 
+        // Household shares use only GPs with pct_hh_got_work available.
+        if (row.pctWork !== null) {
+          totalWorkHh += row.workHh;
+          totalHh += row.totalHh;
+          if (byTier[tier]) {
+            byTier[tier].count++;
+            byTier[tier].workHh += row.workHh;
+            byTier[tier].totalHh += row.totalHh;
+            byTier[tier].pdHh.push(row.persondaysPerHh);
+            byTier[tier].hh100.push(row.hh100days);
+          }
+        }
+
         if (isMatched && row.pctWork !== null) {
           matchedRows.push(row);
           allPct.push(row.pctWork);
           allPd.push(row.persondaysPerHh);
-          if (byTier[tier]) {
-            byTier[tier].count++;
-            byTier[tier].pctWork.push(row.pctWork);
-            byTier[tier].pdHh.push(row.persondaysPerHh);
-            byTier[tier].hh100.push(row.hh100days);
-          }
           if (!byDist[district]) {
             byDist[district] = {
               district: district,
@@ -742,11 +751,11 @@
         }
       });
 
-      const tierMedians = U.TIER_ORDER.map(function (t) {
+      const tierShares = U.TIER_ORDER.map(function (t) {
         return {
           tier: t,
           count: byTier[t].count,
-          medPctWork: U.median(byTier[t].pctWork),
+          totalPctWork: byTier[t].totalHh > 0 ? 100 * byTier[t].workHh / byTier[t].totalHh : 0,
           medPersondays: U.median(byTier[t].pdHh),
           medHh100: U.median(byTier[t].hh100)
         };
@@ -786,13 +795,13 @@
       store.mgnrega = {
         totalRows: mRows.length,
         matchedCount: matchedRows.length,
-        medianPctWork: U.median(allPct),
+        totalPctWork: totalHh > 0 ? 100 * totalWorkHh / totalHh : 0,
         meanPctWork: meanPctWork,
         medianPersondays: U.median(allPd),
         meanPersondays: meanPersondays,
         over100Count: matchedRows.filter(function (r) { return r.pctWork > 100; }).length,
         matchedRows: matchedRows,
-        tierMedians: tierMedians,
+        tierShares: tierShares,
         districtTable: districtTable
       };
     }

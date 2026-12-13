@@ -604,7 +604,7 @@
     <section class="folio-section" id="sec-09" data-sec="09" data-sec-name="MGNREGA work demand">
       <div class="sec-eyebrow">09 — MGNREGA WORK DEMAND</div>
       <div class="sec-header-wide">
-        <h2 class="sec-title">Some of the highest-risk districts get the least MGNREGA work</h2>
+        <h2 class="sec-title">Some high-risk districts get less MGNREGA work than average</h2>
         <div class="note-cols">
           <p>
             <strong>What this shows:</strong> MGNREGA is demand-based. Poorer GPs usually get more work, and they do
@@ -622,12 +622,13 @@
       <div class="sec12-charts-grid">
         <div class="sec12-panel">
           <div class="panel-header">
-            <h3 class="panel-title">Median % households given work by tier</h3>
+            <h3 class="panel-title">Out of every 100 households, how many got MGNREGA work each year?</h3>
           </div>
           <div class="chart-stage" id="sec12-bars-stage"></div>
+          <p class="muted-note">Yearly average, 2014-15 to 2024-25. Household count from SECC 2011.</p>
           <div class="fig-footer">
             <div class="fig-meta">
-              <span class="fig-caption">FIG. 09A — Median % households given MGNREGA work by vulnerability level</span>
+              <span class="fig-caption">FIG. 09A — Share of all households given MGNREGA work each year, by vulnerability level, across GPs with work-share data</span>
               <span class="fig-source mono">Source: MGNREGA_by_GP_Maharashtra.csv · n = 27,466 matched GPs</span>
             </div>
             <button type="button" class="table-toggle-btn" data-target="sec12a-table-wrap">Show data table ↓</button>
@@ -637,7 +638,7 @@
 
         <div class="sec12-panel">
           <div class="panel-header">
-            <h3 class="panel-title">District Risk rate % vs median MGNREGA work</h3>
+            <h3 class="panel-title">District Risk rate % vs MGNREGA work in a typical GP</h3>
           </div>
           <div class="legend-inline">
             <span><i class="swatch dot" style="background: var(--reg-konkan)"></i> Konkan</span>
@@ -650,7 +651,7 @@
           <div class="chart-stage" id="sec12-scatter-stage"></div>
           <div class="fig-footer">
             <div class="fig-meta">
-              <span class="fig-caption" id="sec12b-caption">FIG. 09B — District Risk rate % vs median % households given MGNREGA work</span>
+              <span class="fig-caption" id="sec12b-caption">FIG. 09B — District Risk rate % vs % households given MGNREGA work in a typical GP (median)</span>
               <span class="fig-source mono" id="sec12b-source">Source: MGNREGA_by_GP_Maharashtra.csv + SECC_GP_Ranking.csv · n = 34 districts</span>
             </div>
             <button type="button" class="table-toggle-btn" data-target="sec12b-table-wrap">Show data table ↓</button>
@@ -662,7 +663,7 @@
       <div class="subtable-block" style="margin-top: 28px;">
         <div class="table-toolbar">
           <div class="toolbar-left">
-            <h3 class="panel-title" style="margin:0;">District MGNREGA summary</h3>
+            <h3 class="panel-title" style="margin:0;">District MGNREGA summary — in a typical GP</h3>
             <input type="search" id="sec12-search" class="text-input" placeholder="Search district…" aria-label="Search MGNREGA district table">
             <div class="toggle-group" id="sec12-gap-toggle" role="group" aria-label="Filter MGNREGA districts by gap status">
               <button type="button" class="toggle-btn is-active" data-gap="all">All</button>
@@ -674,7 +675,7 @@
         <div class="table-scroll" id="sec12-table-stage"></div>
         <div class="fig-footer">
           <div class="fig-meta">
-            <span class="fig-caption">FIG. 09C — District MGNREGA summary sorted by Dropout risk % (coral cell = below state average, purple = above)</span>
+            <span class="fig-caption">FIG. 09C — District MGNREGA work in a typical GP (medians), sorted by Dropout risk % (coral cell = below state average, purple = above)</span>
             <span class="fig-source mono" id="sec12c-source">Source: MGNREGA_by_GP_Maharashtra.csv + SECC_GP_Ranking.csv · n = 34 districts (27,466 matched GPs)</span>
           </div>
         </div>
@@ -685,7 +686,7 @@
     <section class="folio-section" id="sec-10" data-sec="10" data-sec-name="Cropping pattern">
       <div class="sec-eyebrow">10 — CROPPING PATTERN VS DROPOUT RISK</div>
       <div class="sec-header-wide">
-        <h2 class="sec-title">Sugarcane belts align with lower dropout risk; cotton districts sit slightly higher</h2>
+        <h2 class="sec-title">Sugarcane districts have lower dropout risk; other crops show less clear patterns</h2>
         <div class="note-cols">
           <p>
             <strong>District level only (34 districts), average of 2020-23.</strong> A link, not a cause. Irrigated
@@ -701,6 +702,25 @@
 
       <div class="sec13-grid">
         <div class="sec13-panel">
+          <div class="panel-header">
+            <div class="toggle-group" id="sec13a-view-toggle" role="group" aria-label="Fig 10A view">
+              <button type="button" class="toggle-btn is-active" data-view="simple" aria-pressed="true">Simple view</button>
+              <button type="button" class="toggle-btn" data-view="detailed" aria-pressed="false">Detailed view</button>
+            </div>
+          </div>
+          <div id="sec13a-simple-view">
+            <div class="panel-header">
+              <h3 class="panel-title">Average Risk rate % by crop group</h3>
+            </div>
+            <div class="chart-stage" id="sec13a-simple-stage"></div>
+            <div class="fig-footer">
+              <div class="fig-meta">
+                <span class="fig-caption">Grouped by crop share (sugarcane 10%+, cotton 20%+). A link, not a cause.</span>
+                <span class="fig-source mono">Source: Crops_by_District_Maharashtra.csv · simple mean of district Risk rate % · crop shares averaged over 2020–23</span>
+              </div>
+            </div>
+          </div>
+          <div id="sec13a-detailed-view" hidden>
           <div class="panel-header">
             <h3 class="panel-title">Crop share vs Risk rate %</h3>
             <select id="sec13-crop-select" aria-label="Select crop share metric">
@@ -721,6 +741,7 @@
             <button type="button" class="table-toggle-btn" data-target="sec13a-table-wrap">Show data table ↓</button>
           </div>
           <div class="data-table-wrap" id="sec13a-table-wrap" hidden></div>
+          </div>
         </div>
 
         <div class="sec13-panel">
@@ -750,6 +771,10 @@
           <p class="trend-how-read" id="trend11-how-read">
             <strong>How to read:</strong> Percentage of rural students who left between one grade and the next in rural schools open in both years.
           </p>
+          <aside class="trend-notes-wrap" id="trend11-gap-note" aria-labelledby="trend11-gap-note-title" style="margin-bottom:16px;" hidden>
+            <h3 class="panel-title" id="trend11-gap-note-title">Why is there a gap?</h3>
+            <p style="margin:8px 0 0;">Up to 2021-22, UDISE+ collected totals from each school. From 2022-23 it collects a record for each student, which reduces duplicate counting. So compare years only within each group, not across them.</p>
+          </aside>
           <p class="trend-link-note">A link, not a cause.</p>
         </div>
         <div class="sec-visual">
@@ -765,12 +790,25 @@
                 <button type="button" class="toggle-btn" data-value="upper">Upper primary</button>
                 <button type="button" class="toggle-btn" data-value="secondary">Secondary</button>
               </div>
+              <div id="trend11-loss-view-controls">
+                <div class="toggle-group" id="trend11-loss-view-toggle" role="group" aria-label="Children lost chart view">
+                  <button type="button" class="toggle-btn is-active" data-value="simple" aria-pressed="true">Simple view</button>
+                  <button type="button" class="toggle-btn" data-value="detailed" aria-pressed="false">Detailed view</button>
+                </div>
+              </div>
+              <div id="trend11-enrolment-view-controls" hidden>
+                <div class="toggle-group" id="trend11-enrolment-view-toggle" role="group" aria-label="Enrolment chart view">
+                  <button type="button" class="toggle-btn is-active" data-value="simple" aria-pressed="true">Simple view</button>
+                  <button type="button" class="toggle-btn" data-value="detailed" aria-pressed="false">Detailed view</button>
+                </div>
+              </div>
             </div>
             <label class="select-wrap">
               District:
               <select id="trend11-district-select" aria-label="Select district for UDISE trend"></select>
             </label>
           </div>
+          <h3 class="panel-title" id="trend11-simple-title" style="margin-bottom:10px;">Children lost out of every 1,000 between classes. Taller bar = worse.</h3>
           <div class="legend-inline" id="trend11-legend"></div>
           <div class="chart-stage" id="trend11-stage"></div>
           <div class="fig-footer">
@@ -1011,12 +1049,12 @@
   <script defer src="data/data.js?v=20261210f"></script>
   <script defer src="data/factors.js?v=20261210f"></script>
   <script defer src="js/utils.js?v=20261213f"></script>
-  <script defer src="js/data.js?v=20261213f"></script>
+  <script defer src="js/data.js?v=20261213g"></script>
   <script defer src="js/gp-panel.js?v=20261212f"></script>
   <script defer src="js/charts-geo.js?v=20261213b"></script>
   <script defer src="js/charts-overview.js?v=20261212i"></script>
-  <script defer src="js/charts-deep.js?v=20261213f"></script>
-  <script defer src="js/charts-trends.js?v=20261213f"></script>
+  <script defer src="js/charts-deep.js?v=20261213i"></script>
+  <script defer src="js/charts-trends.js?v=20261213i"></script>
   <script defer src="js/app.js?v=20261213f"></script>
 </body>
 </html>
