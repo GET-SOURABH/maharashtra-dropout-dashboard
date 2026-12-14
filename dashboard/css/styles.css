@@ -1312,6 +1312,32 @@ code {
   margin-bottom: 4px;
 }
 
+/* Unnumbered closing summary */
+.dashboard-summary {
+  margin-top: 28px;
+  padding: clamp(16px, 3vw, 24px);
+  border: 1px solid var(--hairline);
+  border-left: 3px solid var(--accent);
+  background: var(--surface);
+}
+
+.dashboard-summary h2 {
+  margin: 0 0 12px;
+  font-size: 1.25rem;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+}
+
+.dashboard-summary .summary-next {
+  margin: 14px 0 8px;
+  font-size: 0.87rem;
+  line-height: 1.5;
+}
+
+.dashboard-summary .muted-note {
+  margin: 0;
+}
+
 /* Footer */
 .folio-footer {
   padding: 28px 0 12px;
