@@ -32,7 +32,8 @@
           <a href="#sec-11" class="nav-pill" data-sec="11" title="11 · Children lost / Enrolment">11</a>
           <a href="#sec-12" class="nav-pill" data-sec="12" title="12 · Did SECC 2011 predict it?">12</a>
           <a href="#sec-13" class="nav-pill" data-sec="13" title="13 · Does anything else explain it?">13</a>
-          <a href="#sec-14" class="nav-pill" data-sec="14" title="14 · Method and sources">14</a>
+          <a href="#sec-14" class="nav-pill" data-sec="14" title="14 · Rainfall and heat">14</a>
+          <a href="#sec-15" class="nav-pill" data-sec="15" title="15 · Method and sources">15</a>
         </div>
       </nav>
 
@@ -122,7 +123,8 @@
           <li><a href="#sec-11">11 · Children lost / Enrolment</a></li>
           <li><a href="#sec-12">12 · Did SECC 2011 predict it?</a></li>
           <li><a href="#sec-13">13 · Does anything else explain it?</a></li>
-          <li><a href="#sec-14">14 · Method and sources</a></li>
+          <li><a href="#sec-14">14 · Rainfall and heat</a></li>
+          <li><a href="#sec-15">15 · Method and sources</a></li>
         </ol>
       </div>
     </div>
@@ -604,15 +606,15 @@
     <section class="folio-section" id="sec-09" data-sec="09" data-sec-name="MGNREGA work demand">
       <div class="sec-eyebrow">09 — MGNREGA WORK DEMAND</div>
       <div class="sec-header-wide">
-        <h2 class="sec-title">Some high-risk districts get less MGNREGA work than average</h2>
+        <h2 class="sec-title" id="sec12-headline">High-risk districts with below-average MGNREGA work coverage</h2>
         <div class="note-cols">
           <p>
-            <strong>What this shows:</strong> MGNREGA is demand-based. Poorer GPs usually get more work, and they do
-            here too, but some high-risk districts (e.g. Nashik, Thane) get much less than others.
+            <strong>What this shows:</strong> MGNREGA is demand-based. High-vulnerability GPs have higher work coverage, but
+            <span id="sec12-gap-summary">some high-risk districts fall below the state average.</span>
           </p>
           <p>
-            <strong>Data:</strong> yearly averages, 2014-15 to 2024-25, matched for 27,466 of 27,665 GPs. A link, not a
-            cause.
+            <strong>Data:</strong> yearly averages, 2014-15 to 2024-25, matched for 27,466 of 27,665 GPs. Work
+            totals divided by SECC 2011 household counts, including households with no work. A link, not a cause.
           </p>
         </div>
       </div>
@@ -638,7 +640,7 @@
 
         <div class="sec12-panel">
           <div class="panel-header">
-            <h3 class="panel-title">District Risk rate % vs MGNREGA work in a typical GP</h3>
+            <h3 class="panel-title">District Risk rate % vs households getting MGNREGA work</h3>
           </div>
           <div class="legend-inline">
             <span><i class="swatch dot" style="background: var(--reg-konkan)"></i> Konkan</span>
@@ -651,7 +653,7 @@
           <div class="chart-stage" id="sec12-scatter-stage"></div>
           <div class="fig-footer">
             <div class="fig-meta">
-              <span class="fig-caption" id="sec12b-caption">FIG. 09B — District Risk rate % vs % households given MGNREGA work in a typical GP (median)</span>
+              <span class="fig-caption" id="sec12b-caption">FIG. 09B — District risk vs households given MGNREGA work each year (district average per year; SECC 2011 household count)</span>
               <span class="fig-source mono" id="sec12b-source">Source: MGNREGA_by_GP_Maharashtra.csv + SECC_GP_Ranking.csv · n = 34 districts</span>
             </div>
             <button type="button" class="table-toggle-btn" data-target="sec12b-table-wrap">Show data table ↓</button>
@@ -663,7 +665,7 @@
       <div class="subtable-block" style="margin-top: 28px;">
         <div class="table-toolbar">
           <div class="toolbar-left">
-            <h3 class="panel-title" style="margin:0;">District MGNREGA summary — in a typical GP</h3>
+            <h3 class="panel-title" style="margin:0;">District average per year</h3>
             <input type="search" id="sec12-search" class="text-input" placeholder="Search district…" aria-label="Search MGNREGA district table">
             <div class="toggle-group" id="sec12-gap-toggle" role="group" aria-label="Filter MGNREGA districts by gap status">
               <button type="button" class="toggle-btn is-active" data-gap="all">All</button>
@@ -675,7 +677,7 @@
         <div class="table-scroll" id="sec12-table-stage"></div>
         <div class="fig-footer">
           <div class="fig-meta">
-            <span class="fig-caption">FIG. 09C — District MGNREGA work in a typical GP (medians), sorted by Dropout risk % (coral cell = below state average, purple = above)</span>
+            <span class="fig-caption">FIG. 09C — District average per year, sorted by Dropout risk % (coral cell = below state average, purple = above). Full 100 days: out of every 1,000 households.</span>
             <span class="fig-source mono" id="sec12c-source">Source: MGNREGA_by_GP_Maharashtra.csv + SECC_GP_Ranking.csv · n = 34 districts (27,466 matched GPs)</span>
           </div>
         </div>
@@ -985,9 +987,54 @@
       </div>
     </section>
 
-    <!-- 14 METHOD AND SOURCES -->
-    <section class="folio-section" id="sec-14" data-sec="14" data-sec-name="Method and sources">
-      <div class="sec-eyebrow">14 — METHOD AND SOURCES</div>
+    <!-- 14 RAINFALL AND HEAT -->
+    <section class="folio-section" id="sec-14" data-sec="14" data-sec-name="Rainfall and heat">
+      <div class="sec-eyebrow">14 — RAINFALL AND HEAT</div>
+      <div class="sec-header-wide">
+        <h2 class="sec-title">Rainfall and heat show little link with children missing by Class 10</h2>
+      </div>
+      <div class="sec-grid">
+        <div class="sec-text">
+          <h3 class="panel-title">Rain, heat and missing children each year</h3>
+          <p class="trend-how-read">June to May. Rain and heat are simple averages of all 34 districts. Missing children use the same statewide “All” estimate as Section 12.</p>
+          <div class="table-scroll" id="climate14-year-table" tabindex="0" aria-label="Rainfall, heat and children missing by year"></div>
+          <div class="fig-footer">
+            <div class="fig-meta">
+              <span class="fig-caption">FIG. 14A — Rain above or below the 1991–2020 normal, hot days and children missing by Class 10</span>
+              <span class="fig-source mono">Source: Climate_District_Year.csv + UDISE_Tier_Class10_Estimate.csv</span>
+            </div>
+          </div>
+          <p class="trend-link-note" id="climate14-note">Temperature data is coarse; some districts use the nearest grid square. A link, not a cause.</p>
+        </div>
+        <div class="sec-visual">
+          <div class="panel-header">
+            <div class="toggle-group" id="climate14-factor-toggle" role="group" aria-label="Choose rainfall or heat measure">
+              <button type="button" class="toggle-btn is-active" data-value="rainfall" aria-pressed="true">Total rainfall</button>
+              <button type="button" class="toggle-btn" data-value="rainVsNormal" aria-pressed="false">Rain vs normal</button>
+              <button type="button" class="toggle-btn" data-value="hotDays" aria-pressed="false">Days above 40°C</button>
+              <button type="button" class="toggle-btn" data-value="tmax" aria-pressed="false">Max temperature</button>
+            </div>
+          </div>
+          <p class="trend-how-read">Each dot is a district. Both sides average 2018-19, 2019-20, 2020-21 and 2022-23, as in Section 13.</p>
+          <p class="sec-callout-line" id="climate14-rho" role="status" aria-live="polite"></p>
+          <div class="legend-inline" id="climate14-region-legend"></div>
+          <div class="chart-stage" id="climate14-scatter-stage"></div>
+          <p class="muted-note">Below 0: more children in Class 10 than Class 1.</p>
+          <div class="fig-footer">
+            <div class="fig-meta">
+              <span class="fig-caption" id="climate14-caption">FIG. 14B — District rainfall and heat vs children missing by Class 10, out of 100 (estimate)</span>
+              <span class="fig-source mono">Source: Climate_District_Year.csv + UDISE_District_Class10_All.csv · n = 34 districts</span>
+            </div>
+            <button type="button" class="table-toggle-btn" data-target="climate14-table-wrap">Show data table ↓</button>
+          </div>
+          <div class="data-table-wrap" id="climate14-table-wrap" hidden></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 15 METHOD AND SOURCES -->
+    <section class="folio-section" id="sec-15" data-sec="15" data-sec-name="Method and sources">
+      <div class="sec-eyebrow">15 — METHOD AND SOURCES</div>
       <div class="sec-header-wide method-header-flex">
         <div>
           <h2 class="sec-title">How the vulnerability index is constructed</h2>
@@ -997,7 +1044,7 @@
         </div>
       </div>
 
-      <div class="method-cols" id="sec14-columns">
+      <div class="method-cols" id="sec15-columns">
         <article class="method-card">
           <div class="method-num mono">01 / SOCIAL SCORE</div>
           <h3>Likely dropout %</h3>
@@ -1023,7 +1070,7 @@
             Seven SECC 2011 village shares are standardized into z-scores across 41,520 valid villages using statewide
             means and standard deviations, then combined with total weight <code>15</code>:
           </p>
-          <ul class="method-list" id="sec14-weights-list">
+          <ul class="method-list" id="sec15-weights-list">
             <li>No literate adult 25+ (w=3) · Landless manual labour (w=3) · Income &lt; ₹5,000 (w=3)</li>
             <li>One kucha room (w=2) · Auto-included poorest (w=2)</li>
             <li>Female-headed HH (w=1) · Rainfed farm land (w=1)</li>
@@ -1051,7 +1098,7 @@
             <strong>Exclusions:</strong> <code>55</code> GPs with fewer than <code>100</code> people who ever attended
             school are excluded from ranking in <code>SECC_GP_Ranking.csv</code>.
           </p>
-          <p id="sec14-checks-note">
+          <p id="sec15-checks-note">
             <strong>Checks:</strong> High / Medium / Low = 20 / 60 / 20% of GPs within every district. For most GPs,
             Likely dropout % falls between 38.3% and 45.7% (middle value 41.6%).
           </p>
@@ -1074,12 +1121,13 @@
 
       <div class="fig-footer" style="margin-top: 28px;">
         <div class="fig-meta">
-          <span class="fig-caption">FIG. 14 — Workbook parameters, dropout benchmarks, and village z-score weights</span>
+          <span class="fig-caption">FIG. 15 — Workbook parameters, dropout benchmarks, and village z-score weights</span>
           <span class="fig-source mono">Source: SECC_Method.csv + SECC_Weights.csv</span>
+          <span class="fig-source mono">Rainfall and temperature: India Meteorological Department (IMD) gridded daily data, June 2018 to May 2025; rainfall normal 1991-2020.</span>
         </div>
-        <button type="button" class="table-toggle-btn" data-target="sec14-table-wrap">Show data table ↓</button>
+        <button type="button" class="table-toggle-btn" data-target="sec15-table-wrap">Show data table ↓</button>
       </div>
-      <div class="data-table-wrap" id="sec14-table-wrap" hidden></div>
+      <div class="data-table-wrap" id="sec15-table-wrap" hidden></div>
     </section>
 
     <aside class="dashboard-summary" aria-labelledby="dashboard-summary-title">
@@ -1112,12 +1160,12 @@
   <script defer src="data/data.js?v=20261210f"></script>
   <script defer src="data/factors.js?v=20261210f"></script>
   <script defer src="js/utils.js?v=20261213f"></script>
-  <script defer src="js/data.js?v=20261213k"></script>
+  <script defer src="js/data.js?v=20261214b"></script>
   <script defer src="js/gp-panel.js?v=20261212f"></script>
   <script defer src="js/charts-geo.js?v=20261213b"></script>
   <script defer src="js/charts-overview.js?v=20261212i"></script>
-  <script defer src="js/charts-deep.js?v=20261213i"></script>
-  <script defer src="js/charts-trends.js?v=20261213u"></script>
+  <script defer src="js/charts-deep.js?v=20261214b"></script>
+  <script defer src="js/charts-trends.js?v=20261214a"></script>
   <script defer src="js/app.js?v=20261213f"></script>
 </body>
 </html>

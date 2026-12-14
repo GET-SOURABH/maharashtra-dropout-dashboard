@@ -15,7 +15,7 @@
 
     renderSection12(store);
     renderSection13(store);
-    renderSection14(store);
+    renderSection15(store);
   }
 
   /* ========================================================================
@@ -485,9 +485,9 @@
         src: 'MGNREGA_by_GP_Maharashtra.csv'
       },
       {
-        val: mg.medianPersondays.toFixed(1),
-        label: 'Median workdays per household',
-        sub: 'Persondays per SECC household per year',
+        val: mg.pooledPersondaysPerHh.toFixed(1),
+        label: 'Average workdays per household',
+        sub: 'Per year, counting all households, including those with no work',
         src: 'MGNREGA_by_GP_Maharashtra.csv'
       }
     ].forEach(function (c) {
@@ -554,8 +554,8 @@
             ['Calculation', 'Sum of work households ÷ sum of SECC 2011 households × 100'],
             ['Period', 'Yearly average, 2014-15 to 2024-25'],
             ['Included GPs', 'GPs with work-share data'],
-            ['Workdays per household in a typical GP (median)', tm.medPersondays.toFixed(1)],
-            ['Households finished 100 days in a typical GP (median)', tm.medHh100.toFixed(1)],
+            ['Average workdays per household each year', tm.pooledPersondaysPerHh.toFixed(1)],
+            ['Full 100 days: out of every 1,000 households', String(Math.round(tm.full100Per1000))],
             ['Matched GPs', U.formatIndianNumber(tm.count)]
           ]
         };
@@ -598,13 +598,13 @@
         { key: 'tier', label: 'Vulnerability level', render: function (tm) { return U.tierLabel(tm.tier); } },
         { key: 'count', label: 'Matched GPs', numeric: true, format: function (v) { return U.formatIndianNumber(v); } },
         { key: 'totalPctWork', label: '% households given work each year (total share; SECC 2011 household count)', numeric: true, format: function (v) { return v.toFixed(1) + '%'; } },
-        { key: 'medPersondays', label: 'Workdays per household in a typical GP (median)', numeric: true, format: function (v) { return v.toFixed(1); } },
-        { key: 'medHh100', label: 'Households that finished 100 days in a typical GP (median)', numeric: true, format: function (v) { return v.toFixed(1); } }
+        { key: 'pooledPersondaysPerHh', label: 'Average workdays per household each year', numeric: true, format: function (v) { return v.toFixed(1); } },
+        { key: 'full100Per1000', label: 'Full 100 days: out of every 1,000 households', numeric: true, format: function (v) { return String(Math.round(v)); } }
       ],
       mg.tierShares
     );
 
-    // 3. Chart 12B — District Bubble Chart (x = Risk rate %, y = median % HH given work)
+    // 3. Chart 09B — District Bubble Chart (x = Risk rate %, y = pooled % HH given work)
     const scatterStage = document.getElementById('sec12-scatter-stage');
     const table12bWrap = document.getElementById('sec12b-table-wrap');
     const caption12b = document.getElementById('sec12b-caption');
@@ -613,7 +613,7 @@
 
     const districts = mg.districtTable.slice();
     const stateRisk = store.headlineKPIs ? store.headlineKPIs.riskRate : 42.68;
-    const stateWorkAvg = mg.meanPctWork;
+    const stateWorkAvg = mg.totalPctWork;
 
     const W2 = 640;
     const H2 = 460;
@@ -633,7 +633,7 @@
     const xAvg = xScale(stateRisk);
     const yAvg = yScale(stateWorkAvg);
 
-    const svg2 = U.svgEl('svg', { viewBox: '0 0 ' + W2 + ' ' + H2, role: 'img', 'aria-label': 'District Risk rate percentage vs MGNREGA work share in a typical GP (median)' });
+    const svg2 = U.svgEl('svg', { viewBox: '0 0 ' + W2 + ' ' + H2, role: 'img', 'aria-label': 'District Risk rate percentage vs share of households given MGNREGA work, district average per year' });
 
     // Quadrant backgrounds (bottom-right shaded light coral = Need more work here)
     svg2.appendChild(U.svgEl('rect', {
@@ -702,11 +702,11 @@
     }, 'High risk, high MGNREGA reach'));
 
     svg2.appendChild(U.svgEl('text', {
-      x: padL2 + 8, y: 336,
+      x: padL2 + 8, y: yAvg + 18,
       fill: 'var(--muted)', 'font-size': '10', 'font-weight': '600', 'text-anchor': 'start'
     }, 'Lower risk,'));
     svg2.appendChild(U.svgEl('text', {
-      x: padL2 + 8, y: 349,
+      x: padL2 + 8, y: yAvg + 31,
       fill: 'var(--muted)', 'font-size': '10', 'font-weight': '600', 'text-anchor': 'start'
     }, 'lower reach'));
 
@@ -727,10 +727,7 @@
 
     // Exact non-overlapping label positions for every district in the bottom-right coral box
     const coralLabelLayout = {
-      PALGHAR:  { lx: 554, ly: 358, anc: 'middle', leader: false },
       NASHIK:   { lx: 392, ly: 363, anc: 'start',  leader: false },
-      DHULE:    { lx: 358, ly: 336, anc: 'start',  leader: true },
-      YAVATMAL: { lx: 306, ly: 348, anc: 'start',  leader: true },
       NANDED:   { lx: 312, ly: 363, anc: 'start',  leader: true },
       THANE:    { lx: 316, ly: 398, anc: 'start',  leader: true },
       JALGAON:  { lx: 254, ly: 406, anc: 'start',  leader: true }
@@ -741,7 +738,7 @@
 
     sortedBubbles.forEach(function (d) {
       const cx = xScale(d.riskRate);
-      const cy = yScale(d.medWorkPct);
+      const cy = yScale(d.workPct);
       const r = 3 + Math.sqrt(d.children6_15 / 750000) * 8;
 
       const circle = U.svgEl('circle', {
@@ -757,11 +754,12 @@
           title: d.districtTitle + ' (' + d.region + ')',
           rows: [
             ['Risk rate %', d.riskRate.toFixed(1) + '%'],
-            ['% HH given MGNREGA work in a typical GP (median)', d.medWorkPct.toFixed(1) + '%'],
+            ['Households given MGNREGA work each year', d.workPct.toFixed(1) + '%'],
             ['Children 6–15', U.formatIndianNumber(d.children6_15)],
             ['GPs matched', U.formatIndianNumber(d.matchedGPs)],
-            ['Workdays / HH in a typical GP (median)', d.medPersondays.toFixed(1)],
-            ['Box', d.isGap ? 'High risk, low MGNREGA reach (Need more work here)' : (d.riskRate >= stateRisk ? 'High risk, high MGNREGA reach' : (d.medWorkPct >= stateWorkAvg ? 'Lower risk, high reach' : 'Lower risk, lower reach'))]
+            ['Average workdays per household each year', d.pooledPersondaysPerHh.toFixed(1)],
+            ['Full 100 days: out of every 1,000 households', String(Math.round(d.full100Per1000))],
+            ['Box', d.isGap ? 'High risk, low MGNREGA reach (Needs more work)' : (d.riskRate >= stateRisk ? 'High risk, high MGNREGA reach' : (d.workPct >= stateWorkAvg ? 'Lower risk, high reach' : 'Lower risk, lower reach'))]
           ]
         };
       });
@@ -799,7 +797,7 @@
       x: 15, y: padT2 + plotH2 / 2,
       fill: 'var(--muted)', 'font-size': '11', 'text-anchor': 'middle',
       transform: 'rotate(-90 15 ' + (padT2 + plotH2 / 2) + ')'
-    }, '% HH given MGNREGA work in a typical GP'));
+    }, '% households given MGNREGA work'));
 
     scatterStage.appendChild(svg2);
 
@@ -808,8 +806,22 @@
       .sort(function (a, b) { return b.riskRate - a.riskRate; })
       .map(function (d) { return d.districtTitle; });
 
+    const headline = document.getElementById('sec12-headline');
+    if (headline) {
+      headline.textContent = gapNames.length + ' high-risk districts have below-average MGNREGA work coverage';
+    }
+    const gapSummary = document.getElementById('sec12-gap-summary');
+    if (gapSummary) {
+      const examples = districts.filter(function (d) { return d.isGap; })
+        .sort(function (a, b) { return a.workPct - b.workPct; })
+        .slice(0, 2)
+        .map(function (d) { return d.districtTitle + ' (' + d.workPct.toFixed(1) + '%)'; });
+      gapSummary.textContent = gapNames.length + ' high-risk districts have work coverage below the state average of ' +
+        stateWorkAvg.toFixed(1) + '%.' + (examples.length ? ' Examples: ' + examples.join(' and ') + '.' : '');
+    }
+
     if (caption12b) {
-      caption12b.textContent = 'FIG. 09B — District Risk rate % vs % households given MGNREGA work in a typical GP (median)';
+      caption12b.textContent = 'FIG. 09B — District risk vs households given MGNREGA work each year (district average per year; SECC 2011 household count)';
     }
     if (source12b) {
       source12b.textContent =
@@ -822,7 +834,7 @@
         { key: 'districtTitle', label: 'District' },
         { key: 'region', label: 'Region' },
         { key: 'riskRate', label: 'Risk rate %', numeric: true, format: function (v) { return v.toFixed(1) + '%'; } },
-        { key: 'medWorkPct', label: '% households given work in a typical GP (median)', numeric: true, format: function (v) { return v.toFixed(1) + '%'; } },
+        { key: 'workPct', label: '% households given work (district average per year)', numeric: true, format: function (v) { return v.toFixed(1) + '%'; } },
         { key: 'children6_15', label: 'Children 6–15', numeric: true, format: function (v) { return U.formatIndianNumber(v); } },
         { key: 'gapLabel', label: 'Gap' }
       ],
@@ -835,7 +847,7 @@
     const search12 = document.getElementById('sec12-search');
     const csv12 = document.getElementById('sec12-download-csv');
     const source12c = document.getElementById('sec12c-source');
-    const stateDaysAvg = mg.meanPersondays !== undefined ? mg.meanPersondays : 7.94;
+    const stateDaysAvg = mg.pooledPersondaysPerHh;
     let query12 = '';
     let gapFilter12 = 'all';
     let sort12Col = 'riskRate';
@@ -870,28 +882,28 @@
         format: function (v, d) { return U.formatIndianNumber(d.matchedGPs) + ' / ' + U.formatIndianNumber(d.totalGPs); }
       },
       {
-        key: 'medWorkPct',
-        label: 'Households getting work in a typical GP (median)',
+        key: 'workPct',
+        label: 'Households getting work each year (%)',
         numeric: true,
         render: function (d, td) {
-          const belowAvg = d.medWorkPct < stateWorkAvg;
+          const belowAvg = d.workPct < stateWorkAvg;
           td.classList.add(belowAvg ? 'cell-tint-coral' : 'cell-tint-purple');
           td.title = (belowAvg ? 'Below' : 'Above') + ' state average (' + stateWorkAvg.toFixed(1) + '%)';
-          return formatWorkShare(d.medWorkPct);
+          return formatWorkShare(d.workPct);
         }
       },
       {
-        key: 'medPersondays',
-        label: 'Days of work per household in a typical GP (median, of 100)',
+        key: 'pooledPersondaysPerHh',
+        label: 'Average workdays per household each year',
         numeric: true,
         render: function (d, td) {
-          const belowAvg = d.medPersondays < stateDaysAvg;
+          const belowAvg = d.pooledPersondaysPerHh < stateDaysAvg;
           td.classList.add(belowAvg ? 'cell-tint-coral' : 'cell-tint-purple');
           td.title = (belowAvg ? 'Below' : 'Above') + ' state average (' + stateDaysAvg.toFixed(1) + ' days)';
-          return d.medPersondays.toFixed(1) + ' days';
+          return d.pooledPersondaysPerHh.toFixed(1) + ' days';
         }
       },
-      { key: 'med100Days', label: 'Households with full 100 days in a typical GP (median)', numeric: true, format: function (v) { return v.toFixed(1) + ' households'; } },
+      { key: 'full100Per1000', label: 'Full 100 days: out of every 1,000 households', numeric: true, format: function (v) { return String(Math.round(v)); } },
       { key: 'topGPs', label: 'High-vulnerability GPs', numeric: true, format: function (v) { return U.formatIndianNumber(v); } },
       {
         key: 'isGap',
@@ -965,9 +977,9 @@
           'Region',
           'Dropout risk %',
           'GPs',
-          'Households getting work in a typical GP (median)',
-          'Days of work per household in a typical GP (median, of 100)',
-          'Households with full 100 days in a typical GP (median)',
+          'Households getting work each year (%)',
+          'Average workdays per household each year',
+          'Full 100 days: out of every 1,000 households',
           'High-vulnerability GPs',
           'Gap'
         ],
@@ -977,9 +989,9 @@
             d.region,
             d.riskRate.toFixed(2),
             d.matchedGPs + ' / ' + d.totalGPs,
-            formatWorkShare(d.medWorkPct),
-            d.medPersondays.toFixed(2),
-            d.med100Days.toFixed(2),
+            formatWorkShare(d.workPct),
+            d.pooledPersondaysPerHh.toFixed(2),
+            Math.round(d.full100Per1000),
             d.topGPs,
             d.isGap ? 'Needs more work' : ''
           ];
@@ -1420,12 +1432,12 @@
   }
 
   /* ========================================================================
-     SECTION 14 — Method and Sources (SECC_Method.csv + SECC_Weights.csv)
+     SECTION 15 — Method and Sources (SECC_Method.csv + SECC_Weights.csv)
      ======================================================================== */
-  function renderSection14(store) {
-    const tableWrap = document.getElementById('sec14-table-wrap');
-    const weightsList = document.getElementById('sec14-weights-list');
-    const checksNote = document.getElementById('sec14-checks-note');
+  function renderSection15(store) {
+    const tableWrap = document.getElementById('sec15-table-wrap');
+    const weightsList = document.getElementById('sec15-weights-list');
+    const checksNote = document.getElementById('sec15-checks-note');
 
     if (checksNote && store.distributions && store.distributions.length > 0) {
       const d = store.distributions[0];

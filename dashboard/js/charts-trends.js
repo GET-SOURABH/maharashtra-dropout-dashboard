@@ -479,7 +479,7 @@
       }));
       svg.appendChild(U.svgEl('text', {
         x: x, y: padT + plotH + 17, fill: 'var(--muted)', 'font-size': '10', 'text-anchor': 'middle', class: 'mono'
-      }, t.toFixed(0) + '%'));
+      }, options.xTickFormat ? options.xTickFormat(t) : t.toFixed(0) + '%'));
     });
 
     svg.appendChild(U.svgEl('line', {
@@ -536,7 +536,7 @@
         return {
           title: d.districtTitle + ' (' + d.region + ')',
           rows: [
-            [options.xShortLabel || options.xLabel, d.x.toFixed(1) + '%'],
+            [options.xShortLabel || options.xLabel, options.xFormat ? options.xFormat(d.x) : d.x.toFixed(1) + '%'],
             [options.yTooltipLabel || 'Children lost between classes (%)', options.yFormat ? options.yFormat(d.y) : d.y.toFixed(1) + '%']
           ]
         };
@@ -1822,11 +1822,148 @@
     draw();
   }
 
+  /* ========================================================================
+     SECTION 14 — Rainfall and heat
+     ======================================================================== */
+  function renderSection14(store) {
+    const T = store.trends;
+    if (!T || !T.climate || !T.climate.length || !T.districtClass10All || !T.class10Estimates) {
+      ['climate14-year-table', 'climate14-scatter-stage'].forEach(function (id) {
+        U.renderSectionError(id, 'Rainfall and heat data unavailable',
+          store.errors.climate || store.errors.udiseDistrictClass10All || store.errors.udiseClass10 || 'Climate or Class 10 estimates could not be loaded.');
+      });
+      return;
+    }
+
+    const factors = [
+      { key: 'rainfall', label: 'Total rainfall', axis: 'Rainfall per year (mm)', unit: ' mm' },
+      { key: 'rainVsNormal', label: 'Rain vs normal', axis: 'Rain above / below the 1991–2020 normal (%)', unit: '%' },
+      { key: 'hotDays', label: 'Days above 40°C', axis: 'Days above 40°C per year', unit: ' days' },
+      { key: 'tmax', label: 'Max temperature', axis: 'Average daily maximum temperature (°C)', unit: '°C' }
+    ];
+    const estimateLabel = 'children missing by Class 10, out of 100 (estimate)';
+    const districts = store.districtAggs || [];
+    const climateByDistrict = {};
+    const missingByDistrict = {};
+    const allByYear = {};
+    T.climate.forEach(function (row) {
+      if (!climateByDistrict[row.district]) climateByDistrict[row.district] = {};
+      climateByDistrict[row.district][row.year] = row;
+    });
+    T.districtClass10All.forEach(function (row) {
+      if (!missingByDistrict[row.district]) missingByDistrict[row.district] = {};
+      missingByDistrict[row.district][row.year] = row.missing;
+    });
+    T.class10Estimates.forEach(function (row) { allByYear[row.year] = row.All; });
+
+    function mean(values) {
+      return values.length && values.every(function (v) { return Number.isFinite(v); })
+        ? values.reduce(function (sum, v) { return sum + v; }, 0) / values.length
+        : null;
+    }
+
+    function rainDeparture(value) {
+      if (value === null) return '—';
+      if (value === 0) return 'Normal';
+      return Math.abs(value).toFixed(1) + '% ' + (value > 0 ? 'above' : 'below');
+    }
+
+    const yearlyRows = T.lossYears.map(function (year) {
+      const records = districts.map(function (d) { return (climateByDistrict[d.district] || {})[year] || {}; });
+      return {
+        year: year,
+        rainVsNormal: mean(records.map(function (r) { return r.rainVsNormal; })),
+        hotDays: mean(records.map(function (r) { return r.hotDays; })),
+        missing: year === '2021-22' ? null : allByYear[year],
+        isBreak: year === '2021-22'
+      };
+    });
+    U.renderTable(document.getElementById('climate14-year-table'), [
+      { key: 'year', label: 'Year', sortable: false },
+      { key: 'rainVsNormal', label: 'Rain vs normal', sortable: false, render: function (r) { return rainDeparture(r.rainVsNormal); } },
+      { key: 'hotDays', label: 'Days above 40°C', sortable: false, render: function (r) { return r.hotDays === null ? '—' : r.hotDays.toFixed(1); } },
+      { key: 'missing', label: 'Missing by Class 10, out of 100', sortable: false, render: function (r) {
+        return r.isBreak ? 'Not comparable' : (Number.isFinite(r.missing) ? String(r.missing) : '—');
+      } }
+    ], yearlyRows, { tableClass: 'trend12-simple-table' });
+
+    const nearestDistricts = new Set(T.climate.filter(function (row) {
+      return row.tmaxNearest || row.tminNearest;
+    }).map(function (row) { return row.district; }));
+    document.getElementById('climate14-note').textContent =
+      'Temperature data is coarse; ' + nearestDistricts.size + ' districts use the nearest grid square. A link, not a cause.';
+
+    const legendEl = document.getElementById('climate14-region-legend');
+    legendEl.innerHTML = '';
+    U.REGION_ORDER.forEach(function (region) {
+      appendLegendSwatch(legendEl, U.REGION_COLORS[region], U.REGION_SHORT[region], true);
+    });
+
+    let activeFactor = factors[0].key;
+    function draw() {
+      const factor = factors.find(function (f) { return f.key === activeFactor; }) || factors[0];
+      const points = districts.map(function (d) {
+        return {
+          district: d.district,
+          districtTitle: d.districtTitle,
+          region: d.region,
+          x: mean(T.corrYears.map(function (year) { return ((climateByDistrict[d.district] || {})[year] || {})[factor.key]; })),
+          y: mean(T.corrYears.map(function (year) { return (missingByDistrict[d.district] || {})[year]; }))
+        };
+      });
+      if (!points.length || points.some(function (p) { return p.x === null || p.y === null; })) {
+        document.getElementById('climate14-rho').textContent = '';
+        ['climate14-scatter-stage', 'climate14-table-wrap'].forEach(function (id) {
+          U.renderSectionError(id, 'Comparison data unavailable', 'All four comparison years are needed for each district.');
+        });
+        return;
+      }
+      const rho = U.spearmanRho(points.map(function (p) { return p.x; }), points.map(function (p) { return p.y; }));
+      const strength = Math.abs(rho) < 0.1 ? 'no link' : getRhoBand(rho) + ' link';
+      const score = 'ρ = ' + rho.toFixed(2) + ' (' + strength + ')';
+      document.getElementById('climate14-rho').textContent = factor.label + ': ' + score;
+
+      const stage = document.getElementById('climate14-scatter-stage');
+      stage.innerHTML = '';
+      const svg = U.svgEl('svg', { role: 'img', 'aria-label': factor.label + ' vs ' + estimateLabel });
+      drawDistrictScatter(svg, points, {
+        xLabel: factor.axis,
+        xShortLabel: factor.label + ' (four-year average)',
+        xTickFormat: function (v) { return v.toFixed(0) + (factor.key === 'rainVsNormal' ? '%' : ''); },
+        xFormat: function (v) { return v.toFixed(1) + factor.unit; },
+        yLabel: estimateLabel,
+        yFormat: function (v) { return v.toFixed(1); },
+        yTooltipLabel: estimateLabel,
+        zeroNote: false
+      });
+      stage.appendChild(svg);
+      document.getElementById('climate14-caption').textContent =
+        'FIG. 14B — ' + points.length + ' districts: ' + factor.label + ' vs ' + estimateLabel + '. ' + score + '.';
+
+      U.renderTable(document.getElementById('climate14-table-wrap'), [
+        { key: 'districtTitle', label: 'District' },
+        { key: 'region', label: 'Region' },
+        { key: 'x', label: factor.axis, numeric: true, format: function (v) { return v.toFixed(1) + factor.unit; } },
+        { key: 'y', label: estimateLabel, numeric: true, format: function (v) { return v.toFixed(1); } }
+      ], points.slice().sort(function (a, b) { return b.x - a.x; }));
+    }
+
+    U.initToggleGroup('climate14-factor-toggle', function (btn) {
+      activeFactor = btn.getAttribute('data-value') || factors[0].key;
+      document.querySelectorAll('#climate14-factor-toggle .toggle-btn').forEach(function (button) {
+        button.setAttribute('aria-pressed', String(button === btn));
+      });
+      draw();
+    });
+    draw();
+  }
+
   function renderTrendsSections(store) {
     initNotesToggles();
     renderSection11(store);
     renderSection12(store);
     renderSection13(store);
+    renderSection14(store);
   }
 
   global.FolioTrends = {

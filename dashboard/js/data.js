@@ -18,6 +18,7 @@
     { key: 'udiseClass10', file: 'data/UDISE_Tier_Class10_Estimate.csv', required: false },
     { key: 'udiseDistrictClass10', file: 'data/UDISE_District_Class10_Estimate.csv', required: false },
     { key: 'udiseDistrictClass10All', file: 'data/UDISE_District_Class10_All.csv', required: false },
+    { key: 'climate', file: 'data/Climate_District_Year.csv', required: false },
     { key: 'mgnregaYear', file: 'data/MGNREGA_District_Year.csv', required: false },
     { key: 'cropsYear', file: 'data/Crops_District_Year.csv', required: false }
   ];
@@ -682,15 +683,14 @@
       const mRows = [];
       const matchedRows = [];
       const byTier = {
-        'Top priority': { workHh: 0, totalHh: 0, pdHh: [], hh100: [], count: 0 },
-        'Middle': { workHh: 0, totalHh: 0, pdHh: [], hh100: [], count: 0 },
-        'Low priority': { workHh: 0, totalHh: 0, pdHh: [], hh100: [], count: 0 }
+        'Top priority': { workHh: 0, totalHh: 0, persondays: 0, hh100: 0, count: 0 },
+        'Middle': { workHh: 0, totalHh: 0, persondays: 0, hh100: 0, count: 0 },
+        'Low priority': { workHh: 0, totalHh: 0, persondays: 0, hh100: 0, count: 0 }
       };
       const byDist = {};
-      const allPct = [];
-      const allPd = [];
       let totalWorkHh = 0;
       let totalHh = 0;
+      let totalPersondays = 0;
 
       parsed.mgnrega.rows.forEach(function (r) {
         const match = (r['match'] || '').trim();
@@ -711,6 +711,7 @@
           matchType: match,
           totalHh: r['total_hh'] !== '' ? Number(r['total_hh']) : null,
           workHh: r['work_hh'] !== '' ? Number(r['work_hh']) : null,
+          persondays: r['persondays'] !== '' ? Number(r['persondays']) : null,
           hh100days: r['hh_100days'] !== '' ? Number(r['hh_100days']) : null,
           pctWork: r['pct_hh_got_work'] !== '' ? Number(r['pct_hh_got_work']) : null,
           persondaysPerHh: r['persondays_per_hh'] !== '' ? Number(r['persondays_per_hh']) : null
@@ -721,19 +722,18 @@
         if (row.pctWork !== null) {
           totalWorkHh += row.workHh;
           totalHh += row.totalHh;
+          totalPersondays += row.persondays;
           if (byTier[tier]) {
             byTier[tier].count++;
             byTier[tier].workHh += row.workHh;
             byTier[tier].totalHh += row.totalHh;
-            byTier[tier].pdHh.push(row.persondaysPerHh);
-            byTier[tier].hh100.push(row.hh100days);
+            byTier[tier].persondays += row.persondays;
+            byTier[tier].hh100 += row.hh100days;
           }
         }
 
         if (isMatched && row.pctWork !== null) {
           matchedRows.push(row);
-          allPct.push(row.pctWork);
-          allPd.push(row.persondaysPerHh);
           if (!byDist[district]) {
             byDist[district] = {
               district: district,
@@ -741,16 +741,18 @@
               region: row.region,
               matchedGPs: 0,
               topGPs: 0,
-              pctWork: [],
-              hh100: [],
-              pdHh: []
+              workHh: 0,
+              totalHh: 0,
+              persondays: 0,
+              hh100: 0
             };
           }
           byDist[district].matchedGPs++;
           if (tier === 'Top priority') byDist[district].topGPs++;
-          byDist[district].pctWork.push(row.pctWork);
-          byDist[district].hh100.push(row.hh100days);
-          byDist[district].pdHh.push(row.persondaysPerHh);
+          byDist[district].workHh += row.workHh;
+          byDist[district].totalHh += row.totalHh;
+          byDist[district].persondays += row.persondays;
+          byDist[district].hh100 += row.hh100days;
         }
       });
 
@@ -759,24 +761,20 @@
           tier: t,
           count: byTier[t].count,
           totalPctWork: byTier[t].totalHh > 0 ? 100 * byTier[t].workHh / byTier[t].totalHh : 0,
-          medPersondays: U.median(byTier[t].pdHh),
-          medHh100: U.median(byTier[t].hh100)
+          pooledPersondaysPerHh: byTier[t].totalHh > 0 ? byTier[t].persondays / byTier[t].totalHh : 0,
+          full100Per1000: byTier[t].totalHh > 0 ? 1000 * byTier[t].hh100 / byTier[t].totalHh : 0
         };
       });
 
-      const sumAllPct = allPct.reduce(function (acc, v) { return acc + v; }, 0);
-      const meanPctWork = allPct.length > 0 ? sumAllPct / allPct.length : 0;
-      const validPd = allPd.filter(function (v) { return v !== null && !isNaN(v); });
-      const sumAllPd = validPd.reduce(function (acc, v) { return acc + v; }, 0);
-      const meanPersondays = validPd.length > 0 ? sumAllPd / validPd.length : 0;
+      const totalPctWork = totalHh > 0 ? 100 * totalWorkHh / totalHh : 0;
       const stateRiskRate = store.headlineKPIs ? store.headlineKPIs.riskRate : 42.7;
 
       const districtTable = Object.keys(byDist).sort().map(function (d) {
         const o = byDist[d];
         const distInfo = store.districtMap ? store.districtMap[d] : null;
-        const medWorkPct = U.median(o.pctWork);
+        const workPct = o.totalHh > 0 ? 100 * o.workHh / o.totalHh : 0;
         const riskRate = distInfo ? distInfo.riskRate : 0;
-        const isGap = riskRate > stateRiskRate && medWorkPct < meanPctWork;
+        const isGap = riskRate > stateRiskRate && workPct < totalPctWork;
         return {
           district: d,
           districtTitle: o.districtTitle,
@@ -787,9 +785,9 @@
           children6_15: distInfo ? distInfo.children6_15 : 0,
           childrenAtRisk: distInfo ? distInfo.childrenAtRisk : 0,
           riskRate: riskRate,
-          medWorkPct: medWorkPct,
-          med100Days: U.median(o.hh100),
-          medPersondays: U.median(o.pdHh),
+          workPct: workPct,
+          full100Per1000: o.totalHh > 0 ? 1000 * o.hh100 / o.totalHh : 0,
+          pooledPersondaysPerHh: o.totalHh > 0 ? o.persondays / o.totalHh : 0,
           isGap: isGap,
           gapLabel: isGap ? 'Needs more work' : '—'
         };
@@ -798,10 +796,8 @@
       store.mgnrega = {
         totalRows: mRows.length,
         matchedCount: matchedRows.length,
-        totalPctWork: totalHh > 0 ? 100 * totalWorkHh / totalHh : 0,
-        meanPctWork: meanPctWork,
-        medianPersondays: U.median(allPd),
-        meanPersondays: meanPersondays,
+        totalPctWork: totalPctWork,
+        pooledPersondaysPerHh: totalHh > 0 ? totalPersondays / totalHh : 0,
         over100Count: matchedRows.filter(function (r) { return r.pctWork > 100; }).length,
         matchedRows: matchedRows,
         tierShares: tierShares,
@@ -1167,6 +1163,18 @@
         }) : null,
         districtClass10All: parsed.udiseDistrictClass10All ? parsed.udiseDistrictClass10All.rows.map(function (r) {
           return { district: canonDistKey(r.district), year: r.year.trim(), missing: numOrNull(r.children_missing_class10_pct) };
+        }) : null,
+        climate: parsed.climate ? parsed.climate.rows.map(function (r) {
+          return {
+            district: canonDistKey(r.district),
+            year: r.year.trim(),
+            rainfall: numOrNull(r.rainfall_mm),
+            rainVsNormal: numOrNull(r.rainfall_departure_pct),
+            hotDays: numOrNull(r.days_above_40c),
+            tmax: numOrNull(r.tmax_mean_c),
+            tmaxNearest: Number(r.tmax_nearest_cell) === 1,
+            tminNearest: Number(r.tmin_nearest_cell) === 1
+          };
         }) : null,
         mgnregaState: mgnregaState,
         mgnregaByDist: mgnregaByDist,
