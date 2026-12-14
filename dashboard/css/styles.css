@@ -2177,6 +2177,22 @@ code {
   width: 24%;
 }
 
+#climate14-year-table tr.rain-dry-row td {
+  background: rgba(229, 85, 58, 0.10);
+}
+
+.summary15-year-stage {
+  overflow-x: auto;
+}
+
+.summary15-year-stage svg {
+  min-width: 440px;
+}
+
+#summary15-udise-stage svg {
+  min-width: 640px;
+}
+
 .trend-subpanel {
   margin-top: 22px;
   padding-top: 18px;

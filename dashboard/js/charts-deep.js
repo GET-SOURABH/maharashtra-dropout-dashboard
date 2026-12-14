@@ -15,7 +15,7 @@
 
     renderSection12(store);
     renderSection13(store);
-    renderSection15(store);
+    renderSection16(store);
   }
 
   /* ========================================================================
@@ -1432,12 +1432,12 @@
   }
 
   /* ========================================================================
-     SECTION 15 — Method and Sources (SECC_Method.csv + SECC_Weights.csv)
+     SECTION 16 — Method and Sources (SECC_Method.csv + SECC_Weights.csv)
      ======================================================================== */
-  function renderSection15(store) {
-    const tableWrap = document.getElementById('sec15-table-wrap');
-    const weightsList = document.getElementById('sec15-weights-list');
-    const checksNote = document.getElementById('sec15-checks-note');
+  function renderSection16(store) {
+    const tableWrap = document.getElementById('sec16-table-wrap');
+    const weightsList = document.getElementById('sec16-weights-list');
+    const checksNote = document.getElementById('sec16-checks-note');
 
     if (checksNote && store.distributions && store.distributions.length > 0) {
       const d = store.distributions[0];

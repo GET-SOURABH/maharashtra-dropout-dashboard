@@ -19,6 +19,7 @@
     { key: 'udiseDistrictClass10', file: 'data/UDISE_District_Class10_Estimate.csv', required: false },
     { key: 'udiseDistrictClass10All', file: 'data/UDISE_District_Class10_All.csv', required: false },
     { key: 'climate', file: 'data/Climate_District_Year.csv', required: false },
+    { key: 'rainfedLand', file: 'data/SECC_District_Rainfed_Land.csv', required: false },
     { key: 'mgnregaYear', file: 'data/MGNREGA_District_Year.csv', required: false },
     { key: 'cropsYear', file: 'data/Crops_District_Year.csv', required: false }
   ];
@@ -1175,6 +1176,9 @@
             tmaxNearest: Number(r.tmax_nearest_cell) === 1,
             tminNearest: Number(r.tmin_nearest_cell) === 1
           };
+        }) : null,
+        rainfedLand: parsed.rainfedLand ? parsed.rainfedLand.rows.map(function (r) {
+          return { district: canonDistKey(r.district), rainfedPct: numOrNull(r.rainfed_pct) };
         }) : null,
         mgnregaState: mgnregaState,
         mgnregaByDist: mgnregaByDist,

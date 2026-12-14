@@ -1828,7 +1828,7 @@
   function renderSection14(store) {
     const T = store.trends;
     if (!T || !T.climate || !T.climate.length || !T.districtClass10All || !T.class10Estimates) {
-      ['climate14-year-table', 'climate14-scatter-stage'].forEach(function (id) {
+      ['climate14-year-table', 'climate14-bars-stage', 'climate14-scatter-stage'].forEach(function (id) {
         U.renderSectionError(id, 'Rainfall and heat data unavailable',
           store.errors.climate || store.errors.udiseDistrictClass10All || store.errors.udiseClass10 || 'Climate or Class 10 estimates could not be loaded.');
       });
@@ -1868,24 +1868,65 @@
       return Math.abs(value).toFixed(1) + '% ' + (value > 0 ? 'above' : 'below');
     }
 
-    const yearlyRows = T.lossYears.map(function (year) {
-      const records = districts.map(function (d) { return (climateByDistrict[d.district] || {})[year] || {}; });
-      return {
-        year: year,
-        rainVsNormal: mean(records.map(function (r) { return r.rainVsNormal; })),
-        hotDays: mean(records.map(function (r) { return r.hotDays; })),
-        missing: year === '2021-22' ? null : allByYear[year],
-        isBreak: year === '2021-22'
-      };
-    });
-    U.renderTable(document.getElementById('climate14-year-table'), [
-      { key: 'year', label: 'Year', sortable: false },
-      { key: 'rainVsNormal', label: 'Rain vs normal', sortable: false, render: function (r) { return rainDeparture(r.rainVsNormal); } },
-      { key: 'hotDays', label: 'Days above 40°C', sortable: false, render: function (r) { return r.hotDays === null ? '—' : r.hotDays.toFixed(1); } },
-      { key: 'missing', label: 'Missing by Class 10, out of 100', sortable: false, render: function (r) {
-        return r.isBreak ? 'Not comparable' : (Number.isFinite(r.missing) ? String(r.missing) : '—');
-      } }
-    ], yearlyRows, { tableClass: 'trend12-simple-table' });
+    function rainType(value) {
+      if (!Number.isFinite(value)) return '—';
+      return value <= -20 ? 'Dry' : (value >= 20 ? 'Wet' : 'Normal');
+    }
+
+    const yearDistrictSelect = document.getElementById('climate14-year-district-select');
+    populateDistrictSelect(yearDistrictSelect, store, 'Maharashtra (all 34 districts)');
+    function drawYearTable() {
+      const districtKey = yearDistrictSelect.value || 'MAHARASHTRA';
+      const isAll = districtKey === 'MAHARASHTRA';
+      const districtTitle = getDistrictTitle(store, districtKey);
+      const yearlyRows = T.lossYears.map(function (year) {
+        const records = (isAll ? districts : districts.filter(function (d) { return d.district === districtKey; }))
+          .map(function (d) { return (climateByDistrict[d.district] || {})[year] || {}; });
+        const rainVsNormal = mean(records.map(function (r) { return r.rainVsNormal; }));
+        return {
+          year: year,
+          rainVsNormal: rainVsNormal,
+          rainType: rainType(rainVsNormal),
+          hotDays: mean(records.map(function (r) { return r.hotDays; })),
+          missing: year === '2021-22' ? null : (isAll ? allByYear[year] : (missingByDistrict[districtKey] || {})[year]),
+          isBreak: year === '2021-22',
+          isAll: isAll
+        };
+      });
+      U.renderTable(document.getElementById('climate14-year-table'), [
+        { key: 'year', label: 'Year', sortable: false },
+        { key: 'rainVsNormal', label: 'Rain vs normal', sortable: false, render: function (r) { return rainDeparture(r.rainVsNormal); } },
+        { key: 'rainType', label: 'Rain type', sortable: false },
+        { key: 'hotDays', label: 'Days above 40°C', sortable: false, render: function (r) { return r.hotDays === null ? '—' : r.hotDays.toFixed(1); } },
+        { key: 'missing', label: 'Missing by Class 10, out of 100', sortable: false, render: function (r) {
+          if (r.isBreak) return 'Not comparable';
+          if (!Number.isFinite(r.missing)) return '—';
+          return r.missing < 0 ? 'None*' : String(r.isAll ? r.missing : Math.round(r.missing));
+        } }
+      ], yearlyRows, { tableClass: 'trend12-simple-table' });
+      document.getElementById('climate14-year-table').querySelectorAll('tbody tr').forEach(function (row, index) {
+        row.classList.toggle('rain-dry-row', yearlyRows[index].rainType === 'Dry');
+      });
+      document.getElementById('climate14-year-title').textContent =
+        (isAll ? '' : districtTitle + ': ') + 'Rain, heat and missing children each year';
+      document.getElementById('climate14-year-how-read').textContent = isAll
+        ? 'Maharashtra (all 34 districts). June to May. Rain and heat are simple averages of all 34 districts. Missing children use the same statewide “All” estimate as Section 12.'
+        : districtTitle + '. June to May. Rain and heat are this district’s yearly values. Missing children are this district’s estimate, out of 100.';
+      const rainfedLine = document.getElementById('climate14-rainfed-land');
+      const rainfed = (T.rainfedLand || []).find(function (row) { return row.district === districtKey; });
+      rainfedLine.hidden = isAll;
+      rainfedLine.textContent = isAll ? '' : 'Rain-fed farm land: ' +
+        (rainfed && Number.isFinite(rainfed.rainfedPct) ? Math.round(rainfed.rainfedPct) + '%' : 'unavailable') + ' (SECC 2011)';
+      document.getElementById('climate14-year-caption').textContent =
+        'FIG. 14A — ' + districtTitle + ': rain above or below the 1991–2020 normal, hot days and children missing by Class 10';
+      document.getElementById('climate14-year-source').textContent =
+        'Source: Climate_District_Year.csv + ' + (isAll ? 'UDISE_Tier_Class10_Estimate.csv' : 'UDISE_District_Class10_All.csv');
+      document.getElementById('climate14-year-footnote').hidden = !yearlyRows.some(function (row) {
+        return Number.isFinite(row.missing) && row.missing < 0;
+      });
+    }
+    yearDistrictSelect.addEventListener('change', drawYearTable);
+    drawYearTable();
 
     const nearestDistricts = new Set(T.climate.filter(function (row) {
       return row.tmaxNearest || row.tminNearest;
@@ -1899,9 +1940,110 @@
       appendLegendSwatch(legendEl, U.REGION_COLORS[region], U.REGION_SHORT[region], true);
     });
 
+    const simpleView = document.getElementById('climate14-simple-view');
+    const detailedView = document.getElementById('climate14-detailed-view');
+    const barsStage = document.getElementById('climate14-bars-stage');
+    let activeView = 'simple';
+    let simpleFactor = factors[0].key;
     let activeFactor = factors[0].key;
+
+    function drawSimpleBars(points, factor) {
+      const sorted = points.slice().sort(function (a, b) {
+        return a.x - b.x || a.district.localeCompare(b.district);
+      });
+      const outerSize = Math.floor(sorted.length / 3);
+      const groups = [
+        { label: 'Low', districts: sorted.slice(0, outerSize) },
+        { label: 'Middle', districts: sorted.slice(outerSize, sorted.length - outerSize) },
+        { label: 'High', districts: sorted.slice(sorted.length - outerSize) }
+      ].map(function (group) {
+        return {
+          label: group.label,
+          count: group.districts.length,
+          average: mean(group.districts.map(function (d) { return d.y; })),
+          min: group.districts[0].x,
+          max: group.districts[group.districts.length - 1].x
+        };
+      });
+      const W = Math.max(300, Math.min(640, barsStage.clientWidth ? barsStage.clientWidth - 24 : 480));
+      const H = 350;
+      const padL = 44, padR = 12, padT = 28, padB = 96;
+      const plotW = W - padL - padR, plotH = H - padT - padB;
+      const yMax = Math.max(5, Math.ceil(Math.max.apply(null, groups.map(function (g) { return g.average; })) / 5) * 5);
+      const yScale = function (v) { return H - padB - v / yMax * plotH; };
+      const svg = U.svgEl('svg', {
+        viewBox: '0 0 ' + W + ' ' + H,
+        role: 'img',
+        'aria-label': factor.label + ' groups: average children missing by Class 10, out of 100. ' +
+          groups.map(function (g) { return g.label + ' ' + Math.round(g.average) + ', ' + g.count + ' districts'; }).join('; ')
+      });
+      for (let tick = 0; tick <= yMax; tick += 5) {
+        const y = yScale(tick);
+        svg.appendChild(U.svgEl('line', {
+          x1: padL, y1: y, x2: W - padR, y2: y,
+          stroke: tick === 0 ? 'var(--ink)' : 'var(--hairline)',
+          'stroke-width': tick === 0 ? '1.3' : '1',
+          'stroke-dasharray': tick === 0 ? null : '2,3'
+        }));
+        svg.appendChild(U.svgEl('text', {
+          x: padL - 7, y: y + 4, fill: 'var(--muted)', 'font-size': '11',
+          'text-anchor': 'end', class: 'mono'
+        }, String(tick)));
+      }
+      svg.appendChild(U.svgEl('line', {
+        x1: padL, y1: padT, x2: padL, y2: H - padB, stroke: 'var(--ink)', 'stroke-width': '1'
+      }));
+      svg.appendChild(U.svgEl('text', {
+        x: 12, y: padT + plotH / 2, fill: 'var(--muted)', 'font-size': '10',
+        'text-anchor': 'middle', transform: 'rotate(-90 12 ' + (padT + plotH / 2) + ')'
+      }, 'Children missing, out of 100'));
+      const step = plotW / groups.length;
+      const barWidth = Math.min(76, step * 0.54);
+      groups.forEach(function (group, index) {
+        const x = padL + step * (index + 0.5);
+        const bar = U.svgEl('rect', {
+          x: x - barWidth / 2, y: yScale(group.average), width: barWidth,
+          height: group.average / yMax * plotH, fill: 'var(--accent)'
+        });
+        U.bindTooltip(bar, function () {
+          return { title: group.label + ' ' + (factor.key === 'rainfall' ? 'rainfall' : 'hot days'), rows: [
+            ['Average children missing by Class 10, out of 100', group.average.toFixed(1)],
+            ['Districts', String(group.count)],
+            [factor.label + ' range', group.min.toFixed(1) + '–' + group.max.toFixed(1) + factor.unit]
+          ] };
+        });
+        svg.appendChild(bar);
+        svg.appendChild(U.svgEl('text', {
+          x: x, y: yScale(group.average) - 9, fill: 'var(--ink)', 'font-size': '20',
+          'font-weight': '700', 'text-anchor': 'middle', class: 'mono'
+        }, String(Math.round(group.average))));
+        const rangeLines = W < 440
+          ? [group.min.toFixed(1) + ' to', group.max.toFixed(1) + factor.unit]
+          : [group.min.toFixed(1) + '–' + group.max.toFixed(1) + factor.unit];
+        [group.label, group.count + ' districts'].concat(rangeLines).forEach(function (line, lineIndex) {
+          svg.appendChild(U.svgEl('text', {
+            x: x, y: H - padB + 21 + lineIndex * 17,
+            fill: lineIndex === 0 ? 'var(--ink)' : 'var(--muted)',
+            'font-size': lineIndex === 0 ? '13' : '12',
+            'font-weight': lineIndex === 0 ? '600' : '400', 'text-anchor': 'middle'
+          }, line));
+        });
+      });
+      barsStage.innerHTML = '';
+      barsStage.appendChild(svg);
+      const factorName = factor.key === 'rainfall' ? 'rainfall' : 'hot days';
+      document.getElementById('climate14-simple-how-read').textContent =
+        'Districts ordered from low to high ' + factorName + '. Bars show average children missing by Class 10, out of 100. Both use 2018-19, 2019-20, 2020-21 and 2022-23.';
+      document.getElementById('climate14-simple-caption').textContent =
+        'FIG. 14B — Average children missing by Class 10, out of 100, by ' + factorName + ' group. Each district counts equally.';
+    }
+
     function draw() {
-      const factor = factors.find(function (f) { return f.key === activeFactor; }) || factors[0];
+      const isSimple = activeView === 'simple';
+      simpleView.hidden = !isSimple;
+      detailedView.hidden = isSimple;
+      const factorKey = isSimple ? simpleFactor : activeFactor;
+      const factor = factors.find(function (f) { return f.key === factorKey; }) || factors[0];
       const points = districts.map(function (d) {
         return {
           district: d.district,
@@ -1913,9 +2055,13 @@
       });
       if (!points.length || points.some(function (p) { return p.x === null || p.y === null; })) {
         document.getElementById('climate14-rho').textContent = '';
-        ['climate14-scatter-stage', 'climate14-table-wrap'].forEach(function (id) {
+        ['climate14-bars-stage', 'climate14-scatter-stage', 'climate14-table-wrap'].forEach(function (id) {
           U.renderSectionError(id, 'Comparison data unavailable', 'All four comparison years are needed for each district.');
         });
+        return;
+      }
+      if (isSimple) {
+        drawSimpleBars(points, factor);
         return;
       }
       const rho = U.spearmanRho(points.map(function (p) { return p.x; }), points.map(function (p) { return p.y; }));
@@ -1948,6 +2094,20 @@
       ], points.slice().sort(function (a, b) { return b.x - a.x; }));
     }
 
+    U.initToggleGroup('climate14-view-toggle', function (btn) {
+      activeView = btn.getAttribute('data-value') || 'simple';
+      document.querySelectorAll('#climate14-view-toggle .toggle-btn').forEach(function (button) {
+        button.setAttribute('aria-pressed', String(button === btn));
+      });
+      draw();
+    });
+    U.initToggleGroup('climate14-simple-factor-toggle', function (btn) {
+      simpleFactor = btn.getAttribute('data-value') || factors[0].key;
+      document.querySelectorAll('#climate14-simple-factor-toggle .toggle-btn').forEach(function (button) {
+        button.setAttribute('aria-pressed', String(button === btn));
+      });
+      draw();
+    });
     U.initToggleGroup('climate14-factor-toggle', function (btn) {
       activeFactor = btn.getAttribute('data-value') || factors[0].key;
       document.querySelectorAll('#climate14-factor-toggle .toggle-btn').forEach(function (button) {
@@ -1956,6 +2116,251 @@
       draw();
     });
     draw();
+    if (global.ResizeObserver) {
+      let lastWidth = barsStage.clientWidth;
+      new global.ResizeObserver(function () {
+        if (barsStage.clientWidth !== lastWidth) {
+          lastWidth = barsStage.clientWidth;
+          if (activeView === 'simple') draw();
+        }
+      }).observe(barsStage);
+    }
+  }
+
+  /* ========================================================================
+     SECTION 15 — Summary
+     ======================================================================== */
+  function renderSection15(store) {
+    const T = store.trends;
+    if (!T) {
+      ['summary15-secc-stage', 'summary15-udise-stage', 'summary15-year-charts'].forEach(function (id) {
+        U.renderSectionError(id, 'Summary data unavailable', 'The yearly datasets could not be loaded.');
+      });
+      return;
+    }
+    const years = T.lossYears;
+    const allByYear = {};
+    (T.class10Estimates || []).forEach(function (row) { allByYear[row.year] = row.All; });
+    const missingValues = years.map(function (year) { return year === '2021-22' ? null : allByYear[year]; });
+    const climateByYear = {};
+    (T.climate || []).forEach(function (row) {
+      if (!climateByYear[row.year]) climateByYear[row.year] = {};
+      climateByYear[row.year][row.district] = row;
+    });
+    function climateMean(year, key) {
+      const values = (store.districtAggs || []).map(function (district) {
+        return ((climateByYear[year] || {})[district.district] || {})[key];
+      });
+      return values.length && values.every(function (v) { return Number.isFinite(v); })
+        ? values.reduce(function (sum, v) { return sum + v; }, 0) / values.length
+        : null;
+    }
+    const tiers = U.TIER_ORDER.map(function (tier) {
+      const totals = (store.rankedGPs || []).filter(function (gp) { return gp.priorityLevel === tier; })
+        .reduce(function (sum, gp) {
+          sum.risk += gp.childrenAtRisk;
+          sum.children += gp.children6_15;
+          return sum;
+        }, { risk: 0, children: 0 });
+      return { label: U.tierShortLabel(tier), color: U.TIER_COLORS[tier], value: totals.children > 0 ? 100 * totals.risk / totals.children : null };
+    });
+    const series = [
+      { key: 'missing', title: 'Children missing by Class 10, out of 100', values: missingValues, unit: '', decimals: 0, color: 'var(--accent)', class10: true },
+      { key: 'work', title: 'MGNREGA work: % of households given work', values: years.map(function (year) { return (T.mgnregaState[year] || {}).pctWork; }), unit: '%', decimals: 1, color: '#3BA272' },
+      { key: 'cotton', title: 'Cotton: % of crop area', values: years.map(function (year) { return (T.cropsState[year] || {}).pct_cotton; }), unit: '%', decimals: 1, color: '#E8B931' },
+      { key: 'rain', title: 'Rain: % above or below normal', values: years.map(function (year) { return climateMean(year, 'rainVsNormal'); }), unit: '%', decimals: 1, color: '#5B9BD5', signed: true },
+      { key: 'heat', title: 'Days above 40°C', values: years.map(function (year) { return climateMean(year, 'hotDays'); }), unit: ' days', decimals: 1, color: '#E5553A' }
+    ];
+
+    function drawBars(host, labels, values, options) {
+      const W = Math.max(options.years ? 440 : 300, host.clientWidth ? host.clientWidth - 32 : 640);
+      const H = options.compact ? 210 : 270;
+      const padL = 50, padR = 16, padT = 28, padB = options.years ? 54 : 36;
+      const plotW = W - padL - padR, plotH = H - padT - padB;
+      const valid = values.filter(function (v) { return Number.isFinite(v); });
+      const bounds = valid.length ? niceBounds(valid, { forceZero: true, minSpan: 1 }) : { min: 0, max: 5, ticks: [0, 1, 2, 3, 4, 5] };
+      const yScale = function (v) { return padT + plotH - (v - bounds.min) / (bounds.max - bounds.min) * plotH; };
+      const zeroY = yScale(0);
+      function valueLabel(value) {
+        return (options.signed && value > 0 ? '+' : '') + value.toFixed(options.decimals) + options.unit;
+      }
+      function missingLabel(label) {
+        return options.class10 && label === '2021-22' ? 'Not comparable' : 'No data';
+      }
+      const svg = U.svgEl('svg', {
+        viewBox: '0 0 ' + W + ' ' + H, role: 'img',
+        'aria-label': options.title + '. ' + labels.map(function (label, i) {
+          return label + ': ' + (Number.isFinite(values[i]) ? valueLabel(values[i]) : missingLabel(label));
+        }).join('; ')
+      });
+      bounds.ticks.forEach(function (tick) {
+        const y = yScale(tick);
+        svg.appendChild(U.svgEl('line', {
+          x1: padL, y1: y, x2: W - padR, y2: y,
+          stroke: tick === 0 ? 'var(--ink)' : 'var(--hairline)',
+          'stroke-width': tick === 0 ? '1.3' : '1',
+          'stroke-dasharray': tick === 0 ? null : '2,3'
+        }));
+        svg.appendChild(U.svgEl('text', {
+          x: padL - 7, y: y + 4, fill: 'var(--muted)', 'font-size': '10.5', 'text-anchor': 'end', class: 'mono'
+        }, tick.toFixed(Math.abs(tick - Math.round(tick)) > 1e-6 ? 1 : 0) + (options.unit === '%' ? '%' : '')));
+      });
+      const step = plotW / labels.length;
+      labels.forEach(function (label, i) {
+        const value = values[i], x = padL + step * (i + 0.5);
+        if (Number.isFinite(value)) {
+          const bar = U.svgEl('rect', {
+            x: x - step * 0.28, y: Math.min(zeroY, yScale(value)),
+            width: step * 0.56, height: Math.abs(yScale(value) - zeroY),
+            fill: options.colors ? options.colors[i] : options.color
+          });
+          U.bindTooltip(bar, function () {
+            return { title: label, rows: [[options.title, valueLabel(value)]] };
+          });
+          svg.appendChild(bar);
+          svg.appendChild(U.svgEl('text', {
+            x: x, y: yScale(value) + (value < 0 ? 14 : -8), fill: 'var(--ink)',
+            'font-size': options.compact ? '11' : '13', 'font-weight': '700', 'text-anchor': 'middle', class: 'mono'
+          }, valueLabel(value)));
+        } else {
+          missingLabel(label).split(' ').forEach(function (word, line) {
+            svg.appendChild(U.svgEl('text', {
+              x: x, y: zeroY - 22 + line * 12, fill: 'var(--muted)', 'font-size': '10', 'text-anchor': 'middle'
+            }, word));
+          });
+        }
+        const labelLines = options.years ? [label.slice(0, 4), label.slice(4)] : [label];
+        labelLines.forEach(function (line, j) {
+          svg.appendChild(U.svgEl('text', {
+            x: x, y: H - padB + 21 + j * 13, fill: 'var(--muted)',
+            'font-size': '11', 'text-anchor': 'middle', class: 'mono'
+          }, line));
+        });
+      });
+      host.innerHTML = '';
+      host.appendChild(svg);
+    }
+
+    function drawTierYearBars(host) {
+      const byYear = {};
+      (T.class10Estimates || []).forEach(function (row) { byYear[row.year] = row; });
+      const valid = [];
+      years.forEach(function (year) {
+        if (year === '2021-22') return;
+        tiers.forEach(function (tier) {
+          const value = (byYear[year] || {})[tier.label];
+          if (Number.isFinite(value) && value >= 0) valid.push(value);
+        });
+      });
+      const W = Math.max(640, host.clientWidth ? host.clientWidth - 32 : 640);
+      const H = 270, padL = 50, padR = 56, padT = 28, padB = 54;
+      const plotW = W - padL - padR, plotH = H - padT - padB;
+      const yMax = Math.max(10, Math.ceil(Math.max.apply(null, valid.concat([0])) / 10) * 10);
+      const yScale = function (value) { return H - padB - value / yMax * plotH; };
+      function labelFor(value) {
+        return !Number.isFinite(value) ? 'No data' : (value < 0 ? 'None*' : String(value));
+      }
+      const svg = U.svgEl('svg', {
+        viewBox: '0 0 ' + W + ' ' + H, role: 'img',
+        'aria-label': 'Children missing by Class 10, out of 100, by GP vulnerability level. ' + years.map(function (year) {
+          return year + ': ' + (year === '2021-22' ? 'Not comparable' : tiers.map(function (tier) {
+            return tier.label + ' ' + labelFor((byYear[year] || {})[tier.label]);
+          }).join(', '));
+        }).join('; ')
+      });
+      for (let tick = 0; tick <= yMax; tick += 10) {
+        const y = yScale(tick);
+        svg.appendChild(U.svgEl('line', {
+          x1: padL, y1: y, x2: W - padR, y2: y,
+          stroke: tick === 0 ? 'var(--ink)' : 'var(--hairline)',
+          'stroke-width': tick === 0 ? '1.3' : '1',
+          'stroke-dasharray': tick === 0 ? null : '2,3'
+        }));
+        svg.appendChild(U.svgEl('text', {
+          x: padL - 7, y: y + 4, fill: 'var(--muted)', 'font-size': '10.5', 'text-anchor': 'end', class: 'mono'
+        }, String(tick)));
+      }
+      const step = plotW / years.length, barStep = step * 0.9 / tiers.length;
+      years.forEach(function (year, index) {
+        const centre = padL + step * (index + 0.5);
+        if (year === '2021-22') {
+          ['Not', 'comparable'].forEach(function (word, line) {
+            svg.appendChild(U.svgEl('text', {
+              x: centre, y: yScale(0) - 22 + line * 12, fill: 'var(--muted)', 'font-size': '10', 'text-anchor': 'middle'
+            }, word));
+          });
+        } else {
+          tiers.forEach(function (tier, tierIndex) {
+            const value = (byYear[year] || {})[tier.label];
+            const x = centre - step * 0.45 + barStep * (tierIndex + 0.5);
+            if (Number.isFinite(value) && value >= 0) {
+              const bar = U.svgEl('rect', {
+                x: x - barStep * 0.36, y: yScale(value), width: barStep * 0.72,
+                height: value / yMax * plotH, fill: tier.color
+              });
+              U.bindTooltip(bar, function () {
+                return { title: year + ' · ' + tier.label, rows: [['Children missing by Class 10, out of 100', String(value)]] };
+              });
+              svg.appendChild(bar);
+            }
+            svg.appendChild(U.svgEl('text', {
+              x: x, y: Number.isFinite(value) && value >= 0 ? yScale(value) - 8 : yScale(0) - 8,
+              fill: Number.isFinite(value) && value < 0 ? tier.color : 'var(--ink)',
+              'font-size': '11', 'font-weight': '600', 'text-anchor': 'middle', class: 'mono'
+            }, labelFor(value)));
+          });
+        }
+        [year.slice(0, 4), year.slice(4)].forEach(function (line, j) {
+          svg.appendChild(U.svgEl('text', {
+            x: centre, y: H - padB + 21 + j * 13, fill: 'var(--muted)',
+            'font-size': '11', 'text-anchor': 'middle', class: 'mono'
+          }, line));
+        });
+      });
+      host.innerHTML = '';
+      host.appendChild(svg);
+    }
+
+    const seccStage = document.getElementById('summary15-secc-stage');
+    const udiseStage = document.getElementById('summary15-udise-stage');
+    const udiseLegend = document.getElementById('summary15-udise-legend');
+    udiseLegend.innerHTML = '';
+    tiers.forEach(function (tier) { appendLegendSwatch(udiseLegend, tier.color, tier.label, false); });
+    const stack = document.getElementById('summary15-year-charts');
+    stack.innerHTML = '';
+    series.forEach(function (item) {
+      const panel = U.htmlEl('article', 'trend-subpanel');
+      panel.appendChild(U.htmlEl('h4', 'panel-title', item.title));
+      item.host = U.htmlEl('div', 'chart-stage summary15-year-stage');
+      item.host.id = 'summary15-' + item.key + '-stage';
+      item.host.setAttribute('tabindex', '0');
+      item.host.setAttribute('aria-label', item.title + ' by year');
+      panel.appendChild(item.host);
+      stack.appendChild(panel);
+    });
+    function drawAll() {
+      drawBars(seccStage, tiers.map(function (tier) { return tier.label; }), tiers.map(function (tier) { return tier.value; }), {
+        title: '2011 estimate', unit: '%', decimals: 1, colors: tiers.map(function (tier) { return tier.color; })
+      });
+      drawTierYearBars(udiseStage);
+      series.forEach(function (item) {
+        drawBars(item.host, years, item.values, Object.assign({}, item, { years: true, compact: true }));
+      });
+    }
+    drawAll();
+    if (global.ResizeObserver) {
+      const hosts = [seccStage, udiseStage].concat(series.map(function (item) { return item.host; }));
+      const widths = function () { return hosts.map(function (host) { return host.clientWidth; }).join(','); };
+      let lastWidths = widths();
+      const observer = new global.ResizeObserver(function () {
+        const currentWidths = widths();
+        if (currentWidths !== lastWidths) {
+          lastWidths = currentWidths;
+          drawAll();
+        }
+      });
+      hosts.forEach(function (host) { observer.observe(host); });
+    }
   }
 
   function renderTrendsSections(store) {
@@ -1964,6 +2369,7 @@
     renderSection12(store);
     renderSection13(store);
     renderSection14(store);
+    renderSection15(store);
   }
 
   global.FolioTrends = {
