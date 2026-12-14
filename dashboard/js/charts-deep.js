@@ -486,8 +486,8 @@
       },
       {
         val: mg.pooledPersondaysPerHh.toFixed(1),
-        label: 'Average workdays per household',
-        sub: 'Per year, counting all households, including those with no work',
+        label: 'Average workdays per working household',
+        sub: 'Per year, only households that got work',
         src: 'MGNREGA_by_GP_Maharashtra.csv'
       }
     ].forEach(function (c) {
@@ -554,7 +554,7 @@
             ['Calculation', 'Sum of work households ÷ sum of SECC 2011 households × 100'],
             ['Period', 'Yearly average, 2014-15 to 2024-25'],
             ['Included GPs', 'GPs with work-share data'],
-            ['Average workdays per household each year', tm.pooledPersondaysPerHh.toFixed(1)],
+            ['Average workdays per household that got work each year', tm.pooledPersondaysPerHh.toFixed(1)],
             ['Full 100 days: out of every 1,000 households', String(Math.round(tm.full100Per1000))],
             ['Matched GPs', U.formatIndianNumber(tm.count)]
           ]
@@ -598,7 +598,7 @@
         { key: 'tier', label: 'Vulnerability level', render: function (tm) { return U.tierLabel(tm.tier); } },
         { key: 'count', label: 'Matched GPs', numeric: true, format: function (v) { return U.formatIndianNumber(v); } },
         { key: 'totalPctWork', label: '% households given work each year (total share; SECC 2011 household count)', numeric: true, format: function (v) { return v.toFixed(1) + '%'; } },
-        { key: 'pooledPersondaysPerHh', label: 'Average workdays per household each year', numeric: true, format: function (v) { return v.toFixed(1); } },
+        { key: 'pooledPersondaysPerHh', label: 'Average workdays per household that got work each year', numeric: true, format: function (v) { return v.toFixed(1); } },
         { key: 'full100Per1000', label: 'Full 100 days: out of every 1,000 households', numeric: true, format: function (v) { return String(Math.round(v)); } }
       ],
       mg.tierShares
@@ -757,7 +757,7 @@
             ['Households given MGNREGA work each year', d.workPct.toFixed(1) + '%'],
             ['Children 6–15', U.formatIndianNumber(d.children6_15)],
             ['GPs matched', U.formatIndianNumber(d.matchedGPs)],
-            ['Average workdays per household each year', d.pooledPersondaysPerHh.toFixed(1)],
+            ['Average workdays per household that got work each year', d.pooledPersondaysPerHh.toFixed(1)],
             ['Full 100 days: out of every 1,000 households', String(Math.round(d.full100Per1000))],
             ['Box', d.isGap ? 'High risk, low MGNREGA reach (Needs more work)' : (d.riskRate >= stateRisk ? 'High risk, high MGNREGA reach' : (d.workPct >= stateWorkAvg ? 'Lower risk, high reach' : 'Lower risk, lower reach'))]
           ]
@@ -894,12 +894,12 @@
       },
       {
         key: 'pooledPersondaysPerHh',
-        label: 'Average workdays per household each year',
+        label: 'Average workdays per household that got work each year',
         numeric: true,
         render: function (d, td) {
           const belowAvg = d.pooledPersondaysPerHh < stateDaysAvg;
           td.classList.add(belowAvg ? 'cell-tint-coral' : 'cell-tint-purple');
-          td.title = (belowAvg ? 'Below' : 'Above') + ' state average (' + stateDaysAvg.toFixed(1) + ' days)';
+          td.title = (belowAvg ? 'Below' : 'Above') + ' state average (' + stateDaysAvg.toFixed(1) + ' days per household that got work)';
           return d.pooledPersondaysPerHh.toFixed(1) + ' days';
         }
       },
@@ -939,7 +939,7 @@
     if (source12c) {
       source12c.textContent =
         'Source: MGNREGA_by_GP_Maharashtra.csv + SECC_GP_Ranking.csv · n = 34 districts (27,466 matched GPs) · State avg: ' +
-        stateWorkAvg.toFixed(1) + '% HH getting work, ' + stateDaysAvg.toFixed(1) + ' days/HH';
+        stateWorkAvg.toFixed(1) + '% HH getting work, ' + stateDaysAvg.toFixed(1) + ' days per household that got work';
     }
 
     function drawTable12() {
@@ -978,7 +978,7 @@
           'Dropout risk %',
           'GPs',
           'Households getting work each year (%)',
-          'Average workdays per household each year',
+          'Average workdays per household that got work each year',
           'Full 100 days: out of every 1,000 households',
           'High-vulnerability GPs',
           'Gap'

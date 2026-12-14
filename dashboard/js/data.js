@@ -762,7 +762,7 @@
           tier: t,
           count: byTier[t].count,
           totalPctWork: byTier[t].totalHh > 0 ? 100 * byTier[t].workHh / byTier[t].totalHh : 0,
-          pooledPersondaysPerHh: byTier[t].totalHh > 0 ? byTier[t].persondays / byTier[t].totalHh : 0,
+          pooledPersondaysPerHh: byTier[t].workHh > 0 ? byTier[t].persondays / byTier[t].workHh : 0,
           full100Per1000: byTier[t].totalHh > 0 ? 1000 * byTier[t].hh100 / byTier[t].totalHh : 0
         };
       });
@@ -788,7 +788,7 @@
           riskRate: riskRate,
           workPct: workPct,
           full100Per1000: o.totalHh > 0 ? 1000 * o.hh100 / o.totalHh : 0,
-          pooledPersondaysPerHh: o.totalHh > 0 ? o.persondays / o.totalHh : 0,
+          pooledPersondaysPerHh: o.workHh > 0 ? o.persondays / o.workHh : 0,
           isGap: isGap,
           gapLabel: isGap ? 'Needs more work' : '—'
         };
@@ -798,7 +798,7 @@
         totalRows: mRows.length,
         matchedCount: matchedRows.length,
         totalPctWork: totalPctWork,
-        pooledPersondaysPerHh: totalHh > 0 ? totalPersondays / totalHh : 0,
+        pooledPersondaysPerHh: totalWorkHh > 0 ? totalPersondays / totalWorkHh : 0,
         over100Count: matchedRows.filter(function (r) { return r.pctWork > 100; }).length,
         matchedRows: matchedRows,
         tierShares: tierShares,
